@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>からだ記録</title>
@@ -77,8 +77,8 @@
   .vol { margin-top: 8px; font-size: 12px; color: #666; text-align: center; }
   .hint { font-size: 13px; color: #2a7de1; margin-top: 6px; min-height: 1em; }
 
-  #save, #addWorkout, #addMeal, #aiSave, #saveKey, #saveSleep { background: #2a7de1; color: #fff; border: none; border-radius: 12px; }
-  #back, #aiRedo, #delKey { background: #eef0f4; border: none; border-radius: 12px; }
+  #save, #addWorkout, #addMeal, #aiSave, #saveKey, #saveSleep, #newExAdd { background: #2a7de1; color: #fff; border: none; border-radius: 12px; }
+  #back, #aiRedo, #delKey, #newExCancel { background: #eef0f4; border: none; border-radius: 12px; }
   #aiSave:disabled { background: #b9c4d3; }
 
   /* ---- グラフ ---- */
@@ -171,6 +171,11 @@
   #lbDel { margin-top: 14px; padding: 10px 18px; border: none; border-radius: 10px; background: #c0392b; color: #fff; font-size: 15px; }
   #aiSettings input { margin-top: 8px; }
   .nutgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .linkbtn { background: none; border: none; color: #2a7de1; font-size: 14px; padding: 10px 0 0; text-align: left; }
+  .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
+  .mealrow button { white-space: nowrap; flex-shrink: 0; }
+  .mealrow button.add { background: #eaf3ff; color: #1b4f99; border: none; border-radius: 8px; font-weight: bold; }
+  #menuList { max-height: 360px; overflow-y: auto; margin-top: 8px; }
 
   /* ---- ごほうび表示 ---- */
   #toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 20px); max-width: 88%; background: #333; color: #fff; padding: 12px 18px; border-radius: 24px; font-size: 15px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; z-index: 10; }
@@ -199,6 +204,8 @@
   <div id="dashWorkout"></div>
   <h2>最近の筋トレ</h2>
   <div id="recentWorkouts"></div>
+  <h2>自分で追加した種目</h2>
+  <div id="customExList"></div>
 </div>
 
 <!-- 食事ページ -->
@@ -212,6 +219,15 @@
   <div class="card">
     <div class="mlabel">食事の区分</div>
     <div class="chips parts" id="mealTypes"></div>
+  </div>
+  <div class="card">
+    <div class="mlabel">🍽 メニューから選ぶ</div>
+    <input type="text" id="menuSearch" placeholder="🔍 メニューを検索(例: ご飯、鮭)" style="margin-top:8px;">
+    <div class="chips parts" id="menuCats" style="margin-top:10px;"></div>
+    <div class="mlabel" style="margin-top:12px;">量(いつもの量なら×1)</div>
+    <div class="chips parts" id="menuMult"></div>
+    <div id="menuList"></div>
+    <div class="photo-note">※ 一般的な目安の数値です(商品や調理法で変わります)。自分のメニューは、下の「手入力で記録」で保存できます。</div>
   </div>
   <div class="card">
     <div class="mlabel">📷 写真から栄養を自動で調べる(AI)</div>
@@ -241,6 +257,7 @@
       <label>食物繊維 (g)<input type="number" id="mealFiber" step="0.1" inputmode="decimal" placeholder="例: 5"></label>
       <label>塩分 (g・食塩相当量)<input type="number" id="mealSalt" step="0.1" inputmode="decimal" placeholder="例: 2.0"></label>
     </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-top:14px;"><input type="checkbox" id="saveMyMenu" style="width:auto;margin:0;"> この内容を「マイメニュー」にも保存する(次から選べます)</label>
     <button id="addMeal">この食事を追加</button>
   </div>
   <div id="mealList"></div>
@@ -319,6 +336,13 @@
   <label id="customWrap" style="display:none;">種目名を入力
     <input type="text" id="customName" placeholder="例: ダンベルフライ">
   </label>
+  <button type="button" class="linkbtn" id="addExToggle">＋ 種目をリストに追加</button>
+  <div class="card" id="addExForm" style="display:none;margin-top:8px;">
+    <label>部位<select id="newExPart"></select></label>
+    <label>種目名<input type="text" id="newExName" maxlength="40" placeholder="例: オリジナルプレス"></label>
+    <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="newExBw" style="width:auto;margin:0;"> 自重の種目(重さは0kgで記録)</label>
+    <div class="btns"><button id="newExCancel">キャンセル</button><button id="newExAdd">追加して保存</button></div>
+  </div>
   <div class="hint" id="lastHint"></div>
   <div class="row3">
     <label>重さ (kg)<input type="number" id="wWeight" step="0.5" inputmode="decimal"></label>
@@ -375,7 +399,6 @@
 <div id="toast"></div>
 
 <script>
-// ---- 筋トレの種目リスト(ここを書き換えると選択肢が変わります) ----
 // ---- 身体サイズの項目(ここを書き換えると項目が変わります) ----
 const SIZES = [
   { k: "chest", label: "胸囲", color: "#16a085" },
@@ -390,16 +413,32 @@ const inputId = m => SIZE_KEYS.has(m) ? "size_" + m : m;
 const metricVal = (rec, m) => m === "sleepH" ? (rec.sleep ? Math.round(rec.sleep / 6) / 10 : NaN) : parseFloat(SIZE_KEYS.has(m) ? (rec.sizes || {})[m] : rec[m]);
 
 // ---- 筋トレの種目リスト(部位ごと。ここを書き換えると選択肢が変わります) ----
-const PARTS = [
-  { key: "chest",  label: "胸",         items: ["ベンチプレス", "ダンベルプレス", "プッシュアップ", "ディップス"] },
-  { key: "back",   label: "背中",       items: ["ラットプルダウン", "ダンベルロウ", "懸垂", "デッドリフト", "スーパーマン"] },
-  { key: "shoulder", label: "肩",       items: ["ショルダープレス", "ダンベルショルダープレス"] },
-  { key: "arm",    label: "腕",         items: ["アームカール", "ダンベルカール", "トライセプスエクステンション"] },
-  { key: "leg",    label: "脚・お尻",   items: ["スクワット", "レッグプレス", "ゴブレットスクワット", "自重スクワット", "ランジ", "ルーマニアンデッドリフト", "ヒップリフト"] },
-  { key: "core",   label: "腹筋・体幹", items: ["腹筋", "プランク"] },
-  { key: "other",  label: "その他",     items: [] }   // 自分で種目名を入力
+// アプリの中で追加した種目は、この端末に保存されて、ここのリストの後ろに入ります
+const BASE_PARTS = [
+  { key: "chest",  label: "胸", items: ["ベンチプレス", "インクラインベンチプレス", "ダンベルプレス", "インクラインダンベルプレス", "ダンベルフライ", "チェストプレス", "ペックフライ", "ケーブルクロスオーバー", "プッシュアップ", "ディップス"] },
+  { key: "back",   label: "背中", items: ["ラットプルダウン", "懸垂", "ベントオーバーロウ", "ダンベルロウ", "シーテッドロウ", "Tバーロウ", "デッドリフト", "バックエクステンション", "シュラッグ", "スーパーマン"] },
+  { key: "shoulder", label: "肩", items: ["ショルダープレス", "ダンベルショルダープレス", "アーノルドプレス", "サイドレイズ", "フロントレイズ", "リアレイズ", "アップライトロウ", "フェイスプル"] },
+  { key: "arm",    label: "腕", items: ["アームカール", "ダンベルカール", "ハンマーカール", "プリーチャーカール", "インクラインカール", "トライセプスエクステンション", "トライセプスプレスダウン", "ライイングトライセプスエクステンション", "キックバック", "ナローグリップベンチプレス", "リストカール"] },
+  { key: "leg",    label: "脚・お尻", items: ["スクワット", "フロントスクワット", "ブルガリアンスクワット", "ゴブレットスクワット", "自重スクワット", "ワイドスクワット", "レッグプレス", "レッグエクステンション", "レッグカール", "ランジ", "ルーマニアンデッドリフト", "ヒップスラスト", "ヒップリフト", "カーフレイズ"] },
+  { key: "core",   label: "腹筋・体幹", items: ["腹筋", "プランク", "サイドプランク", "レッグレイズ", "ハンギングレッグレイズ", "ロシアンツイスト", "バイシクルクランチ", "アブローラー", "マウンテンクライマー"] },
+  { key: "full",   label: "全身", items: ["バーピー", "ケトルベルスイング", "ダンベルスラスター", "ファーマーズウォーク", "ジャンピングジャック"] },
+  { key: "other",  label: "その他", items: [] }   // 自分で種目名を入力
 ];
-const EXERCISES = PARTS.flatMap(p => p.items);
+const PARTS = BASE_PARTS.map(p => ({ key: p.key, label: p.label, items: p.items.slice() }));
+const CUSTOM_EX_KEY = "customExercises";
+function loadCustomEx() {
+  try { const a = JSON.parse(localStorage.getItem(CUSTOM_EX_KEY)); return Array.isArray(a) ? a.filter(c => c && c.name && c.part) : []; } catch (e) { return []; }
+}
+function saveCustomEx() { try { localStorage.setItem(CUSTOM_EX_KEY, JSON.stringify(customEx)); } catch (e) {} }
+let customEx = loadCustomEx();   // [{ part, name, bw }]
+function rebuildParts() {
+  PARTS.forEach(p => {
+    const base = BASE_PARTS.find(b => b.key === p.key);
+    p.items = base.items.concat(customEx.filter(c => c.part === p.key).map(c => c.name));
+  });
+}
+rebuildParts();
+const partLabel = key => (PARTS.find(p => p.key === key) || { label: "" }).label;
 const partOf = name => (PARTS.find(p => p.items.includes(name)) || { key: "other" }).key;
 const CUSTOM = "__custom__";
 const MILESTONES = [3, 7, 14, 30, 60, 100];   // 連続記録のバッジ(目標が近いほどやる気が出る)
@@ -552,6 +591,7 @@ function renderDashWorkout() {
     records[k].workouts.map(w => esc(w.name) + " " + esc(w.weight) + "kg × " + esc(w.reps) + " × " + esc(w.sets)).join("<br>") + "</div></div>").join("")
     : '<div class="chart-empty">まだ筋トレの記録がありません</div>';
   box.querySelectorAll(".recent").forEach(c => c.onclick = () => openEditor(c.dataset.k));
+  renderCustomList();
 }
 
 // ---- 体重・体脂肪のグラフ ----
@@ -891,7 +931,11 @@ function updateLastHint(prefill) {
   const name = document.getElementById("exercise").value;
   const hint = document.getElementById("lastHint");
   const last = name === CUSTOM ? null : lastWorkout(name);
-  if (!last) { hint.textContent = ""; return; }
+  if (!last) {
+    hint.textContent = "";
+    if (prefill && name !== CUSTOM && isBodyweight(name)) document.getElementById("wWeight").value = 0;   // 自重は0kgから
+    return;
+  }
   const w = last.w;
   hint.textContent = "前回(" + last.key.slice(5).replace("-", "/") + "): " + w.weight + "kg × " + w.reps + "回 × " + w.sets + "セット  ← 超えてみよう!";
   if (prefill) {
@@ -1072,7 +1116,8 @@ const TEMPLATES = {
     lowerB: ["自重スクワット", "ランジ", "ヒップリフト", "プランク"]
   }
 };
-const BODYWEIGHT = new Set(["プッシュアップ", "ディップス", "スーパーマン", "自重スクワット", "ランジ", "ヒップリフト", "プランク", "腹筋", "懸垂"]);
+const BODYWEIGHT = new Set(["プッシュアップ", "ディップス", "スーパーマン", "自重スクワット", "ワイドスクワット", "ランジ", "ヒップリフト", "プランク", "サイドプランク", "腹筋", "レッグレイズ", "ハンギングレッグレイズ", "ロシアンツイスト", "バイシクルクランチ", "マウンテンクライマー", "バーピー", "ジャンピングジャック", "懸垂", "バックエクステンション"]);
+const isBodyweight = name => BODYWEIGHT.has(name) || customEx.some(c => c.name === name && c.bw);
 
 function buildPlan(a) {
   const G = GOALS[a.goal];
@@ -1134,7 +1179,7 @@ function startFromPlan(it) {
   onExerciseChange();   // 前回の重さがあれば入る
   document.getElementById("wReps").value = it.reps;
   document.getElementById("wSets").value = it.sets;
-  if (!lastWorkout(it.name) && BODYWEIGHT.has(it.name)) document.getElementById("wWeight").value = 0;   // 自重は0kg
+  if (!lastWorkout(it.name) && isBodyweight(it.name)) document.getElementById("wWeight").value = 0;   // 自重は0kg
   document.getElementById("addWorkout").scrollIntoView({ block: "center" });
 }
 function openPlanner() {
@@ -1267,6 +1312,7 @@ function renderMeal() {
   chips.innerHTML = MEAL_TYPES.map(t => '<button class="chip' + (t === mealType ? " on" : "") + '" data-t="' + t + '">' + t + "</button>").join("");
   chips.querySelectorAll(".chip").forEach(c => c.onclick = () => { mealType = c.dataset.t; renderMeal(); renderAiResult(); });
   updateAiStatus();
+  renderMealMenu();
 
   const meals = (records[mealDate] || {}).meals || [];
   const box = document.getElementById("mealList");
@@ -1305,6 +1351,7 @@ const MEAL_PROMPT = `この写真に写っている食事の料理を識別し�
 食事が写っていない場合は items を空の配列にしてください。`;
 
 let aiResult = null;   // { thumb, comment, items: [{ name, amount, base, kcal }] }
+let aiSaveMyFlag = false;
 function parseMealJson(text) {
   const a = text.indexOf("{"), b = text.lastIndexOf("}");
   const fail = () => new Error("解析結果を読み取れませんでした。もう一度試してください");
@@ -1389,12 +1436,14 @@ function renderAiResult() {
     '<div class="aibot"><small>' + esc(it.amount) + '</small><span><input type="number" inputmode="numeric" value="' + Math.round(it.kcal) + '" data-k="' + i + '"> kcal</span></div></div>').join("");
   html += '<div class="mealtotal" style="margin-top:12px;">合計<br><b>' + Math.round(t.kcal) + ' kcal</b></div><div class="nutline">' + nutLine(t) + "</div>" +
     '<div class="photo-note">※ AIによる推定値です。量や調理法で実際とずれることがあるので、目安として使ってください。料理名とkcalは直せます(kcalを直すと栄養成分も同じ割合で変わります)。</div>' +
+    '<label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-top:12px;"><input type="checkbox" id="aiSaveMy" style="width:auto;margin:0;"' + (aiSaveMyFlag ? " checked" : "") + '> マイメニューにも保存する</label>' +
     '<div class="btns"><button id="aiRedo">やり直す</button><button id="aiSave"' + (aiResult.items.length ? "" : " disabled") + ">" + esc(mealType) + "として記録</button></div></div>";
   box.innerHTML = html;
   box.querySelectorAll("[data-n]").forEach(inp => inp.onchange = () => { aiResult.items[Number(inp.dataset.n)].name = inp.value.trim() || "料理"; });
   box.querySelectorAll("[data-k]").forEach(inp => inp.onchange = () => { aiResult.items[Number(inp.dataset.k)].kcal = Math.max(0, num(inp.value)); setTimeout(renderAiResult, 0); });   // 入力欄を作り直すのは、操作が終わってから
   box.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { aiResult.items.splice(Number(b.dataset.x), 1); renderAiResult(); });
   document.getElementById("aiRedo").onclick = () => { aiResult = null; box.innerHTML = ""; };
+  document.getElementById("aiSaveMy").onchange = e => { aiSaveMyFlag = e.target.checked; };
   document.getElementById("aiSave").onclick = saveAiMeal;
 }
 function saveAiMeal() {
@@ -1406,6 +1455,10 @@ function saveAiMeal() {
     protein: r1(t.protein), fat: r1(t.fat), carbs: r1(t.carbs), fiber: r1(t.fiber), salt: r1(t.salt)
   });
   saveAll(records);
+  if (aiSaveMyFlag) {
+    saveToMyMenu({ name: aiResult.items.map(it => it.name).join("、"), amount: "1回分", kcal: Math.round(t.kcal), protein: r1(t.protein), fat: r1(t.fat), carbs: r1(t.carbs), fiber: r1(t.fiber), salt: r1(t.salt) });
+    aiSaveMyFlag = false;
+  }
   aiResult = null;
   document.getElementById("aiResult").innerHTML = "";
   toast("🍚 " + mealType + "を記録しました");
@@ -1424,11 +1477,181 @@ function addMeal() {
   const r = records[mealDate] || (records[mealDate] = {});
   (r.meals = r.meals || []).push(entry);
   saveAll(records);
+  let extra = "";
+  if (document.getElementById("saveMyMenu").checked) {   // マイメニューにも保存
+    saveToMyMenu({ name, amount: "1回分", kcal: isNaN(kcal) ? 0 : kcal, protein: entry.protein || 0, fat: entry.fat || 0, carbs: entry.carbs || 0, fiber: entry.fiber || 0, salt: entry.salt || 0 });
+    document.getElementById("saveMyMenu").checked = false;
+    menuCat = MY_CAT; document.getElementById("menuSearch").value = "";
+    extra = "(マイメニューにも保存)";
+  }
   document.getElementById("mealName").value = "";
   document.getElementById("mealKcal").value = "";
   Object.values(MEAL_NUT_INPUTS).forEach(id => { document.getElementById(id).value = ""; });
-  toast("🍚 " + mealType + "を記録しました");
+  toast("🍚 " + mealType + "を記録しました" + extra);
   renderMeal();
+}
+
+// ---- 食事メニュー: 最初から入っているメニュー(目安の数値) + 自分で保存するマイメニュー ----
+// 並び: [名前, 量の目安, kcal, たんぱく質g, 脂質g, 炭水化物g, 食物繊維g, 塩分g]
+const MEAL_MENU = [
+  { cat: "主食", items: [
+    ["ご飯(茶碗1杯)", "150g", 234, 3.8, 0.5, 51.7, 0.5, 0],
+    ["ご飯(大盛り)", "220g", 343, 5.5, 0.7, 75.8, 0.7, 0],
+    ["玄米ご飯(茶碗1杯)", "150g", 248, 4.2, 1.5, 53.4, 2.1, 0],
+    ["おにぎり(鮭)", "1個", 180, 5.0, 1.0, 38.0, 0.5, 1.0],
+    ["食パン(6枚切り)", "1枚 60g", 158, 5.3, 2.5, 28.0, 2.5, 0.8],
+    ["ロールパン", "1個 30g", 95, 3.0, 2.7, 14.6, 0.6, 0.4],
+    ["オートミール", "30g", 114, 4.1, 1.7, 20.7, 3.0, 0],
+    ["うどん(ゆで)", "1玉 250g", 238, 6.5, 1.0, 53.5, 1.8, 0.8],
+    ["そば(ゆで)", "1玉 170g", 224, 8.2, 1.7, 44.2, 4.9, 0],
+    ["スパゲッティ", "乾80g分", 302, 10.3, 1.4, 58.5, 4.3, 0]
+  ] },
+  { cat: "主菜", items: [
+    ["鶏むね肉(皮なし)", "100g", 108, 22.3, 1.5, 0, 0, 0.1],
+    ["鶏もも肉(皮つき)", "100g", 204, 16.6, 14.2, 0, 0, 0.2],
+    ["鶏ささみ", "2本 100g", 105, 23.0, 0.8, 0, 0, 0.1],
+    ["サラダチキン", "1パック 115g", 120, 26.0, 1.5, 0.5, 0, 1.1],
+    ["豚ロース(薄切り)", "100g", 263, 19.3, 19.2, 0.2, 0, 0.1],
+    ["牛もも肉(赤身)", "100g", 182, 19.5, 10.7, 0.5, 0, 0.1],
+    ["豚ひき肉", "100g", 236, 17.7, 17.2, 0, 0, 0.1],
+    ["鮭の塩焼き", "1切れ 80g", 150, 18.0, 8.0, 0.1, 0, 1.2],
+    ["サバの塩焼き", "1切れ 80g", 190, 18.0, 13.0, 0.2, 0, 1.2],
+    ["ツナ缶(水煮)", "1缶 70g", 61, 12.9, 0.8, 0.1, 0, 0.6],
+    ["卵", "1個 50g", 76, 6.2, 5.2, 0.2, 0, 0.2],
+    ["納豆", "1パック 45g", 90, 7.4, 4.5, 5.4, 3.0, 0],
+    ["豆腐(木綿)", "半丁 150g", 110, 10.5, 7.4, 2.3, 0.6, 0]
+  ] },
+  { cat: "副菜・汁物", items: [
+    ["野菜サラダ(ドレッシングなし)", "1皿 100g", 20, 1.0, 0.2, 4.0, 1.5, 0],
+    ["ブロッコリー(ゆで)", "80g", 24, 3.1, 0.4, 3.4, 3.0, 0],
+    ["ほうれん草のおひたし", "小鉢1つ", 25, 2.5, 0.3, 3.3, 2.5, 0.5],
+    ["トマト", "1個 150g", 28, 1.1, 0.2, 7.0, 1.5, 0],
+    ["キムチ", "50g", 23, 1.4, 0.1, 4.1, 1.4, 1.2],
+    ["味噌汁(豆腐・わかめ)", "1杯", 40, 3.0, 1.5, 4.0, 0.8, 1.3]
+  ] },
+  { cat: "果物・乳製品・間食", items: [
+    ["バナナ", "1本 100g", 86, 1.1, 0.2, 22.5, 1.1, 0],
+    ["りんご", "半個 150g", 80, 0.2, 0.3, 21.2, 2.2, 0],
+    ["みかん", "1個 100g", 46, 0.7, 0.1, 12.0, 1.0, 0],
+    ["ヨーグルト(無糖)", "100g", 62, 3.6, 3.0, 4.9, 0, 0.1],
+    ["牛乳", "コップ1杯 200ml", 134, 6.6, 7.6, 9.6, 0, 0.2],
+    ["プロテイン(目安)", "1杯 30g", 120, 24.0, 1.5, 3.0, 0, 0.2],
+    ["アーモンド", "10粒 14g", 84, 2.7, 7.3, 2.8, 1.5, 0],
+    ["チョコレート", "20g", 112, 1.2, 6.8, 11.6, 0.8, 0]
+  ] },
+  { cat: "飲み物", items: [
+    ["ブラックコーヒー", "1杯 150ml", 4, 0.2, 0, 0.7, 0, 0],
+    ["ビール", "350ml缶", 140, 1.1, 0, 10.9, 0, 0]
+  ] },
+  { cat: "外食・定食", items: [
+    ["牛丼(並)", "1杯", 630, 20.0, 22.0, 94.0, 2.0, 2.4],
+    ["カレーライス", "1皿", 700, 18.0, 22.0, 105.0, 4.0, 3.0],
+    ["ラーメン(醤油)", "1杯", 500, 20.0, 13.0, 73.0, 3.0, 6.0],
+    ["親子丼", "1杯", 650, 27.0, 15.0, 98.0, 2.0, 3.4],
+    ["焼き鮭定食", "1食", 560, 28.0, 14.0, 80.0, 4.0, 3.5]
+  ] }
+].map(g => ({ cat: g.cat, items: g.items.map(a => ({ name: a[0], amount: a[1], kcal: a[2], protein: a[3], fat: a[4], carbs: a[5], fiber: a[6], salt: a[7] })) }));
+
+const MY_CAT = "★マイメニュー";
+const CUSTOM_MEAL_KEY = "customMeals";
+function loadCustomMeals() {
+  try { const a = JSON.parse(localStorage.getItem(CUSTOM_MEAL_KEY)); return Array.isArray(a) ? a.filter(c => c && c.name) : []; } catch (e) { return []; }
+}
+function saveCustomMeals() { try { localStorage.setItem(CUSTOM_MEAL_KEY, JSON.stringify(customMeals)); } catch (e) {} }
+let customMeals = loadCustomMeals();
+function saveToMyMenu(item) {   // 同じ名前があれば上書き
+  const i = customMeals.findIndex(c => c.name === item.name);
+  if (i >= 0) customMeals[i] = item; else customMeals.push(item);
+  saveCustomMeals();
+}
+let menuCat = customMeals.length ? MY_CAT : "主食";
+let menuMult = 1;
+function menuView() {
+  const q = document.getElementById("menuSearch").value.trim();
+  const mine = customMeals.map((c, i) => ({ ...c, custom: true, ci: i }));
+  const preset = MEAL_MENU.flatMap(g => g.items.map(it => ({ ...it, cat: g.cat })));
+  if (q) return mine.concat(preset).filter(it => it.name.includes(q));
+  if (menuCat === MY_CAT) return mine;
+  return preset.filter(it => it.cat === menuCat);
+}
+function renderMealMenu() {
+  const cats = [MY_CAT].concat(MEAL_MENU.map(g => g.cat));
+  const catBox = document.getElementById("menuCats");
+  catBox.innerHTML = cats.map(c => '<button class="chip' + (c === menuCat ? " on" : "") + '" data-c="' + esc(c) + '">' + esc(c) + "</button>").join("");
+  catBox.querySelectorAll(".chip").forEach(b => b.onclick = () => { menuCat = b.dataset.c; document.getElementById("menuSearch").value = ""; renderMealMenu(); });
+  const mBox = document.getElementById("menuMult");
+  mBox.innerHTML = [0.5, 1, 1.5, 2].map(m => '<button class="chip' + (m === menuMult ? " on" : "") + '" data-m="' + m + '">×' + m + "</button>").join("");
+  mBox.querySelectorAll(".chip").forEach(b => b.onclick = () => { menuMult = Number(b.dataset.m); renderMealMenu(); });
+
+  const view = menuView();
+  const searching = !!document.getElementById("menuSearch").value.trim();
+  const list = document.getElementById("menuList");
+  list.innerHTML = view.length ? view.map((it, i) => '<div class="mealrow"><span><b>' + esc(it.name) + "</b> <small>" + esc(it.amount || "") + "</small><br><small>" +
+    Math.round(it.kcal * menuMult) + "kcal ・ P" + r1(it.protein * menuMult) + " F" + r1(it.fat * menuMult) + " C" + r1(it.carbs * menuMult) + '</small></span><span class="acts"><button class="add" data-i="' + i + '">追加</button>' +
+    (it.custom ? '<button data-d="' + i + '">削除</button>' : "") + "</span></div>").join("")
+    : '<div class="chart-empty" style="padding:16px 0;">' + (menuCat === MY_CAT && !searching ? "マイメニューはまだありません。下の「手入力で記録」で、「マイメニューにも保存する」にチェックすると増えます" : "見つかりませんでした") + "</div>";
+  list.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => addMenuItem(view[Number(b.dataset.i)]));
+  list.querySelectorAll("button[data-d]").forEach(b => b.onclick = () => {
+    const it = view[Number(b.dataset.d)];
+    if (!confirm("「" + it.name + "」をマイメニューから削除しますか?(記録した食事は残ります)")) return;
+    customMeals.splice(it.ci, 1); saveCustomMeals(); renderMealMenu();
+  });
+}
+function addMenuItem(it) {   // メニューを1タップで、選んだ日・区分に記録する
+  const m = menuMult;
+  const r = records[mealDate] || (records[mealDate] = {});
+  (r.meals = r.meals || []).push({
+    type: mealType, name: it.name + (m !== 1 ? " ×" + m : ""), kcal: String(Math.round(it.kcal * m)),
+    protein: r1(it.protein * m), fat: r1(it.fat * m), carbs: r1(it.carbs * m), fiber: r1(it.fiber * m), salt: r1(it.salt * m)
+  });
+  saveAll(records);
+  toast("🍚 " + it.name + (m !== 1 ? " ×" + m : "") + " を" + mealType + "に追加しました");
+  renderMeal();
+}
+
+// ---- 種目の追加(記録の入力画面)と管理(筋トレページ) ----
+function fillNewExPart() {
+  const sel = document.getElementById("newExPart");
+  sel.innerHTML = PARTS.filter(p => p.key !== "other").map(p => '<option value="' + p.key + '">' + p.label + "</option>").join("");
+  sel.value = currentPart !== "other" ? currentPart : "chest";
+}
+function toggleAddExForm() {
+  const f = document.getElementById("addExForm");
+  const open = f.style.display === "none";
+  f.style.display = open ? "block" : "none";
+  if (open) {
+    fillNewExPart();
+    if (document.getElementById("exercise").value === CUSTOM) document.getElementById("newExName").value = document.getElementById("customName").value.trim();
+  }
+}
+function addCustomExercise() {
+  const part = document.getElementById("newExPart").value;
+  const name = document.getElementById("newExName").value.trim();
+  const bw = document.getElementById("newExBw").checked;
+  if (!name) { alert("種目名を入力してください"); return; }
+  const dup = PARTS.find(p => p.items.includes(name));
+  document.getElementById("addExForm").style.display = "none";
+  if (dup) {   // すでにある種目は、追加せずにその種目を選ぶ
+    setPart(dup.key); document.getElementById("exercise").value = name; onExerciseChange();
+    toast("「" + name + "」はすでにリストにあります");
+    return;
+  }
+  customEx.push({ part, name, bw });
+  saveCustomEx(); rebuildParts();
+  setPart(part); document.getElementById("exercise").value = name; onExerciseChange();
+  document.getElementById("newExName").value = ""; document.getElementById("newExBw").checked = false;
+  toast("✅ 「" + name + "」をリストに追加しました");
+}
+function renderCustomList() {
+  const box = document.getElementById("customExList");
+  if (!customEx.length) { box.innerHTML = '<div class="chart-empty">まだありません。記録の入力画面の「＋ 種目をリストに追加」から追加できます</div>'; return; }
+  box.innerHTML = '<div class="card">' + customEx.map((c, i) => '<div class="mealrow"><span><small>' + esc(partLabel(c.part)) + "</small><br>" + esc(c.name) + (c.bw ? " <small>(自重)</small>" : "") + '</span><button data-i="' + i + '">削除</button></div>').join("") + "</div>";
+  box.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => {
+    const c = customEx[Number(b.dataset.i)];
+    if (!confirm("「" + c.name + "」をリストから削除しますか?(過去の記録は残ります)")) return;
+    customEx.splice(Number(b.dataset.i), 1);
+    saveCustomEx(); rebuildParts(); renderCustomList();
+  });
 }
 
 // ---- イベント登録 ----
@@ -1464,6 +1687,11 @@ document.getElementById("aiCam").onclick = () => document.getElementById("aiCamI
 document.getElementById("aiPick").onclick = () => document.getElementById("aiPickIn").click();
 document.getElementById("aiCamIn").onchange = e => { analyzeMealPhoto(e.target.files[0]); e.target.value = ""; };
 document.getElementById("aiPickIn").onchange = e => { analyzeMealPhoto(e.target.files[0]); e.target.value = ""; };
+document.getElementById("addExToggle").onclick = toggleAddExForm;
+document.getElementById("newExCancel").onclick = () => { document.getElementById("addExForm").style.display = "none"; };
+document.getElementById("newExAdd").onclick = addCustomExercise;
+document.getElementById("addExForm").addEventListener("input", e => e.stopPropagation());   // 種目の追加欄の入力は「未保存の変更」に数えない
+document.getElementById("menuSearch").oninput = renderMealMenu;
 document.getElementById("saveKey").onclick = () => {
   const k = document.getElementById("aiKeyInput").value.trim();
   if (!k) { alert("APIキーを入力してください"); return; }
