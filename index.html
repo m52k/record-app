@@ -175,6 +175,58 @@
   .dgrid small { display: block; color: #777; font-size: 11px; }
   .dgrid b { font-size: 17px; }
   .dline { margin-top: 6px; font-size: 15px; line-height: 1.7; }
+  /* ---- 日付の詳細(見やすい表示) ---- */
+  .dsum { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .tile { border-radius: 14px; padding: 10px 6px; text-align: center; background: #f3f5f8; }
+  .tile .ti { font-size: 20px; display: block; }
+  .tile b { display: block; font-size: 22px; line-height: 1.2; margin-top: 2px; }
+  .tile b small { font-size: 11px; font-weight: normal; margin-left: 2px; color: #667; }
+  .tile em { font-style: normal; font-size: 11px; color: #667; }
+  .tile.blue { background: #eef5ff; } .tile.purple { background: #f3f0ff; } .tile.green { background: #eaf7f0; }
+  .tile.red { background: #fdeeee; } .tile.violet { background: #f6eefc; }
+  .dcard { border: 1px solid #e3e6eb; border-left-width: 5px; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; background: #fff; }
+  .dcard.c-body { border-left-color: #2a7de1; } .dcard.c-sleep { border-left-color: #5b3fc4; }
+  .dcard.c-wk { border-left-color: #e0533d; } .dcard.c-meal { border-left-color: #1d9e75; } .dcard.c-photo { border-left-color: #7b5ea7; }
+  .dhead { font-weight: bold; font-size: 16px; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .dhead .dsub { margin-left: auto; font-weight: normal; font-size: 12px; color: #777; }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mt { border-radius: 12px; padding: 8px 10px; background: #f3f5f8; }
+  .mt.blue { background: #eef5ff; } .mt.orange { background: #fff3e6; } .mt.green { background: #eaf7f0; }
+  .mt em { font-style: normal; font-size: 12px; color: #555; display: block; }
+  .mt b { font-size: 24px; display: block; margin-top: 2px; }
+  .mt b small { font-size: 12px; font-weight: normal; color: #667; margin-left: 2px; }
+  .mt i { font-style: normal; font-size: 11px; color: #777; }
+  .sbig { font-size: 34px; font-weight: bold; color: #4a2fb0; }
+  .sbig small { font-size: 14px; font-weight: normal; margin: 0 6px 0 2px; color: #667; }
+  .sbar { height: 10px; background: #eee; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+  .sbar > div { height: 100%; background: linear-gradient(90deg, #8e7be8, #5b3fc4); }
+  .ssub { font-size: 11px; color: #888; margin-top: 4px; }
+  .srange { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; font-size: 17px; background: #f3f0ff; border-radius: 10px; padding: 8px; }
+  .srange .arr { color: #999; }
+  .wrow { padding: 10px 0; border-top: 1px solid #f0f0f0; }
+  .wrow.first { border-top: none; padding-top: 0; }
+  .wn { font-weight: bold; font-size: 16px; }
+  .pbb { margin-left: 8px; font-size: 11px; background: #fff3c4; color: #8a6500; border-radius: 10px; padding: 2px 8px; font-weight: normal; }
+  .wv { margin-top: 4px; color: #444; font-size: 14px; }
+  .wv b { font-size: 20px; color: #111; } .wv small { margin: 0 4px 0 2px; color: #777; } .wv span { color: #bbb; margin: 0 2px; }
+  .mbig { font-size: 34px; font-weight: bold; color: #14705a; }
+  .mbig small { font-size: 14px; font-weight: normal; margin-left: 4px; color: #667; }
+  .macro { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 10px; }
+  .macro .p { background: #3b82f6; } .macro .f { background: #f5a623; } .macro .c { background: #34c38f; }
+  .mleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; }
+  .mleg .p { color: #2563c9; } .mleg .f { color: #b86e00; } .mleg .c { color: #14875d; }
+  .mmini { font-size: 12px; color: #777; margin-top: 6px; }
+  .mg { margin-top: 14px; }
+  .mgh { display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; color: #444; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+  .mi { padding: 7px 0; }
+  .mit { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+  .mit b { white-space: nowrap; }
+  .mit small { font-size: 11px; font-weight: normal; color: #777; margin-left: 2px; }
+  .mn { font-size: 11px; color: #888; margin-top: 2px; }
+  .dphotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dphotos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; }
+  .dempty { text-align: center; color: #888; padding: 36px 0 18px; line-height: 1.8; }
+  .dempty .big { font-size: 48px; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: 14px; padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -359,7 +411,7 @@
     <button id="dNext">▶</button>
   </div>
   <div id="dBody"></div>
-  <div class="mlabel" style="margin-top:16px;">この日の記録を入力する(下のページへ移動します)</div>
+  <div class="mlabel" style="margin-top:8px;">＋ この日の記録を入力する</div>
   <div class="chips parts" id="dGo"></div>
   <div class="btns"><button id="dBack" style="background:#eef0f4;border:none;border-radius:12px;">カレンダーに戻る</button></div>
 </div>
@@ -995,31 +1047,85 @@ function goTabOn(tab, date) {   // 指定した日付のまま、入力するペ
 function renderDetail() {
   document.getElementById("dTitle").textContent = fmtDay(detailDate);
   const r = records[detailDate] || {};
+  const ws = r.workouts || [], meals = r.meals || [], ph = photoMap[detailDate] || [];
+  const t = mealSums(meals);
+  const sizes = SIZES.filter(z => (r.sizes || {})[z.k]);
+  const sec = (ic, title, cls, body, sub) => '<div class="dcard ' + cls + '"><div class="dhead"><span>' + ic + "</span>" + title + (sub ? '<span class="dsub">' + sub + "</span>" : "") + "</div>" + body + "</div>";
+  const nutShort = x => {
+    const L = { protein: "P", fat: "F", carbs: "C", fiber: "繊維", salt: "塩" };
+    const parts = NUT_KEYS.filter(k => x[k] !== undefined && x[k] !== "").map(k => L[k] + " " + r1(num(x[k])));
+    return parts.length ? parts.join(" / ") + "(g)" : "";
+  };
   let html = "";
-  const body = [];
-  if (r.weight) body.push(["体重", r.weight + "kg"]);
-  if (r.fat) body.push(["体脂肪", r.fat + "%"]);
-  SIZES.forEach(z => { if ((r.sizes || {})[z.k]) body.push([z.label, r.sizes[z.k] + "cm"]); });
-  if (body.length) html += '<div class="card"><div class="mlabel">🧍 身体</div><div class="dgrid">' + body.map(b => "<div><small>" + b[0] + "</small><b>" + esc(b[1]) + "</b></div>").join("") + "</div></div>";
-  if (r.sleep) html += '<div class="card"><div class="mlabel">🌙 睡眠</div><div class="dline"><b>' + fmtSleep(r.sleep) + "</b> <small>" + esc(r.bed) + " → " + esc(r.wake) + "</small></div></div>";
-  const ws = r.workouts || [];
-  if (ws.length) html += '<div class="card"><div class="mlabel">💪 筋トレ</div><div class="dline">' + ws.map(w => (w.pb ? "🏆 " : "") + esc(w.name) + " " + esc(w.weight) + "kg × " + esc(w.reps) + "回 × " + esc(w.sets) + "セット").join("<br>") + "</div></div>";
-  const meals = r.meals || [];
-  if (meals.length) {
-    const t = mealSums(meals);
-    html += '<div class="card"><div class="mlabel">🍚 食事</div><div class="mealtotal">合計 <b>' + (t.kcal ? Math.round(t.kcal).toLocaleString() + " kcal" : meals.length + "件") + "</b>" +
-      (t.hasN ? '<div class="nutline">' + nutLine(t) + "</div>" : "") + "</div>" +
-      MEAL_TYPES.map(ty => {
-        const rows = meals.filter(x => x.type === ty);
-        return rows.length ? '<div class="mealgroup"><b>' + ty + "</b>" + rows.map(x => '<div class="dline">' + esc(x.name) + (x.kcal ? " <small>" + esc(x.kcal) + "kcal</small>" : "") + nutSmall(x) + "</div>").join("") + "</div>" : "";
-      }).join("") + "</div>";
+
+  // 1) いちばん上: ひと目でわかるまとめ
+  const tiles = [];
+  if (r.weight) tiles.push(["⚖️", r.weight, "kg", "体重", "blue"]);
+  if (r.sleep) tiles.push(["🌙", (r.sleep / 60).toFixed(1), "時間", "睡眠", "purple"]);
+  if (meals.length) tiles.push(["🍚", t.kcal ? Math.round(t.kcal).toLocaleString() : meals.length, t.kcal ? "kcal" : "件", "食事", "green"]);
+  if (ws.length) tiles.push(["💪", ws.length, "種目", "筋トレ", "red"]);
+  if (ph.length) tiles.push(["📷", ph.length, "枚", "写真", "violet"]);
+  if (tiles.length) html += '<div class="dsum">' + tiles.map(x => '<div class="tile ' + x[4] + '"><span class="ti">' + x[0] + "</span><b>" + esc(x[1]) + "<small>" + x[2] + "</small></b><em>" + x[3] + "</em></div>").join("") + "</div>";
+
+  // 2) 身体(前回との差つき)
+  if (r.weight || r.fat || sizes.length) {
+    const items = [];
+    if (r.weight) items.push({ k: "weight", label: "体重", v: r.weight, unit: "kg", cls: "blue" });
+    if (r.fat) items.push({ k: "fat", label: "体脂肪", v: r.fat, unit: "%", cls: "orange" });
+    sizes.forEach(z => items.push({ k: z.k, label: z.label, v: r.sizes[z.k], unit: "cm", cls: "green" }));
+    html += sec("🧍", "身体", "c-body", '<div class="mgrid">' + items.map(it => {
+      const last = lastMetric(it.k, detailDate);
+      let d = "";
+      if (last) { const diff = parseFloat(it.v) - last.v; d = "<i>前回比 " + (diff > 0 ? "+" : diff < 0 ? "−" : "±") + Math.abs(diff).toFixed(1) + it.unit + "</i>"; }
+      return '<div class="mt ' + it.cls + '"><em>' + it.label + "</em><b>" + esc(it.v) + "<small>" + it.unit + "</small></b>" + d + "</div>";
+    }).join("") + "</div>");
   }
-  const ph = photoMap[detailDate] || [];
-  if (ph.length) html += '<div class="card"><div class="mlabel">📷 写真</div><div class="thumbs">' + ph.map((p, i) => '<div class="thumb"><img src="' + p.thumb + '" data-i="' + i + '" alt=""></div>').join("") + "</div></div>";
-  if (!html) html = '<div class="chart-empty">この日の記録はまだありません</div>';
+
+  // 3) 睡眠
+  if (r.sleep) {
+    const h = Math.floor(r.sleep / 60), m = r.sleep % 60, pct = Math.min(100, Math.round(r.sleep / 480 * 100));
+    html += sec("🌙", "睡眠", "c-sleep",
+      '<div class="sbig">' + h + "<small>時間</small>" + m + "<small>分</small></div>" +
+      '<div class="sbar"><div style="width:' + pct + '%"></div></div><div class="ssub">8時間を100%とした長さ</div>' +
+      '<div class="srange"><span>🌙 ' + esc(r.bed) + '</span><span class="arr">→</span><span>☀️ ' + esc(r.wake) + "</span></div>");
+  }
+
+  // 4) 筋トレ
+  if (ws.length) {
+    const vol = ws.reduce((a, w) => a + num(w.weight) * num(w.reps) * num(w.sets), 0);
+    html += sec("💪", "筋トレ", "c-wk", ws.map((w, i) =>
+      '<div class="wrow' + (i === 0 ? " first" : "") + '"><div class="wn">' + esc(w.name) + (w.pb ? '<span class="pbb">🏆 自己ベスト</span>' : "") + "</div>" +
+      '<div class="wv"><b>' + esc(w.weight) + "</b><small>kg</small><span>×</span><b>" + esc(w.reps) + "</b><small>回</small><span>×</span><b>" + esc(w.sets) + "</b><small>セット</small></div></div>").join(""),
+      "総重量 " + Math.round(vol).toLocaleString() + "kg");
+  }
+
+  // 5) 食事(栄養バランスのグラフつき)
+  if (meals.length) {
+    let b = '<div class="mbig">' + (t.kcal ? Math.round(t.kcal).toLocaleString() + "<small>kcal</small>" : meals.length + "<small>件</small>") + "</div>";
+    if (t.hasN) {
+      const pe = t.protein * 4, fe = t.fat * 9, ce = t.carbs * 4, te = pe + fe + ce;
+      if (te > 0) b += '<div class="macro"><span class="p" style="width:' + (pe / te * 100) + '%"></span><span class="f" style="width:' + (fe / te * 100) + '%"></span><span class="c" style="width:' + (ce / te * 100) + '%"></span></div>';
+      b += '<div class="mleg"><span class="p">たんぱく質 ' + r1(t.protein) + 'g</span><span class="f">脂質 ' + r1(t.fat) + 'g</span><span class="c">炭水化物 ' + r1(t.carbs) + "g</span></div>" +
+           '<div class="mmini">食物繊維 ' + r1(t.fiber) + "g ・ 塩分 " + r1(t.salt) + "g(バーはエネルギーの割合)</div>";
+    }
+    MEAL_TYPES.forEach(ty => {
+      const rows = meals.filter(x => x.type === ty);
+      if (!rows.length) return;
+      const gk = rows.reduce((a, x) => a + num(x.kcal), 0);
+      b += '<div class="mg"><div class="mgh"><span>' + ty + "</span><span>" + (gk ? Math.round(gk) + "kcal" : "") + "</span></div>" +
+        rows.map(x => '<div class="mi"><div class="mit"><span>' + esc(x.name) + "</span><b>" + (x.kcal ? esc(x.kcal) + "<small>kcal</small>" : "") + "</b></div>" +
+          (nutShort(x) ? '<div class="mn">' + nutShort(x) + "</div>" : "") + "</div>").join("") + "</div>";
+    });
+    html += sec("🍚", "食事", "c-meal", b);
+  }
+
+  // 6) 写真(大きめに2列)
+  if (ph.length) html += sec("📷", "写真", "c-photo", '<div class="dphotos">' + ph.map((p, i) => '<img src="' + p.thumb + '" data-i="' + i + '" alt="">').join("") + "</div>");
+
+  if (!html) html = '<div class="dempty"><div class="big">📭</div>この日の記録はまだありません<br><small>下のボタンから、この日の記録を入力できます</small></div>';
   const box = document.getElementById("dBody");
   box.innerHTML = html;
-  box.querySelectorAll(".thumb img").forEach(im => im.onclick = () => openLightbox([{ src: ph[Number(im.dataset.i)].full, label: "" }]));
+  box.querySelectorAll(".dphotos img").forEach(im => im.onclick = () => openLightbox([{ src: ph[Number(im.dataset.i)].full, label: "" }]));
   const go = [["workout", "💪 筋トレ"], ["meal", "🍚 食事"], ["body", "🧍 身体"], ["sleep", "🌙 睡眠"], ["photo", "📷 写真"]];
   const gb = document.getElementById("dGo");
   gb.innerHTML = go.map(g => '<button class="chip" data-t="' + g[0] + '">' + g[1] + "</button>").join("");
