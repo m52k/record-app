@@ -227,6 +227,24 @@
   .dphotos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; }
   .dempty { text-align: center; color: #888; padding: 36px 0 18px; line-height: 1.8; }
   .dempty .big { font-size: 48px; }
+  /* ---- 食事ページ ---- */
+  .mtypes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+  .mtype { border: 1px solid #d5d9e0; background: #fff; border-radius: 12px; padding: 8px 2px; font-size: 13px; color: #333; }
+  .mtype span { display: block; font-size: 20px; }
+  .mtype small { display: block; font-size: 10px; color: #888; margin-top: 2px; }
+  .mtype.on { background: #2a7de1; border-color: #2a7de1; color: #fff; font-weight: bold; }
+  .mtype.on small { color: #dbe8ff; }
+  .hscroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+  .hscroll .chip { white-space: nowrap; flex-shrink: 0; }
+  #paneMenu, #paneAi, #paneManual { margin-top: 12px; }
+  #menuList .mealrow { padding: 10px 0; }
+  #menuList .mealrow button.add { padding: 9px 14px; font-size: 14px; }
+  .nutdet { margin-top: 14px; background: #f5f7fa; border-radius: 12px; padding: 10px 12px; }
+  .nutdet summary { font-size: 14px; color: #2a7de1; cursor: pointer; }
+  .msum { text-align: center; margin-bottom: 12px; }
+  .msum .msub { font-size: 12px; color: #777; }
+  .mr { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .xbtn { width: 30px; height: 30px; border: none; border-radius: 50%; background: #f0f1f4; color: #666; font-size: 13px; padding: 0; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: 14px; padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -303,50 +321,62 @@
     <strong id="mealDate"></strong>
     <button id="mealNext">▶</button>
   </div>
+  <div id="mealSummary"></div>
+
   <div class="card">
-    <div class="mlabel">食事の区分</div>
-    <div class="chips parts" id="mealTypes"></div>
-  </div>
-  <div class="card">
-    <div class="mlabel">🍽 メニューから選ぶ</div>
-    <input type="text" id="menuSearch" placeholder="🔍 メニューを検索(例: ご飯、鮭)" style="margin-top:8px;">
-    <div class="chips parts" id="menuCats" style="margin-top:10px;"></div>
-    <div class="mlabel" style="margin-top:12px;">量(いつもの量なら×1)</div>
-    <div class="chips parts" id="menuMult"></div>
-    <div id="menuList"></div>
-    <div class="photo-note">※ 一般的な目安の数値です(商品や調理法で変わります)。自分のメニューは、下の「手入力で記録」で保存できます。</div>
-  </div>
-  <div class="card">
-    <div class="mlabel">📷 写真から栄養を自動で調べる(AI)</div>
-    <div class="photobtns">
-      <button id="aiCam">📷 撮影する</button>
-      <button id="aiPick">🖼 写真を選ぶ</button>
+    <div class="mlabel">① どの食事に追加する?(下の数字はその食事の合計)</div>
+    <div class="mtypes" id="mealTypes"></div>
+    <div class="mlabel" style="margin-top:16px;">② 追加のしかた</div>
+    <div class="seg" id="mealModes" style="margin-top:6px;">
+      <button data-mode="menu" class="on">🍽 メニュー</button>
+      <button data-mode="ai">📷 写真(AI)</button>
+      <button data-mode="manual">✍️ 手入力</button>
     </div>
-    <input type="file" id="aiCamIn" accept="image/*" capture="environment" hidden>
-    <input type="file" id="aiPickIn" accept="image/*" hidden>
-    <details id="aiSettings" style="margin-top:12px;">
-      <summary style="font-size:13px;">⚙️ 写真解析の設定(APIキー) <span id="aiKeyStatus"></span></summary>
-      <div class="photo-note">写真の解析には、AnthropicのAPIキー(console.anthropic.comで取得・使った分だけ課金)が必要です。キーはこの端末のブラウザにだけ保存されます。解析するときは、写真がAnthropicのサーバーに送られます。</div>
-      <input type="password" id="aiKeyInput" placeholder="sk-ant-..." autocomplete="off">
-      <div class="btns" style="margin-top:10px;"><button id="delKey">削除</button><button id="saveKey">保存</button></div>
-    </details>
-  </div>
-  <div id="aiResult"></div>
-  <div class="card">
-    <div class="mlabel">✍️ 手入力で記録</div>
-    <label>内容<input type="text" id="mealName" placeholder="例: 鶏むね肉とサラダ"></label>
-    <label>カロリー (kcal・わかれば)<input type="number" id="mealKcal" inputmode="numeric" placeholder="例: 450"></label>
-    <div class="mlabel" style="margin-top:18px;">栄養成分(わかるものだけでOK・空欄でも記録できます)</div>
-    <div class="nutgrid">
-      <label>たんぱく質 (g)<input type="number" id="mealP" step="0.1" inputmode="decimal" placeholder="例: 30"></label>
-      <label>脂質 (g)<input type="number" id="mealF" step="0.1" inputmode="decimal" placeholder="例: 10"></label>
-      <label>炭水化物 (g)<input type="number" id="mealC" step="0.1" inputmode="decimal" placeholder="例: 60"></label>
-      <label>食物繊維 (g)<input type="number" id="mealFiber" step="0.1" inputmode="decimal" placeholder="例: 5"></label>
-      <label>塩分 (g・食塩相当量)<input type="number" id="mealSalt" step="0.1" inputmode="decimal" placeholder="例: 2.0"></label>
+
+    <div id="paneMenu">
+      <input type="text" id="menuSearch" placeholder="🔍 メニューを検索(例: ご飯、鮭)">
+      <div class="chips parts hscroll" id="menuCats" style="margin-top:10px;"></div>
+      <div class="mlabel" style="margin-top:12px;">量(いつもの量なら×1)</div>
+      <div class="chips parts" id="menuMult"></div>
+      <div id="menuList"></div>
+      <div class="photo-note">※ 一般的な目安の数値です(商品や調理法で変わります)。「手入力」で保存した自分のメニューは「★マイメニュー」に出ます。</div>
     </div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-top:14px;"><input type="checkbox" id="saveMyMenu" style="width:auto;margin:0;"> この内容を「マイメニュー」にも保存する(次から選べます)</label>
-    <button id="addMeal">この食事を追加</button>
+
+    <div id="paneAi" style="display:none;">
+      <div class="photobtns">
+        <button id="aiCam">📷 撮影する</button>
+        <button id="aiPick">🖼 写真を選ぶ</button>
+      </div>
+      <input type="file" id="aiCamIn" accept="image/*" capture="environment" hidden>
+      <input type="file" id="aiPickIn" accept="image/*" hidden>
+      <details id="aiSettings" style="margin-top:12px;">
+        <summary style="font-size:13px;">⚙️ 写真解析の設定(APIキー) <span id="aiKeyStatus"></span></summary>
+        <div class="photo-note">写真の解析には、AnthropicのAPIキー(console.anthropic.comで取得・使った分だけ課金)が必要です。キーはこの端末のブラウザにだけ保存されます。解析するときは、写真がAnthropicのサーバーに送られます。</div>
+        <input type="password" id="aiKeyInput" placeholder="sk-ant-..." autocomplete="off">
+        <div class="btns" style="margin-top:10px;"><button id="delKey">削除</button><button id="saveKey">保存</button></div>
+      </details>
+      <div id="aiResult" style="margin-top:12px;"></div>
+    </div>
+
+    <div id="paneManual" style="display:none;">
+      <label>内容<input type="text" id="mealName" placeholder="例: 鶏むね肉とサラダ"></label>
+      <label>カロリー (kcal・わかれば)<input type="number" id="mealKcal" inputmode="numeric" placeholder="例: 450"></label>
+      <details class="nutdet">
+        <summary>＋ 栄養成分も入力する(わかるものだけでOK)</summary>
+        <div class="nutgrid">
+          <label>たんぱく質 (g)<input type="number" id="mealP" step="0.1" inputmode="decimal" placeholder="例: 30"></label>
+          <label>脂質 (g)<input type="number" id="mealF" step="0.1" inputmode="decimal" placeholder="例: 10"></label>
+          <label>炭水化物 (g)<input type="number" id="mealC" step="0.1" inputmode="decimal" placeholder="例: 60"></label>
+          <label>食物繊維 (g)<input type="number" id="mealFiber" step="0.1" inputmode="decimal" placeholder="例: 5"></label>
+          <label>塩分 (g・食塩相当量)<input type="number" id="mealSalt" step="0.1" inputmode="decimal" placeholder="例: 2.0"></label>
+        </div>
+      </details>
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-top:14px;"><input type="checkbox" id="saveMyMenu" style="width:auto;margin:0;"> この内容を「マイメニュー」にも保存する</label>
+      <button id="addMeal">この食事を追加</button>
+    </div>
   </div>
+
+  <h2 style="margin-top:20px;">この日の食事</h2>
   <div id="mealList"></div>
 </div>
 
@@ -1370,31 +1400,61 @@ const nutSmall = x => {   // 入力された栄養成分だけを小さく表示
   return parts.length ? "<br><small>" + parts.join(" / ") + "</small>" : "";
 };
 
+const MEAL_ICON = { "朝食": "🌅", "昼食": "☀️", "夕食": "🌙", "間食": "🍪" };
+let mealMode = "menu";   // menu / ai / manual
+function macroHtml(t) {   // たんぱく質・脂質・炭水化物の割合バー
+  if (!t.hasN) return "";
+  const pe = t.protein * 4, fe = t.fat * 9, ce = t.carbs * 4, te = pe + fe + ce;
+  return (te > 0 ? '<div class="macro"><span class="p" style="width:' + (pe / te * 100) + '%"></span><span class="f" style="width:' + (fe / te * 100) + '%"></span><span class="c" style="width:' + (ce / te * 100) + '%"></span></div>' : "") +
+    '<div class="mleg" style="justify-content:center;"><span class="p">たんぱく質 ' + r1(t.protein) + 'g</span><span class="f">脂質 ' + r1(t.fat) + 'g</span><span class="c">炭水化物 ' + r1(t.carbs) + "g</span></div>" +
+    '<div class="mmini">食物繊維 ' + r1(t.fiber) + "g ・ 塩分 " + r1(t.salt) + "g</div>";
+}
 function renderMeal() {
   document.getElementById("mealDate").textContent = fmtDay(mealDate);
+  const meals = (records[mealDate] || {}).meals || [];
+  const kcalOf = rows => rows.reduce((a, x) => a + num(x.kcal), 0);
+
+  // ① 食事の区分(その食事の合計kcal つき)
   const chips = document.getElementById("mealTypes");
-  chips.innerHTML = MEAL_TYPES.map(t => '<button class="chip' + (t === mealType ? " on" : "") + '" data-t="' + t + '">' + t + "</button>").join("");
-  chips.querySelectorAll(".chip").forEach(c => c.onclick = () => { mealType = c.dataset.t; renderMeal(); renderAiResult(); });
+  chips.innerHTML = MEAL_TYPES.map(ty => {
+    const k = kcalOf(meals.filter(x => x.type === ty));
+    return '<button class="mtype' + (ty === mealType ? " on" : "") + '" data-t="' + ty + '"><span>' + MEAL_ICON[ty] + "</span>" + ty + "<small>" + (k ? Math.round(k) + "kcal" : "—") + "</small></button>";
+  }).join("");
+  chips.querySelectorAll(".mtype").forEach(c => c.onclick = () => { mealType = c.dataset.t; renderMeal(); renderAiResult(); });
+
+  // ② 追加のしかた(1つだけ表示)
+  document.querySelectorAll("#mealModes button").forEach(b => b.classList.toggle("on", b.dataset.mode === mealMode));
+  ["menu", "ai", "manual"].forEach(m => { document.getElementById("pane" + m.charAt(0).toUpperCase() + m.slice(1)).style.display = m === mealMode ? "block" : "none"; });
   updateAiStatus();
   renderMealMenu();
 
-  const meals = (records[mealDate] || {}).meals || [];
-  const box = document.getElementById("mealList");
-  if (!meals.length) { box.innerHTML = '<div class="chart-empty">この日の食事はまだ記録されていません</div>'; return; }
+  // この日のまとめ
   const t = mealSums(meals);
-  let html = '<div class="card mealtotal">この日の合計<br><b>' + (t.kcal ? Math.round(t.kcal).toLocaleString() + " kcal" : meals.length + "件") + "</b>" + (t.kcal ? "(" + meals.length + "件)" : "") +
-    (t.hasN ? '<div class="nutline">' + nutLine(t) + '<br><small>(栄養成分は、入力した分の合計)</small></div>' : "") + "</div>";
+  document.getElementById("mealSummary").innerHTML = meals.length
+    ? '<div class="card msum"><div class="msub">この日の合計</div><div class="mbig">' + (t.kcal ? Math.round(t.kcal).toLocaleString() + "<small>kcal</small>" : meals.length + "<small>件</small>") + "</div>" + macroHtml(t) + "</div>"
+    : '<div class="card msum"><div class="chart-empty" style="padding:14px 0;">この日の食事はまだ記録されていません<br>下から追加しましょう</div></div>';
+
+  // 食事の記録(区分ごと)
+  const box = document.getElementById("mealList");
+  if (!meals.length) { box.innerHTML = ""; return; }
+  let html = "";
   MEAL_TYPES.forEach(ty => {
     const rows = meals.map((x, i) => ({ x, i })).filter(o => o.x.type === ty);
     if (!rows.length) return;
-    html += '<div class="card mealgroup"><b>' + ty + "</b>" + rows.map(o =>
-      '<div class="mealrow"><span>' + esc(o.x.name) + (o.x.kcal ? " <small>" + esc(o.x.kcal) + "kcal</small>" : "") +
-      nutSmall(o.x) +
-      '</span><button data-i="' + o.i + '">削除</button></div>').join("") + "</div>";
+    const gk = kcalOf(rows.map(o => o.x));
+    html += '<div class="dcard c-meal"><div class="mgh"><span>' + MEAL_ICON[ty] + " " + ty + "</span><span>" + (gk ? Math.round(gk) + "kcal" : "") + "</span></div>" +
+      rows.map(o => {
+        const L = { protein: "P", fat: "F", carbs: "C", fiber: "繊維", salt: "塩" };
+        const parts = NUT_KEYS.filter(k => o.x[k] !== undefined && o.x[k] !== "").map(k => L[k] + " " + r1(num(o.x[k])));
+        return '<div class="mi"><div class="mit"><span>' + esc(o.x.name) + '</span><span class="mr"><b>' + (o.x.kcal ? esc(o.x.kcal) + "<small>kcal</small>" : "") + '</b><button class="xbtn" data-i="' + o.i + '" aria-label="削除">✕</button></span></div>' +
+          (parts.length ? '<div class="mn">' + parts.join(" / ") + "(g)</div>" : "") + "</div>";
+      }).join("") + "</div>";
   });
   box.innerHTML = html;
-  box.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => {
+  box.querySelectorAll(".xbtn").forEach(b => b.onclick = () => {
     const r = records[mealDate];
+    const x = r.meals[Number(b.dataset.i)];
+    if (!confirm("「" + x.name + "」を削除しますか?")) return;
     r.meals.splice(Number(b.dataset.i), 1);
     if (isEmptyRec(r)) delete records[mealDate];
     saveAll(records);
@@ -1628,20 +1688,36 @@ function saveToMyMenu(item) {   // 同じ名前があれば上書き
   if (i >= 0) customMeals[i] = item; else customMeals.push(item);
   saveCustomMeals();
 }
-let menuCat = customMeals.length ? MY_CAT : "主食";
+const RECENT_CAT = "🕘 最近食べた";
+let menuCat = null;   // 最初は「最近食べた」(なければ主食)
 let menuMult = 1;
+function recentMeals() {   // これまでに記録した食事から、新しい順に重ならないものを12個
+  const seen = new Set(), out = [];
+  Object.keys(records).sort().reverse().forEach(k => {
+    (records[k].meals || []).slice().reverse().forEach(x => {
+      if (out.length >= 12 || seen.has(x.name)) return;
+      seen.add(x.name);
+      out.push({ name: x.name, amount: "前回の量", kcal: num(x.kcal), protein: num(x.protein), fat: num(x.fat), carbs: num(x.carbs), fiber: num(x.fiber), salt: num(x.salt) });
+    });
+  });
+  return out;
+}
 function menuView() {
   const q = document.getElementById("menuSearch").value.trim();
   const mine = customMeals.map((c, i) => ({ ...c, custom: true, ci: i }));
   const preset = MEAL_MENU.flatMap(g => g.items.map(it => ({ ...it, cat: g.cat })));
-  if (q) return mine.concat(preset).filter(it => it.name.includes(q));
+  if (q) return mine.concat(preset, recentMeals()).filter((it, i, a) => it.name.includes(q) && a.findIndex(o => o.name === it.name) === i);
+  if (menuCat === RECENT_CAT) return recentMeals();
   if (menuCat === MY_CAT) return mine;
   return preset.filter(it => it.cat === menuCat);
 }
 function renderMealMenu() {
-  const cats = [MY_CAT].concat(MEAL_MENU.map(g => g.cat));
+  if (menuCat === null) menuCat = recentMeals().length ? RECENT_CAT : "主食";
+  const cats = [RECENT_CAT, MY_CAT].concat(MEAL_MENU.map(g => g.cat));
   const catBox = document.getElementById("menuCats");
+  const keep = catBox.scrollLeft;
   catBox.innerHTML = cats.map(c => '<button class="chip' + (c === menuCat ? " on" : "") + '" data-c="' + esc(c) + '">' + esc(c) + "</button>").join("");
+  catBox.scrollLeft = keep;
   catBox.querySelectorAll(".chip").forEach(b => b.onclick = () => { menuCat = b.dataset.c; document.getElementById("menuSearch").value = ""; renderMealMenu(); });
   const mBox = document.getElementById("menuMult");
   mBox.innerHTML = [0.5, 1, 1.5, 2].map(m => '<button class="chip' + (m === menuMult ? " on" : "") + '" data-m="' + m + '">×' + m + "</button>").join("");
@@ -1651,9 +1727,11 @@ function renderMealMenu() {
   const searching = !!document.getElementById("menuSearch").value.trim();
   const list = document.getElementById("menuList");
   list.innerHTML = view.length ? view.map((it, i) => '<div class="mealrow"><span><b>' + esc(it.name) + "</b> <small>" + esc(it.amount || "") + "</small><br><small>" +
-    Math.round(it.kcal * menuMult) + "kcal ・ P" + r1(it.protein * menuMult) + " F" + r1(it.fat * menuMult) + " C" + r1(it.carbs * menuMult) + '</small></span><span class="acts"><button class="add" data-i="' + i + '">追加</button>' +
+    Math.round(it.kcal * menuMult) + "kcal ・ P" + r1(it.protein * menuMult) + " F" + r1(it.fat * menuMult) + " C" + r1(it.carbs * menuMult) + '</small></span><span class="acts"><button class="add" data-i="' + i + '">＋ 追加</button>' +
     (it.custom ? '<button data-d="' + i + '">削除</button>' : "") + "</span></div>").join("")
-    : '<div class="chart-empty" style="padding:16px 0;">' + (menuCat === MY_CAT && !searching ? "マイメニューはまだありません。下の「手入力で記録」で、「マイメニューにも保存する」にチェックすると増えます" : "見つかりませんでした") + "</div>";
+    : '<div class="chart-empty" style="padding:16px 0;">' + (searching ? "見つかりませんでした" :
+      menuCat === RECENT_CAT ? "まだ記録がありません。食事を追加すると、ここに「最近食べたもの」が出ます" :
+      menuCat === MY_CAT ? "マイメニューはまだありません。「手入力」で「マイメニューにも保存する」にチェックすると増えます" : "見つかりませんでした") + "</div>";
   list.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => addMenuItem(view[Number(b.dataset.i)]));
   list.querySelectorAll("button[data-d]").forEach(b => b.onclick = () => {
     const it = view[Number(b.dataset.d)];
@@ -1796,6 +1874,7 @@ document.getElementById("addExToggle").onclick = toggleAddExForm;
 document.getElementById("newExCancel").onclick = () => { document.getElementById("addExForm").style.display = "none"; };
 document.getElementById("newExAdd").onclick = addCustomExercise;
 document.getElementById("menuSearch").oninput = renderMealMenu;
+document.querySelectorAll("#mealModes button").forEach(b => b.onclick = () => { mealMode = b.dataset.mode; renderMeal(); });
 document.getElementById("bodyPrev").onclick = () => { bodyDate = shiftDay(bodyDate, -1); renderBody(); };
 document.getElementById("bodyNext").onclick = () => { bodyDate = shiftDay(bodyDate, 1); renderBody(); };
 document.getElementById("bWeight").oninput = updateBodyPagePrev;
