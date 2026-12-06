@@ -170,6 +170,11 @@
   #lbDel { margin-top: 14px; padding: 10px 18px; border: none; border-radius: 10px; background: #c0392b; color: #fff; font-size: 15px; }
   #aiSettings input { margin-top: 8px; }
   .nutgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .dgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .dgrid div { text-align: center; }
+  .dgrid small { display: block; color: #777; font-size: 11px; }
+  .dgrid b { font-size: 17px; }
+  .dline { margin-top: 6px; font-size: 15px; line-height: 1.7; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: 14px; padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -197,6 +202,39 @@
 <!-- 筋トレページ -->
 <div id="pageWorkout" style="display:none;">
   <h1>💪 筋トレ</h1>
+  <div class="nav">
+    <button id="wkPrev">◀</button>
+    <strong id="wkDate"></strong>
+    <button id="wkNext">▶</button>
+  </div>
+  <div class="card">
+  <div class="mlabel" style="margin-top:14px;">部位</div>
+  <div class="chips parts" id="partChips"></div>
+  <label id="exerciseWrap">種目
+    <select id="exercise"></select>
+  </label>
+  <label id="customWrap" style="display:none;">種目名を入力
+    <input type="text" id="customName" placeholder="例: ダンベルフライ">
+  </label>
+  <button type="button" class="linkbtn" id="addExToggle">＋ 種目をリストに追加</button>
+  <div class="card" id="addExForm" style="display:none;margin-top:8px;">
+    <label>部位<select id="newExPart"></select></label>
+    <label>種目名<input type="text" id="newExName" maxlength="40" placeholder="例: オリジナルプレス"></label>
+    <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="newExBw" style="width:auto;margin:0;"> 自重の種目(重さは0kgで記録)</label>
+    <div class="btns"><button id="newExCancel">キャンセル</button><button id="newExAdd">追加して保存</button></div>
+  </div>
+  <div class="hint" id="lastHint"></div>
+  <div class="row3">
+    <label>重さ (kg)<input type="number" id="wWeight" step="0.5" inputmode="decimal"></label>
+    <label>回数<input type="number" id="wReps" inputmode="numeric"></label>
+    <label>セット数<input type="number" id="wSets" inputmode="numeric"></label>
+  </div>
+  <button id="addWorkout">この種目を追加</button>
+    </div>
+  <div class="card">
+    <div class="mlabel">この日の筋トレ</div>
+    <ul id="workoutList"></ul>
+  </div>
   <div id="dashTop"></div>
   <div id="dashWorkout"></div>
   <h2>最近の筋トレ</h2>
@@ -313,75 +351,17 @@
   <div id="sleepRecent"></div>
 </div>
 
-<!-- 入力画面 -->
-<div id="editor">
-  <h1 id="editTitle"></h1>
-  <div class="bodygrid">
-    <div class="metric">
-      <div class="mlabel">⚖️ 体重</div>
-      <div class="mrow"><input type="number" id="weight" step="0.1" inputmode="decimal" placeholder="0.0"><span class="unit">kg</span></div>
-      <div class="mprev" id="weightPrev"></div>
-    </div>
-    <div class="metric fat">
-      <div class="mlabel">💧 体脂肪</div>
-      <div class="mrow"><input type="number" id="fat" step="0.1" inputmode="decimal" placeholder="0.0"><span class="unit">%</span></div>
-      <div class="mprev" id="fatPrev"></div>
-    </div>
+<!-- 日付の詳細(見るだけ) -->
+<div id="detail" style="display:none;">
+  <div class="nav">
+    <button id="dPrev">◀</button>
+    <strong id="dTitle"></strong>
+    <button id="dNext">▶</button>
   </div>
-  <div class="sleepcard">
-    <div class="mlabel">🌙 睡眠</div>
-    <div class="sleeprow">
-      <label>寝た時刻<input type="time" id="bed"></label>
-      <label>起きた時刻<input type="time" id="wake"></label>
-    </div>
-    <div id="sleepResult"></div>
-  </div>
-
-  <details class="sizecard" id="sizeDetails">
-    <summary>📏 身体のサイズ (cm)</summary>
-    <div class="sizegrid" id="sizeGrid"></div>
-  </details>
-
-  <h2>📷 ボディ写真</h2>
-  <div class="photobtns">
-    <button id="camBtn">📷 撮影する</button>
-    <button id="pickBtn">🖼 写真を選ぶ</button>
-  </div>
-  <input type="file" id="photoCam" accept="image/*" capture="environment" hidden>
-  <input type="file" id="photoPick" accept="image/*" multiple hidden>
-  <div class="thumbs" id="thumbs"></div>
-  <div class="photo-note">写真はこの端末のブラウザの中にだけ保存されます(外には送られません)。「保存」を押すと確定します。</div>
-
-  <!-- 筋トレ記録 -->
-  <h2>筋トレ</h2>
-  <div class="mlabel" style="margin-top:14px;">部位</div>
-  <div class="chips parts" id="partChips"></div>
-  <label id="exerciseWrap">種目
-    <select id="exercise"></select>
-  </label>
-  <label id="customWrap" style="display:none;">種目名を入力
-    <input type="text" id="customName" placeholder="例: ダンベルフライ">
-  </label>
-  <button type="button" class="linkbtn" id="addExToggle">＋ 種目をリストに追加</button>
-  <div class="card" id="addExForm" style="display:none;margin-top:8px;">
-    <label>部位<select id="newExPart"></select></label>
-    <label>種目名<input type="text" id="newExName" maxlength="40" placeholder="例: オリジナルプレス"></label>
-    <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="newExBw" style="width:auto;margin:0;"> 自重の種目(重さは0kgで記録)</label>
-    <div class="btns"><button id="newExCancel">キャンセル</button><button id="newExAdd">追加して保存</button></div>
-  </div>
-  <div class="hint" id="lastHint"></div>
-  <div class="row3">
-    <label>重さ (kg)<input type="number" id="wWeight" step="0.5" inputmode="decimal"></label>
-    <label>回数<input type="number" id="wReps" inputmode="numeric"></label>
-    <label>セット数<input type="number" id="wSets" inputmode="numeric"></label>
-  </div>
-  <button id="addWorkout">この種目を追加</button>
-  <ul id="workoutList"></ul>
-
-  <div class="btns">
-    <button id="back">戻る</button>
-    <button id="save">保存</button>
-  </div>
+  <div id="dBody"></div>
+  <div class="mlabel" style="margin-top:16px;">この日の記録を入力する(下のページへ移動します)</div>
+  <div class="chips parts" id="dGo"></div>
+  <div class="btns"><button id="dBack" style="background:#eef0f4;border:none;border-radius:12px;">カレンダーに戻る</button></div>
 </div>
 
 <!-- 写真アルバム画面 -->
@@ -490,8 +470,6 @@ function saveGoal(n) { try { localStorage.setItem(GOAL_KEY, String(n)); } catch 
 let records = loadAll();
 let weeklyGoal = loadGoal();
 let current = new Date();       // 表示中の月
-let selected = null;            // 選択中の日付 "YYYY-MM-DD"
-let editWorkouts = [];          // 編集中の筋トレ記録(保存ボタンで確定)
 
 const pad = n => String(n).padStart(2, "0");
 const ymd = (y, m, d) => y + "-" + pad(m + 1) + "-" + pad(d);
@@ -576,7 +554,7 @@ function renderDashTop() {
     '<div class="sub">' + (next ? "次のバッジ(" + next + "日)まであと" + (next - n) + "日" : "最高ランクのバッジ獲得中!") + '</div></div></div>' + nudge + '</div>';
   document.getElementById("dashTop").innerHTML = html;
   const q = document.getElementById("quickToday");
-  if (q) q.onclick = () => openEditor(todayKey);
+  if (q) q.onclick = () => goTabOn("workout", todayKey);
 }
 
 // 筋トレページ: 今週のスタンプ + 積み上げ + メニュー提案 + 最近の記録
@@ -593,7 +571,7 @@ function renderDashWorkout() {
   const pct = Math.min(100, Math.round(cnt / weeklyGoal * 100));
   let opts = "";
   for (let i = 1; i <= 7; i++) opts += '<option value="' + i + '"' + (i === weeklyGoal ? " selected" : "") + ">週" + i + "回</option>";
-  let html = '<button class="plannerBtn" id="quickWorkout" style="background:#2a7de1">💪 今日の筋トレを記録する</button>';
+  let html = "";
   html += '<div class="card"><div class="weekhead"><b>今週の筋トレ ' + cnt + "/" + weeklyGoal + '</b>' +
     '<select id="goalSel">' + opts + '</select></div>' +
     '<div class="bar"><div id="barFill" style="width:0"></div></div><div style="font-size:13px">' + msg + '</div>' +
@@ -607,17 +585,16 @@ function renderDashWorkout() {
   html += '<button class="plannerBtn" id="openPlanner">' + (loadPlan() ? "📋 マイメニューを見る" : "🏋️ 筋トレメニューを提案してもらう") + "</button>";
   document.getElementById("dashWorkout").innerHTML = html;
   document.getElementById("openPlanner").onclick = openPlanner;
-  document.getElementById("quickWorkout").onclick = () => openEditor(todayKey);
   setTimeout(() => { const f = document.getElementById("barFill"); if (f) f.style.width = pct + "%"; }, 50);
   document.getElementById("goalSel").onchange = e => { weeklyGoal = Number(e.target.value); saveGoal(weeklyGoal); renderDashWorkout(); };
 
-  // 最近の筋トレ(タップすると、その日の入力画面へ)
+  // 最近の筋トレ(タップすると、その日の筋トレページへ)
   const keys = Object.keys(records).filter(hasWorkout).sort().reverse().slice(0, 5);
   const box = document.getElementById("recentWorkouts");
   box.innerHTML = keys.length ? keys.map(k => '<div class="card recent" data-k="' + k + '"><b>' + k.replace(/-/g, "/") + '</b><div class="rlist">' +
     records[k].workouts.map(w => esc(w.name) + " " + esc(w.weight) + "kg × " + esc(w.reps) + " × " + esc(w.sets)).join("<br>") + "</div></div>").join("")
     : '<div class="chart-empty">まだ筋トレの記録がありません</div>';
-  box.querySelectorAll(".recent").forEach(c => c.onclick = () => openEditor(c.dataset.k));
+  box.querySelectorAll(".recent").forEach(c => c.onclick = () => goTabOn("workout", c.dataset.k));
   renderCustomList();
 }
 
@@ -760,17 +737,17 @@ function renderCalendar() {
       if (ws.length > 2) html += '<div class="wk">他' + (ws.length - 2) + "種目</div>";
       html += "</div>";
     } else if (isToday && !isDone(key)) {
-      html += '<div class="plus">＋記録</div>';
+      html += '<div class="plus">未記録</div>';
     }
     cell.innerHTML = html;
-    cell.onclick = () => openEditor(key);
+    cell.onclick = () => openDetail(key);
     grid.appendChild(cell);
   }
 }
 
 // ---- 前回の記録・自己ベスト ----
-function lastWorkout(name) {   // 前回の同じ種目(今編集中の日は除く)
-  const keys = Object.keys(records).filter(k => k !== selected).sort().reverse();
+function lastWorkout(name) {   // 前回の同じ種目(今見ている日より前で、いちばん新しいもの)
+  const keys = Object.keys(records).filter(k => k < workoutDate).sort().reverse();
   for (const k of keys) {
     const ws = records[k].workouts || [];
     for (let i = ws.length - 1; i >= 0; i--) if (ws[i].name === name) return { key: k, w: ws[i] };
@@ -780,37 +757,17 @@ function lastWorkout(name) {   // 前回の同じ種目(今編集中の日は除
 function bestWeight(name) {    // その種目のこれまでの最高重量
   let best = 0;
   Object.keys(records).forEach(k => {
-    if (k === selected) return;
+    if (k > workoutDate) return;   // 見ている日より後の記録は、自己ベストの比較に入れない
     (records[k].workouts || []).forEach(w => { if (w.name === name) best = Math.max(best, Number(w.weight)); });
   });
-  editWorkouts.forEach(w => { if (w.name === name) best = Math.max(best, Number(w.weight)); });
   return best;
 }
 
 // ---- 前回の体重・体脂肪(入力中に前回比も出す) ----
 function lastMetric(metric, before) {
-  before = before || selected;
   const keys = Object.keys(records).filter(k => k < before && !isNaN(metricVal(records[k], metric))).sort().reverse();
   return keys.length ? { key: keys[0], v: metricVal(records[keys[0]], metric) } : null;
 }
-function updateBodyPrev() {
-  ["weight", "fat"].concat(SIZES.map(z => z.k)).forEach(m => {
-    const el = document.getElementById(inputId(m) + "Prev");
-    const last = lastMetric(m);
-    if (!last) { el.textContent = ""; return; }
-    const unit = METRICS[m].unit;
-    const cur = parseFloat(document.getElementById(inputId(m)).value);
-    let t = "前回 " + last.v + unit + "(" + mdLabel(last.key) + ")";
-    if (!isNaN(cur)) { const d = cur - last.v; t += " / 前回比 " + (d > 0 ? "+" : "") + d.toFixed(1); }
-    el.textContent = t;
-  });
-}
-function buildSizeInputs() {
-  const grid = document.getElementById("sizeGrid");
-  grid.innerHTML = SIZES.map(z => '<div class="sz"><div class="mlabel">' + z.label + '</div><div class="mrow"><input type="number" id="size_' + z.k + '" step="0.1" inputmode="decimal" placeholder="0.0"><span class="unit">cm</span></div><div class="mprev" id="size_' + z.k + 'Prev"></div></div>').join("");
-  SIZES.forEach(z => { document.getElementById("size_" + z.k).oninput = updateBodyPrev; });
-}
-
 // ---- 写真(圧縮して端末内のIndexedDBに保存) ----
 const DB_NAME = "bodyPhotos", STORE = "photos";
 let dbPromise = null;
@@ -864,27 +821,7 @@ function processImage(file) {   // 大きすぎる写真を縮小して容量を
     img.src = url;
   });
 }
-let editPhotos = [];   // 編集中の写真(保存ボタンで確定)
 const MAX_PHOTOS = 8;
-function renderThumbs() {
-  const box = document.getElementById("thumbs");
-  box.innerHTML = "";
-  editPhotos.forEach((ph, i) => {
-    const w = document.createElement("div"); w.className = "thumb";
-    const img = document.createElement("img"); img.src = ph.thumb; img.alt = "";
-    img.onclick = () => openLightbox([{ src: ph.full, label: "" }]);
-    const del = document.createElement("button"); del.textContent = "×";
-    del.onclick = () => { editPhotos.splice(i, 1); editorDirty = true; renderThumbs(); };
-    w.appendChild(img); w.appendChild(del); box.appendChild(w);
-  });
-}
-async function addPhotoFiles(files) {
-  for (const f of files) {
-    if (editPhotos.length >= MAX_PHOTOS) { toast("1日に保存できる写真は" + MAX_PHOTOS + "枚までです"); break; }
-    try { editPhotos.push(await processImage(f)); editorDirty = true; } catch (e) { toast("⚠️ 写真を読み込めませんでした"); }
-  }
-  renderThumbs();
-}
 function openLightbox(items, onDelete) {
   document.getElementById("lbImgs").innerHTML = items.map(it => '<figure><img src="' + it.src + '" alt="">' + (it.label ? "<div>" + it.label + "</div>" : "") + "</figure>").join("");
   const del = document.getElementById("lbDel");
@@ -933,6 +870,8 @@ function renderAlbum() {
 
 // ---- 筋トレの入力 ----
 let currentPart = PARTS[0].key;
+let workoutDate = dkey(new Date());   // 筋トレページで見ている日
+let planReturn = false;               // メニュー提案から来たとき、追加したらメニューに戻る
 function setPart(key) {   // 部位ボタンの表示と、種目プルダウンの中身を切り替える
   currentPart = key;
   const part = PARTS.find(p => p.key === key);
@@ -976,23 +915,33 @@ function onExerciseChange() {
   updateLastHint(true);
 }
 function renderWorkoutList() {
+  const ws = (records[workoutDate] || {}).workouts || [];
   const ul = document.getElementById("workoutList");
   ul.innerHTML = "";
-  if (editWorkouts.length === 0) {
-    ul.innerHTML = '<div class="empty-msg">まだ筋トレの記録がありません</div>';
-    return;
-  }
-  editWorkouts.forEach((w, i) => {
+  if (!ws.length) { ul.innerHTML = '<div class="empty-msg">この日の筋トレはまだ記録されていません</div>'; return; }
+  ws.forEach((w, i) => {
     const li = document.createElement("li");
     li.innerHTML = "<span>" + (w.pb ? "🏆 " : "") + esc(w.name) + " " + esc(w.weight) + "kg × " + esc(w.reps) + "回 × " + esc(w.sets) + "セット</span>";
     const del = document.createElement("button");
     del.textContent = "削除";
-    del.onclick = () => { editWorkouts.splice(i, 1); editorDirty = true; renderWorkoutList(); };
+    del.onclick = () => {
+      ws.splice(i, 1);
+      if (isEmptyRec(records[workoutDate])) delete records[workoutDate];
+      saveAll(records);
+      renderWorkoutPage();
+    };
     li.appendChild(del);
     ul.appendChild(li);
   });
 }
-function addWorkout() {
+function renderWorkoutPage() {
+  document.getElementById("wkDate").textContent = fmtDay(workoutDate);
+  renderWorkoutList();
+  updateLastHint(false);
+  renderDashTop();
+  renderDashWorkout();
+}
+function addWorkout() {   // 追加すると、その場で保存される
   let name = document.getElementById("exercise").value;
   if (name === CUSTOM) name = document.getElementById("customName").value.trim();
   const weight = document.getElementById("wWeight").value;
@@ -1002,92 +951,79 @@ function addWorkout() {
   if (!weight || !reps || !sets) { alert("重さ・回数・セット数を入力してください"); return; }
   const prev = bestWeight(name);
   const pb = prev > 0 && Number(weight) > prev;
-  editWorkouts.push({ name, weight, reps, sets, pb });
+  const before = calcStreak().n;
+  const wasWeekDone = weekDays().filter(d => hasWorkout(dkey(d))).length >= weeklyGoal;
+  const r = records[workoutDate] || (records[workoutDate] = {});
+  (r.workouts = r.workouts || []).push({ name, weight, reps, sets, pb });
+  saveAll(records);
+  // 追加したときのごほうび(毎回ちがうメッセージ = 次も見たくなる)
+  const after = calcStreak().n;
+  const isWeekDone = weekDays().filter(d => hasWorkout(dkey(d))).length >= weeklyGoal;
   if (pb) toast("🏆 自己ベスト更新!" + name + " " + prev + "kg → " + weight + "kg");
+  else if (after > before && MILESTONES.includes(after)) toast("🏅 " + after + "日連続達成!バッジ獲得おめでとう!");
+  else if (!wasWeekDone && isWeekDone) toast("🎉 今週の目標達成!最高です!");
+  else if (after > before) toast("🔥 連続" + after + "日!" + pick(PRAISE));
   else toast("➕ " + name + " を追加しました");
   document.getElementById("wWeight").value = "";
   document.getElementById("wReps").value = "";
   document.getElementById("wSets").value = "";
   document.getElementById("customName").value = "";
-  renderWorkoutList();
-  updateLastHint(false);
-  editorDirty = true;
-}
-
-// ---- 入力画面 ----
-let fromPlanner = false;   // メニュー提案画面から入力画面に来たか
-let editorDirty = false;   // 入力画面に、保存していない変更があるか
-function openEditor(key) {
-  fromPlanner = false;
-  document.getElementById("planner").style.display = "none";
-  selected = key;
-  const r = records[key] || {};
-  document.getElementById("editTitle").textContent = key.replace(/-/g, "/");
-  document.getElementById("weight").value = r.weight || "";
-  document.getElementById("fat").value = r.fat || "";
-  document.getElementById("bed").value = r.bed || "";
-  document.getElementById("wake").value = r.wake || "";
-  editWorkouts = (r.workouts || []).map(w => ({ ...w }));   // コピーして編集
-  SIZES.forEach(z => { document.getElementById("size_" + z.k).value = (r.sizes || {})[z.k] || ""; });
-  document.getElementById("sizeDetails").open = !!(r.sizes && Object.keys(r.sizes).length);
-  editPhotos = (photoMap[key] || []).slice();
-  renderThumbs();
-  setPart(currentPart);
-  document.getElementById("wWeight").value = "";
-  document.getElementById("wReps").value = "";
-  document.getElementById("wSets").value = "";
-  onExerciseChange();
-  renderWorkoutList();
-  updateSleep();
-  updateBodyPrev();
-  showScreen("editor");
-  editorDirty = false;
-  window.scrollTo(0, 0);
-}
-function closeEditor() {
-  editorDirty = false;
-  if (fromPlanner) {   // メニューから来たときは、メニューに戻って次の種目へ
+  renderWorkoutPage();
+  if (planReturn) {   // メニューから来たときは、メニューに戻って次の種目へ
+    planReturn = false;
     showScreen("planner");
     window.scrollTo(0, 0);
-  } else {
-    goTab(currentTab);   // 来たタブに戻る(表示も更新される)
   }
 }
-function updateSleep() {
-  const min = calcSleep(document.getElementById("bed").value, document.getElementById("wake").value);
-  document.getElementById("sleepResult").textContent = min ? "睡眠時間: " + fmtSleep(min) : "";
-}
-function saveRecord() {
-  const before = calcStreak().n;
-  const bed = document.getElementById("bed").value;
-  const wake = document.getElementById("wake").value;
-  const sizes = {};
-  SIZES.forEach(z => { const v = document.getElementById("size_" + z.k).value; if (v) sizes[z.k] = v; });
-  const rec = {
-    weight: document.getElementById("weight").value,
-    fat: document.getElementById("fat").value,
-    bed, wake,
-    sleep: calcSleep(bed, wake),
-    workouts: editWorkouts,
-    sizes,
-    meals: (records[selected] || {}).meals || []   // 食事ページで入力した分を残す
-  };
-  const wasWeekDone = weekDays().filter(d => hasWorkout(dkey(d))).length >= weeklyGoal;
-  if (rec.weight || rec.fat || rec.sleep || rec.workouts.length || Object.keys(sizes).length || rec.meals.length) records[selected] = rec;
-  else delete records[selected];   // 全部空なら記録を消す
-  saveAll(records);
-  if (editPhotos.length) photoMap[selected] = editPhotos.slice(); else delete photoMap[selected];
-  writePhotos(selected, editPhotos.slice());
-  closeEditor();
 
-  // 保存後のごほうび(毎回ちがうメッセージ = 次も見たくなる)
-  const after = calcStreak().n;
-  const isWeekDone = weekDays().filter(d => hasWorkout(dkey(d))).length >= weeklyGoal;
-  if (!isDone(selected)) return;
-  if (after > before && MILESTONES.includes(after)) toast("🏅 " + after + "日連続達成!バッジ獲得おめでとう!");
-  else if (!wasWeekDone && isWeekDone) toast("🎉 今週の目標達成!最高です!");
-  else if (after > before) toast("🔥 連続" + after + "日!" + pick(PRAISE));
-  else toast(pick(PRAISE));
+// ---- 日付の詳細(カレンダーの日付をタップしたとき。見るだけ) ----
+let detailDate = dkey(new Date());
+function openDetail(key) {
+  detailDate = key;
+  renderDetail();
+  showScreen("detail");
+  window.scrollTo(0, 0);
+}
+function goTabOn(tab, date) {   // 指定した日付のまま、入力するページへ移動する
+  if (tab === "workout") workoutDate = date;
+  else if (tab === "meal") mealDate = date;
+  else if (tab === "body") bodyDate = date;
+  else if (tab === "sleep") sleepDate = date;
+  else if (tab === "photo") photoDate = date;
+  goTab(tab);
+}
+function renderDetail() {
+  document.getElementById("dTitle").textContent = fmtDay(detailDate);
+  const r = records[detailDate] || {};
+  let html = "";
+  const body = [];
+  if (r.weight) body.push(["体重", r.weight + "kg"]);
+  if (r.fat) body.push(["体脂肪", r.fat + "%"]);
+  SIZES.forEach(z => { if ((r.sizes || {})[z.k]) body.push([z.label, r.sizes[z.k] + "cm"]); });
+  if (body.length) html += '<div class="card"><div class="mlabel">🧍 身体</div><div class="dgrid">' + body.map(b => "<div><small>" + b[0] + "</small><b>" + esc(b[1]) + "</b></div>").join("") + "</div></div>";
+  if (r.sleep) html += '<div class="card"><div class="mlabel">🌙 睡眠</div><div class="dline"><b>' + fmtSleep(r.sleep) + "</b> <small>" + esc(r.bed) + " → " + esc(r.wake) + "</small></div></div>";
+  const ws = r.workouts || [];
+  if (ws.length) html += '<div class="card"><div class="mlabel">💪 筋トレ</div><div class="dline">' + ws.map(w => (w.pb ? "🏆 " : "") + esc(w.name) + " " + esc(w.weight) + "kg × " + esc(w.reps) + "回 × " + esc(w.sets) + "セット").join("<br>") + "</div></div>";
+  const meals = r.meals || [];
+  if (meals.length) {
+    const t = mealSums(meals);
+    html += '<div class="card"><div class="mlabel">🍚 食事</div><div class="mealtotal">合計 <b>' + (t.kcal ? Math.round(t.kcal).toLocaleString() + " kcal" : meals.length + "件") + "</b>" +
+      (t.hasN ? '<div class="nutline">' + nutLine(t) + "</div>" : "") + "</div>" +
+      MEAL_TYPES.map(ty => {
+        const rows = meals.filter(x => x.type === ty);
+        return rows.length ? '<div class="mealgroup"><b>' + ty + "</b>" + rows.map(x => '<div class="dline">' + esc(x.name) + (x.kcal ? " <small>" + esc(x.kcal) + "kcal</small>" : "") + nutSmall(x) + "</div>").join("") + "</div>" : "";
+      }).join("") + "</div>";
+  }
+  const ph = photoMap[detailDate] || [];
+  if (ph.length) html += '<div class="card"><div class="mlabel">📷 写真</div><div class="thumbs">' + ph.map((p, i) => '<div class="thumb"><img src="' + p.thumb + '" data-i="' + i + '" alt=""></div>').join("") + "</div></div>";
+  if (!html) html = '<div class="chart-empty">この日の記録はまだありません</div>';
+  const box = document.getElementById("dBody");
+  box.innerHTML = html;
+  box.querySelectorAll(".thumb img").forEach(im => im.onclick = () => openLightbox([{ src: ph[Number(im.dataset.i)].full, label: "" }]));
+  const go = [["workout", "💪 筋トレ"], ["meal", "🍚 食事"], ["body", "🧍 身体"], ["sleep", "🌙 睡眠"], ["photo", "📷 写真"]];
+  const gb = document.getElementById("dGo");
+  gb.innerHTML = go.map(g => '<button class="chip" data-t="' + g[0] + '">' + g[1] + "</button>").join("");
+  gb.querySelectorAll(".chip").forEach(b => b.onclick = () => goTabOn(b.dataset.t, detailDate));
 }
 
 // ---- 筋トレメニュー提案(質問への答えからルールで組み立てます) ----
@@ -1196,12 +1132,12 @@ function renderPlanR(plan) {
   document.getElementById("redoPlan").onclick = () => { planAns = { ...plan.ans }; renderPlanQ(); window.scrollTo(0, 0); };
 }
 // 提案された種目を、今日の記録として入力しはじめる(種目・回数・セット数は入力済み)
-function startFromPlan(it) {
-  openEditor(dkey(new Date()));
-  fromPlanner = true;
+function startFromPlan(it) {   // 提案された種目を、今日の筋トレページで入力しはじめる
+  workoutDate = dkey(new Date());
+  goTab("workout");
+  planReturn = true;
   setPart(partOf(it.name));
-  const sel = document.getElementById("exercise");
-  sel.value = it.name;
+  document.getElementById("exercise").value = it.name;
   onExerciseChange();   // 前回の重さがあれば入る
   document.getElementById("wReps").value = it.reps;
   document.getElementById("wSets").value = it.sets;
@@ -1218,28 +1154,23 @@ function closePlanner() { goTab("workout"); }
 
 // ---- 画面の切り替え(下のタブ: トップ / 筋トレ / 食事) ----
 const TAB_PAGE = { top: "calendar", workout: "pageWorkout", meal: "pageMeal", body: "pageBody", sleep: "pageSleep", photo: "album" };
-const ALL_SCREENS = ["calendar", "pageWorkout", "pageMeal", "pageBody", "pageSleep", "album", "editor", "planner"];
+const ALL_SCREENS = ["calendar", "pageWorkout", "pageMeal", "pageBody", "pageSleep", "album", "detail", "planner"];
 let currentTab = "top";
 function showScreen(id) {   // 下のタブは、どの画面でも表示したままにする
   ALL_SCREENS.forEach(x => { document.getElementById(x).style.display = x === id ? "block" : "none"; });
 }
 function goTab(tab) {
   currentTab = tab;
-  editorDirty = false;
+  planReturn = false;
   showScreen(TAB_PAGE[tab]);
   document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   if (tab === "top") renderCalendar();
-  else if (tab === "workout") { renderDashTop(); renderDashWorkout(); }
+  else if (tab === "workout") renderWorkoutPage();
   else if (tab === "meal") renderMeal();
   else if (tab === "body") renderBody();
   else if (tab === "sleep") renderSleep();
   else { cmpMode = false; cmpSel = []; renderPhotoPage(); }
   window.scrollTo(0, 0);
-}
-function tryGoTab(tab) {   // 入力途中のままタブを押したときは確認する
-  if (editorDirty && document.getElementById("editor").style.display === "block" &&
-      !confirm("保存していない入力があります。破棄して移動しますか?")) return;
-  goTab(tab);
 }
 const fmtDay = key => {
   const wk = ["日", "月", "火", "水", "木", "金", "土"];
@@ -1726,18 +1657,17 @@ function saveBody() {
 // ---- イベント登録 ----
 document.getElementById("prev").onclick = () => { current.setMonth(current.getMonth() - 1); renderCalendar(); };
 document.getElementById("next").onclick = () => { current.setMonth(current.getMonth() + 1); renderCalendar(); };
-document.getElementById("weight").oninput = updateBodyPrev;
-document.getElementById("fat").oninput = updateBodyPrev;
-document.getElementById("bed").oninput = updateSleep;
-document.getElementById("wake").oninput = updateSleep;
 document.getElementById("exercise").onchange = onExerciseChange;
 document.getElementById("addWorkout").onclick = addWorkout;
-document.getElementById("save").onclick = saveRecord;
-document.getElementById("back").onclick = closeEditor;
 
 document.getElementById("plannerBack").onclick = closePlanner;
-document.querySelectorAll("#tabbar button").forEach(b => b.onclick = () => tryGoTab(b.dataset.tab));
-document.getElementById("editor").addEventListener("input", () => { editorDirty = true; });
+document.querySelectorAll("#tabbar button").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+// 筋トレページ・日付の詳細
+document.getElementById("wkPrev").onclick = () => { workoutDate = shiftDay(workoutDate, -1); renderWorkoutPage(); };
+document.getElementById("wkNext").onclick = () => { workoutDate = shiftDay(workoutDate, 1); renderWorkoutPage(); };
+document.getElementById("dPrev").onclick = () => { detailDate = shiftDay(detailDate, -1); renderDetail(); };
+document.getElementById("dNext").onclick = () => { detailDate = shiftDay(detailDate, 1); renderDetail(); };
+document.getElementById("dBack").onclick = () => goTab("top");
 // 睡眠ページ
 document.getElementById("sleepPrev").onclick = () => { sleepDate = shiftDay(sleepDate, -1); renderSleep(); };
 document.getElementById("sleepNext").onclick = () => { sleepDate = shiftDay(sleepDate, 1); renderSleep(); };
@@ -1759,7 +1689,6 @@ document.getElementById("aiPickIn").onchange = e => { analyzeMealPhoto(e.target.
 document.getElementById("addExToggle").onclick = toggleAddExForm;
 document.getElementById("newExCancel").onclick = () => { document.getElementById("addExForm").style.display = "none"; };
 document.getElementById("newExAdd").onclick = addCustomExercise;
-document.getElementById("addExForm").addEventListener("input", e => e.stopPropagation());   // 種目の追加欄の入力は「未保存の変更」に数えない
 document.getElementById("menuSearch").oninput = renderMealMenu;
 document.getElementById("bodyPrev").onclick = () => { bodyDate = shiftDay(bodyDate, -1); renderBody(); };
 document.getElementById("bodyNext").onclick = () => { bodyDate = shiftDay(bodyDate, 1); renderBody(); };
@@ -1776,14 +1705,10 @@ document.getElementById("mealPrev").onclick = () => { mealDate = shiftDay(mealDa
 document.getElementById("mealNext").onclick = () => { mealDate = shiftDay(mealDate, 1); renderMeal(); };
 document.getElementById("addMeal").onclick = addMeal;
 document.getElementById("cmpToggle").onclick = () => { cmpMode = !cmpMode; cmpSel = []; renderAlbum(); };
-document.getElementById("camBtn").onclick = () => document.getElementById("photoCam").click();
-document.getElementById("pickBtn").onclick = () => document.getElementById("photoPick").click();
-document.getElementById("photoCam").onchange = e => { addPhotoFiles(Array.from(e.target.files)); e.target.value = ""; };
-document.getElementById("photoPick").onchange = e => { addPhotoFiles(Array.from(e.target.files)); e.target.value = ""; };
 
 setPart(PARTS[0].key);
-buildSizeInputs();
 buildBodySizeInputs();
+onExerciseChange();
 goTab("top");
 loadPhotos().then(m => { photoMap = m; renderCalendar(); });   // 写真は読み込めたら表示を更新
 </script>
