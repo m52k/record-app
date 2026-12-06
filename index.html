@@ -245,6 +245,15 @@
   .msum .msub { font-size: 12px; color: #777; }
   .mr { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .xbtn { width: 30px; height: 30px; border: none; border-radius: 50%; background: #f0f1f4; color: #666; font-size: 13px; padding: 0; }
+  /* ---- 筋トレページ ---- */
+  .stepper { display: grid; grid-template-columns: 64px 52px 1fr 52px; gap: 8px; align-items: center; margin-top: 10px; }
+  .stepper .sl { font-size: 14px; font-weight: bold; color: #444; line-height: 1.2; }
+  .stepper .sl small { display: block; font-weight: normal; font-size: 11px; color: #888; }
+  .stepper .sb { height: 48px; border: none; border-radius: 12px; background: #eaf3ff; color: #1b4f99; font-size: 26px; font-weight: bold; padding: 0; }
+  .stepper input { height: 48px; margin: 0; text-align: center; font-size: 24px; font-weight: bold; padding: 0 4px; }
+  .hint:not(:empty) { background: #eef5ff; border-radius: 10px; padding: 8px 10px; }
+  #exChips .chip { padding: 9px 14px; }
+  #addWorkout { background: #e0533d; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: 14px; padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -277,34 +286,52 @@
     <strong id="wkDate"></strong>
     <button id="wkNext">▶</button>
   </div>
+  <div id="wkSummary"></div>
+  <button class="plannerBtn" id="openPlanner" style="background:#1d9e75;"></button>
+
   <div class="card">
-  <div class="mlabel" style="margin-top:14px;">部位</div>
-  <div class="chips parts" id="partChips"></div>
-  <label id="exerciseWrap">種目
-    <select id="exercise"></select>
-  </label>
-  <label id="customWrap" style="display:none;">種目名を入力
-    <input type="text" id="customName" placeholder="例: ダンベルフライ">
-  </label>
-  <button type="button" class="linkbtn" id="addExToggle">＋ 種目をリストに追加</button>
-  <div class="card" id="addExForm" style="display:none;margin-top:8px;">
+    <div class="mlabel">① 部位</div>
+    <div class="chips parts" id="partChips"></div>
+    <div class="mlabel" style="margin-top:14px;">② 種目</div>
+    <div id="exerciseWrap" style="margin-top:6px;">
+      <div class="chips" id="exChips"></div>
+      <select id="exercise" style="display:none;"></select>
+    </div>
+    <label id="customWrap" style="display:none;">種目名を入力
+      <input type="text" id="customName" placeholder="例: ダンベルフライ">
+    </label>
+    <button type="button" class="linkbtn" id="addExToggle">＋ 種目をリストに追加</button>
+    <div class="card" id="addExForm" style="display:none;margin-top:8px;">
     <label>部位<select id="newExPart"></select></label>
     <label>種目名<input type="text" id="newExName" maxlength="40" placeholder="例: オリジナルプレス"></label>
     <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="newExBw" style="width:auto;margin:0;"> 自重の種目(重さは0kgで記録)</label>
     <div class="btns"><button id="newExCancel">キャンセル</button><button id="newExAdd">追加して保存</button></div>
   </div>
-  <div class="hint" id="lastHint"></div>
-  <div class="row3">
-    <label>重さ (kg)<input type="number" id="wWeight" step="0.5" inputmode="decimal"></label>
-    <label>回数<input type="number" id="wReps" inputmode="numeric"></label>
-    <label>セット数<input type="number" id="wSets" inputmode="numeric"></label>
-  </div>
-  <button id="addWorkout">この種目を追加</button>
+    <div class="mlabel" style="margin-top:16px;">③ 重さ・回数・セット数</div>
+    <div class="hint" id="lastHint"></div>
+    <div class="stepper" data-step="2.5">
+      <div class="sl">重さ<small>kg</small></div>
+      <button class="sb" data-d="-1">−</button>
+      <input type="number" id="wWeight" step="0.5" inputmode="decimal" placeholder="0">
+      <button class="sb" data-d="1">＋</button>
     </div>
-  <div class="card">
-    <div class="mlabel">この日の筋トレ</div>
-    <ul id="workoutList"></ul>
+    <div class="stepper" data-step="1">
+      <div class="sl">回数<small>回</small></div>
+      <button class="sb" data-d="-1">−</button>
+      <input type="number" id="wReps" inputmode="numeric" placeholder="0">
+      <button class="sb" data-d="1">＋</button>
+    </div>
+    <div class="stepper" data-step="1">
+      <div class="sl">セット<small>セット</small></div>
+      <button class="sb" data-d="-1">−</button>
+      <input type="number" id="wSets" inputmode="numeric" placeholder="0">
+      <button class="sb" data-d="1">＋</button>
+    </div>
+    <button id="addWorkout">＋ 記録する</button>
   </div>
+
+  <h2 style="margin-top:20px;">この日の筋トレ</h2>
+  <div id="workoutList"></div>
   <div id="dashTop"></div>
   <div id="dashWorkout"></div>
   <h2>最近の筋トレ</h2>
@@ -664,9 +691,7 @@ function renderDashWorkout() {
   html += '<div class="card"><div class="stat"><div><b>' + t.days + '日</b>筋トレした日</div>' +
     '<div><b>' + Math.round(t.volume).toLocaleString() + 'kg</b>合計で持ち上げた重さ</div></div>' +
     '<div class="vol">≒ 象 ' + (t.volume / 5000).toFixed(1) + ' 頭分 🐘</div></div>';
-  html += '<button class="plannerBtn" id="openPlanner">' + (loadPlan() ? "📋 マイメニューを見る" : "🏋️ 筋トレメニューを提案してもらう") + "</button>";
   document.getElementById("dashWorkout").innerHTML = html;
-  document.getElementById("openPlanner").onclick = openPlanner;
   setTimeout(() => { const f = document.getElementById("barFill"); if (f) f.style.width = pct + "%"; }, 50);
   document.getElementById("goalSel").onchange = e => { weeklyGoal = Number(e.target.value); saveGoal(weeklyGoal); renderDashWorkout(); };
 
@@ -972,6 +997,7 @@ function setPart(key) {   // 部位ボタンの表示と、種目プルダウン
     c.value = CUSTOM; c.textContent = "自分で入力"; sel.appendChild(c);
   }
   document.getElementById("exerciseWrap").style.display = part.items.length ? "block" : "none";
+  renderExChips();
 }
 // 前回の数値を表示し、入力欄に最初から入れておく(入力の手間を減らす=初期設定の効果)
 function updateLastHint(prefill) {
@@ -991,29 +1017,61 @@ function updateLastHint(prefill) {
     document.getElementById("wSets").value = w.sets;
   }
 }
+function renderExChips() {   // 選んだ部位の種目を、押せるボタンで並べる
+  const sel = document.getElementById("exercise");
+  const part = PARTS.find(p => p.key === currentPart);
+  const box = document.getElementById("exChips");
+  if (!part || !part.items.length) { box.innerHTML = ""; return; }
+  box.innerHTML = part.items.map(n => '<button class="chip' + (n === sel.value ? " on" : "") + '" data-n="' + esc(n) + '">' + esc(n) + "</button>").join("");
+  box.querySelectorAll(".chip").forEach(b => b.onclick = () => { sel.value = b.dataset.n; onExerciseChange(); });
+}
+function updateAddBtn() {   // 追加ボタンに、選んでいる種目名を出す
+  let name = document.getElementById("exercise").value;
+  if (name === CUSTOM) name = document.getElementById("customName").value.trim() || "この種目";
+  document.getElementById("addWorkout").textContent = "＋ " + name + " を記録する";
+}
+function initSteppers() {   // −/＋ボタンで数字を変える(キーボードでの入力もできる)
+  document.querySelectorAll(".stepper").forEach(st => {
+    const input = st.querySelector("input"), step = Number(st.dataset.step);
+    st.querySelectorAll(".sb").forEach(b => b.onclick = () => {
+      const cur = parseFloat(input.value) || 0;
+      input.value = String(Math.max(0, Math.round((cur + Number(b.dataset.d) * step) * 100) / 100));
+    });
+  });
+}
 function onExerciseChange() {
   const isCustom = document.getElementById("exercise").value === CUSTOM;
   document.getElementById("customWrap").style.display = isCustom ? "block" : "none";
+  renderExChips();
+  updateAddBtn();
   updateLastHint(true);
 }
 function renderWorkoutList() {
   const ws = (records[workoutDate] || {}).workouts || [];
-  const ul = document.getElementById("workoutList");
-  ul.innerHTML = "";
-  if (!ws.length) { ul.innerHTML = '<div class="empty-msg">この日の筋トレはまだ記録されていません</div>'; return; }
-  ws.forEach((w, i) => {
-    const li = document.createElement("li");
-    li.innerHTML = "<span>" + (w.pb ? "🏆 " : "") + esc(w.name) + " " + esc(w.weight) + "kg × " + esc(w.reps) + "回 × " + esc(w.sets) + "セット</span>";
-    const del = document.createElement("button");
-    del.textContent = "削除";
-    del.onclick = () => {
-      ws.splice(i, 1);
-      if (isEmptyRec(records[workoutDate])) delete records[workoutDate];
-      saveAll(records);
-      renderWorkoutPage();
-    };
-    li.appendChild(del);
-    ul.appendChild(li);
+  // この日のまとめ
+  const sum = document.getElementById("wkSummary");
+  if (ws.length) {
+    const sets = ws.reduce((a, w) => a + num(w.sets), 0);
+    const vol = ws.reduce((a, w) => a + num(w.weight) * num(w.reps) * num(w.sets), 0);
+    sum.innerHTML = '<div class="dsum"><div class="tile red"><span class="ti">💪</span><b>' + ws.length + "<small>種目</small></b><em>やった種目</em></div>" +
+      '<div class="tile blue"><span class="ti">🔁</span><b>' + sets + "<small>セット</small></b><em>合計セット</em></div>" +
+      '<div class="tile violet"><span class="ti">🏋️</span><b>' + Math.round(vol).toLocaleString() + "<small>kg</small></b><em>総重量</em></div></div>";
+  } else {
+    sum.innerHTML = "";
+  }
+  // この日の記録
+  const box = document.getElementById("workoutList");
+  if (!ws.length) { box.innerHTML = '<div class="card chart-empty" style="padding:22px 0;">この日の筋トレはまだ記録されていません<br>上の欄から、種目と数字を選んで記録しましょう</div>'; return; }
+  box.innerHTML = '<div class="dcard c-wk">' + ws.map((w, i) =>
+    '<div class="wrow' + (i === 0 ? " first" : "") + '"><div class="mit"><div class="wn">' + esc(w.name) + (w.pb ? '<span class="pbb">🏆 自己ベスト</span>' : "") + '</div><button class="xbtn" data-i="' + i + '" aria-label="削除">✕</button></div>' +
+    '<div class="wv"><b>' + esc(w.weight) + "</b><small>kg</small><span>×</span><b>" + esc(w.reps) + "</b><small>回</small><span>×</span><b>" + esc(w.sets) + "</b><small>セット</small></div></div>").join("") + "</div>";
+  box.querySelectorAll(".xbtn").forEach(b => b.onclick = () => {
+    const r = records[workoutDate], w = r.workouts[Number(b.dataset.i)];
+    if (!confirm("「" + w.name + "」を削除しますか?")) return;
+    r.workouts.splice(Number(b.dataset.i), 1);
+    if (isEmptyRec(r)) delete records[workoutDate];
+    saveAll(records);
+    renderWorkoutPage();
   });
 }
 function renderWorkoutPage() {
@@ -1022,6 +1080,9 @@ function renderWorkoutPage() {
   updateLastHint(false);
   renderDashTop();
   renderDashWorkout();
+  const pb = document.getElementById("openPlanner");
+  pb.textContent = loadPlan() ? "📋 マイメニューを見る" : "🏋️ 筋トレメニューを提案してもらう";
+  pb.onclick = openPlanner;
 }
 function addWorkout() {   // 追加すると、その場で保存される
   let name = document.getElementById("exercise").value;
@@ -1046,11 +1107,9 @@ function addWorkout() {   // 追加すると、その場で保存される
   else if (!wasWeekDone && isWeekDone) toast("🎉 今週の目標達成!最高です!");
   else if (after > before) toast("🔥 連続" + after + "日!" + pick(PRAISE));
   else toast("➕ " + name + " を追加しました");
-  document.getElementById("wWeight").value = "";
-  document.getElementById("wReps").value = "";
-  document.getElementById("wSets").value = "";
-  document.getElementById("customName").value = "";
+  document.getElementById("customName").value = "";   // 数字は残す(同じ重さで続けて入力しやすい)
   renderWorkoutPage();
+  updateAddBtn();
   if (planReturn) {   // メニューから来たときは、メニューに戻って次の種目へ
     planReturn = false;
     showScreen("planner");
@@ -1874,6 +1933,8 @@ document.getElementById("addExToggle").onclick = toggleAddExForm;
 document.getElementById("newExCancel").onclick = () => { document.getElementById("addExForm").style.display = "none"; };
 document.getElementById("newExAdd").onclick = addCustomExercise;
 document.getElementById("menuSearch").oninput = renderMealMenu;
+document.getElementById("customName").oninput = updateAddBtn;
+initSteppers();
 document.querySelectorAll("#mealModes button").forEach(b => b.onclick = () => { mealMode = b.dataset.mode; renderMeal(); });
 document.getElementById("bodyPrev").onclick = () => { bodyDate = shiftDay(bodyDate, -1); renderBody(); };
 document.getElementById("bodyNext").onclick = () => { bodyDate = shiftDay(bodyDate, 1); renderBody(); };
