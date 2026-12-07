@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080c18">
 <title>からだ記録</title>
 <style>
   body { font-family: sans-serif; margin: 0; padding: 12px 12px 90px; max-width: 480px; margin-inline: auto; }
@@ -76,8 +77,8 @@
   .vol { margin-top: 8px; font-size: 12px; color: #666; text-align: center; }
   .hint { font-size: 13px; color: #2a7de1; margin-top: 6px; min-height: 1em; }
 
-  #save, #addWorkout, #addMeal, #aiSave, #saveKey, #saveSleep, #newExAdd, #saveBody { background: #2a7de1; color: #fff; border: none; border-radius: 12px; }
-  #back, #aiRedo, #delKey, #newExCancel { background: #eef0f4; border: none; border-radius: 12px; }
+  #save, #addWorkout, #addMeal, #aiSave, #saveKey, #saveSleep, #newExAdd, #saveBody, #gSave, #cClose { background: #2a7de1; color: #fff; border: none; border-radius: 12px; }
+  #back, #aiRedo, #delKey, #newExCancel, #gCancel { background: #eef0f4; border: none; border-radius: 12px; }
   #aiSave:disabled { background: #b9c4d3; }
 
   /* ---- グラフ ---- */
@@ -254,6 +255,33 @@
   .hint:not(:empty) { background: #eef5ff; border-radius: 10px; padding: 8px 10px; }
   #exChips .chip { padding: 9px 14px; }
   #addWorkout { background: #e0533d; }
+  /* ---- 目標体重 ---- */
+  .goalcard { border: 1px solid #f3c9c1; background: #fff8f6; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  .goalcard.done { background: #fff9e0; border-color: #f0d36a; }
+  .goalcard .gtxt { font-size: 14px; color: #555; line-height: 1.6; }
+  .gnow { display: flex; align-items: baseline; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .gnow b { font-size: 30px; } .gnow small { font-size: 11px; color: #777; }
+  .gbar { height: 14px; background: #f1e1de; border-radius: 8px; overflow: hidden; }
+  .gbar > div { height: 100%; background: linear-gradient(90deg, #f5a623, #e0533d); border-radius: 8px; transition: width .6s; }
+  .gscale { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 4px; }
+  .gstat { display: flex; justify-content: space-around; text-align: center; font-size: 11px; color: #777; margin-top: 12px; }
+  .gstat b { display: block; font-size: 18px; color: #222; }
+  .goalwarn { font-size: 12px; color: #a15c00; background: #fff3e0; border-radius: 10px; padding: 8px 10px; margin-top: 10px; line-height: 1.5; }
+  .goalwarn:empty { display: none; }
+  .greward { margin-top: 12px; padding: 10px 12px; background: #fff; border: 1px dashed #e0a39a; border-radius: 12px; font-size: 14px; }
+  .goalbtns { display: flex; gap: 8px; margin-top: 12px; }
+  .goalbtns button { flex: 1; font-size: 14px; padding: 10px; border: none; border-radius: 10px; background: #eef0f4; }
+  .goalbtns button.main { background: #e0533d; color: #fff; font-weight: bold; }
+  .ghist { font-size: 13px; color: #555; line-height: 1.8; }
+  #celebrate { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 30; padding: 20px; box-sizing: border-box; overflow: hidden; }
+  #celebrate.show { display: flex; }
+  #celebrate .cbox { position: relative; background: #fff; border-radius: 20px; padding: 24px 20px; text-align: center; max-width: 340px; width: 100%; z-index: 2; }
+  #celebrate .cemoji { font-size: 56px; }
+  #celebrate h2 { margin: 6px 0; border: none; padding: 0; font-size: 22px; }
+  #celebrate .creward { margin: 14px 0; padding: 12px; background: #fff9e0; border-radius: 12px; font-size: 14px; line-height: 1.7; }
+  #celebrate .creward b { font-size: 17px; }
+  #confetti span { position: absolute; top: -30px; font-size: 22px; animation: cfall 3.2s linear forwards; z-index: 1; }
+  @keyframes cfall { to { transform: translateY(110vh) rotate(360deg); } }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: 14px; padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -263,6 +291,52 @@
   /* ---- ごほうび表示 ---- */
   #toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 20px); max-width: 88%; background: #333; color: #fff; padding: 12px 18px; border-radius: 24px; font-size: 15px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; z-index: 10; }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* =====================================================
+     かっこいい背景(ページごとに色が変わる夜空グラデーション)
+     ===================================================== */
+  html {
+    --g1: rgba(80,120,255,.42); --g2: rgba(0,200,255,.22); --g3: rgba(150,80,255,.24);
+    min-height: 100vh;
+    background-color: #080c18;
+    background-image:
+      radial-gradient(900px 520px at 88% -8%, var(--g1), transparent 62%),
+      radial-gradient(760px 520px at -12% 34%, var(--g2), transparent 62%),
+      radial-gradient(860px 620px at 62% 112%, var(--g3), transparent 62%),
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: auto, auto, auto, 30px 30px, 30px 30px;
+    background-attachment: fixed;
+  }
+  html[data-theme="workout"] { --g1: rgba(255,90,60,.40);  --g2: rgba(255,170,0,.20);  --g3: rgba(255,50,120,.24); }
+  html[data-theme="meal"]    { --g1: rgba(30,200,140,.36); --g2: rgba(180,230,60,.18); --g3: rgba(0,160,200,.24); }
+  html[data-theme="body"]    { --g1: rgba(0,200,255,.36);  --g2: rgba(60,100,255,.26); --g3: rgba(0,230,170,.20); }
+  html[data-theme="sleep"]   { --g1: rgba(130,90,255,.44); --g2: rgba(60,60,200,.32);  --g3: rgba(255,100,200,.18); }
+  html[data-theme="photo"]   { --g1: rgba(255,80,170,.38); --g2: rgba(255,140,80,.20); --g3: rgba(140,80,255,.26); }
+  body { color: #222; }
+
+  /* 背景の上に直接のる文字は、明るい色にする */
+  h1 { color: #fff; letter-spacing: .06em; text-shadow: 0 0 20px rgba(130,180,255,.6); }
+  h2 { color: rgba(255,255,255,.92); border-top-color: rgba(255,255,255,.18); }
+  .nav strong { color: #fff; }
+  .nav button { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.28); border-radius: 12px; }
+  .head { color: rgba(255,255,255,.7); }
+  .q h3 { color: #fff; }
+  .caution { color: rgba(255,255,255,.62); }
+  #detail > .mlabel { color: rgba(255,255,255,.88); }
+  #album > .photo-note { color: rgba(255,255,255,.65); }
+
+  /* カード類は、くっきり見えるように白地にする */
+  .card { background: #fff; }
+  .day { background: rgba(255,255,255,.95); }
+  .day.empty { background: none; }
+  .chart-empty { background: rgba(255,255,255,.92); border-radius: 14px; }
+
+  /* 下のタブ・お知らせ */
+  #tabbar { background: rgba(10,14,28,.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid rgba(255,255,255,.14); }
+  #tabbar button { color: #8a94b8; }
+  #tabbar button.on { color: #6cb6ff; text-shadow: 0 0 12px rgba(108,182,255,.6); }
+  #toast { background: rgba(40,50,95,.96); border: 1px solid rgba(255,255,255,.25); }
 </style>
 </head>
 <body>
@@ -415,6 +489,17 @@
     <strong id="bodyDate"></strong>
     <button id="bodyNext">▶</button>
   </div>
+  <div id="goalCard"></div>
+  <div class="card" id="goalForm" style="display:none;">
+    <div class="dhead"><span>🎯</span>目標を決める</div>
+    <label>目標体重 (kg)<input type="number" id="gTarget" step="0.1" inputmode="decimal" placeholder="例: 65.0"></label>
+    <label>いまの体重・開始体重 (kg)<input type="number" id="gStart" step="0.1" inputmode="decimal" placeholder="例: 70.0"></label>
+    <label>いつまでに?(期限)<input type="date" id="gDeadline"></label>
+    <label>達成したときのご褒美<input type="text" id="gReward" maxlength="40" placeholder="例: 好きなスイーツを食べる"></label>
+    <div class="goalwarn" id="gWarn"></div>
+    <div class="photo-note">無理な体重の増減はおすすめしません。体調を最優先に、ゆとりのある期限にしましょう。</div>
+    <div class="btns"><button id="gCancel">キャンセル</button><button id="gSave">保存</button></div>
+  </div>
   <div class="bodygrid">
     <div class="metric">
       <div class="mlabel">⚖️ 体重</div>
@@ -511,6 +596,17 @@
   <button data-tab="sleep"><span>🌙</span>睡眠</button>
   <button data-tab="photo"><span>📷</span>写真</button>
 </nav>
+
+<div id="celebrate">
+  <div id="confetti"></div>
+  <div class="cbox">
+    <div class="cemoji">🏆</div>
+    <h2>目標達成!おめでとう!</h2>
+    <div id="cText"></div>
+    <div class="creward" id="cReward"></div>
+    <button id="cClose" style="width:100%;font-size:17px;padding:12px;">閉じる</button>
+  </div>
+</div>
 
 <div id="toast"></div>
 
@@ -748,8 +844,10 @@ function renderChart(boxId) {   // boxId: "chartCard"(トップ) または "slee
     const W = 360, H = 210, L = 40, R = 16, T = 18, B = 28;
     const vs = pts.map(p => p.v);
     const min = Math.min(...vs), max = Math.max(...vs);
-    const pad = (max - min) ? (max - min) * 0.2 : 1;
-    const lo = min - pad, hi = max + pad;
+    const gl = (!isSleep && metric === "weight" && bodyGoals.current && !bodyGoals.current.achievedAt) ? bodyGoals.current.target : null;   // 目標体重の線
+    const ymin = gl !== null ? Math.min(min, gl) : min, ymax = gl !== null ? Math.max(max, gl) : max;
+    const pad = (ymax - ymin) ? (ymax - ymin) * 0.2 : 1;
+    const lo = ymin - pad, hi = ymax + pad;
     const yb = H - B;
     const y = v => T + (hi - v) / (hi - lo) * (yb - T);
     const x = t => pts.length === 1 ? (L + (W - L - R) / 2) : L + (t - pts[0].t) / (pts[pts.length - 1].t - pts[0].t) * (W - L - R);
@@ -760,6 +858,7 @@ function renderChart(boxId) {   // boxId: "chartCard"(トップ) または "slee
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e3e6eb" stroke-width="1"/>' +
              '<text x="' + (L - 6) + '" y="' + (yy + 4) + '" font-size="11" fill="#889" text-anchor="end">' + val.toFixed(1) + "</text>";
     }
+    if (gl !== null) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(gl) + '" y2="' + y(gl) + '" stroke="#e0533d" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (W - R) + '" y="' + (y(gl) - 5) + '" font-size="11" fill="#e0533d" text-anchor="end">目標 ' + gl + "kg</text>";
     const line = pts.map((p, i) => (i ? "L" : "M") + x(p.t).toFixed(1) + "," + y(p.v).toFixed(1)).join(" ");
     if (pts.length > 1) {
       svg += '<path d="' + line + " L" + x(pts[pts.length - 1].t).toFixed(1) + "," + yb + " L" + x(pts[0].t).toFixed(1) + "," + yb + ' Z" fill="' + M.color + '" opacity="0.12"/>' +
@@ -1357,6 +1456,7 @@ function showScreen(id) {   // 下のタブは、どの画面でも表示した�
 function goTab(tab) {
   currentTab = tab;
   planReturn = false;
+  document.documentElement.dataset.theme = tab;   // 背景の色をタブごとに変える
   showScreen(TAB_PAGE[tab]);
   document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   if (tab === "top") renderCalendar();
@@ -1881,6 +1981,7 @@ function renderBody() {
   document.getElementById("bFat").value = r.fat || "";
   SIZES.forEach(z => { document.getElementById("bsize_" + z.k).value = (r.sizes || {})[z.k] || ""; });
   updateBodyPagePrev();
+  renderGoal();
   renderChart("chartCard");
 }
 function saveBody() {
@@ -1894,7 +1995,147 @@ function saveBody() {
   if (isEmptyRec(r)) delete records[bodyDate];
   saveAll(records);
   toast("🧍 身体の記録を保存しました");
+  checkGoal();   // 目標に届いたか・途中の節目をチェック
   renderBody();
+}
+
+// ---- 目標体重(期限・ご褒美つき) ----
+const BODYGOAL_KEY = "bodyGoals";
+function loadBodyGoals() {
+  try {
+    const g = JSON.parse(localStorage.getItem(BODYGOAL_KEY));
+    if (g && typeof g === "object") return { current: g.current || null, history: Array.isArray(g.history) ? g.history : [] };
+  } catch (e) {}
+  return { current: null, history: [] };
+}
+function saveBodyGoals() { try { localStorage.setItem(BODYGOAL_KEY, JSON.stringify(bodyGoals)); } catch (e) {} }
+let bodyGoals = loadBodyGoals();   // { current: {start,target,deadline,reward,milestones,achievedAt}, history: [...] }
+const ymdLabel = key => { const [y, m, d] = key.split("-").map(Number); return y + "/" + m + "/" + d; };
+function latestWeight() {
+  const ks = Object.keys(records).filter(k => !isNaN(parseFloat(records[k].weight))).sort();
+  return ks.length ? parseFloat(records[ks[ks.length - 1]].weight) : null;
+}
+function daysUntil(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((new Date(y, m - 1, d) - t) / 86400000);
+}
+function goalProgress(g, cur) {   // 開始から目標までの、何割まで来たか(0〜1)
+  const span = g.start - g.target;
+  return span ? Math.max(0, Math.min(1, (g.start - cur) / span)) : 1;
+}
+const goalReached = (g, cur) => g.target < g.start ? cur <= g.target : cur >= g.target;
+function paceWarn(from, target, deadline) {   // 1週間に体重の1%を超えるペースなら、やさしく注意する
+  const days = daysUntil(deadline), diff = Math.abs(from - target);
+  if (isNaN(days) || days <= 0 || !diff) return "";
+  const perWeek = diff / (days / 7);
+  return perWeek > from * 0.01 ? "⚠️ 1週間あたり約" + r1(perWeek) + "kgのペースです。体への負担が大きいかもしれません。期限を長めにするのがおすすめです。" : "";
+}
+function renderGoal() {
+  const box = document.getElementById("goalCard");
+  const g = bodyGoals.current;
+  let html = "";
+  if (!g) {
+    html = '<div class="goalcard"><div class="dhead"><span>🎯</span>目標</div><div class="gtxt">目標の体重と期限を決めて、達成したら自分へのご褒美をもらいましょう。</div>' +
+      '<div class="goalbtns"><button class="main" id="gNew">🎯 目標を設定する</button></div></div>';
+  } else if (g.achievedAt) {
+    html = '<div class="goalcard done"><div class="dhead"><span>🏆</span>目標達成!</div><div class="gtxt">' + g.start + "kg → " + g.target + "kg をやりとげました(" + ymdLabel(g.achievedAt) + ")。</div>" +
+      '<div class="greward">🎁 ご褒美: ' + esc(g.reward || "自分をたっぷりほめよう!") + '</div><div class="goalbtns"><button class="main" id="gClaim">✅ ご褒美をもらって、次の目標へ</button></div></div>';
+  } else {
+    const cur = latestWeight(), dl = daysUntil(g.deadline);
+    const base = cur === null ? g.start : cur;
+    const pct = Math.round(goalProgress(g, base) * 100);
+    const remain = Math.max(0, g.target < g.start ? base - g.target : g.target - base);
+    html = '<div class="goalcard"><div class="dhead"><span>🎯</span>目標<span class="dsub">〜 ' + ymdLabel(g.deadline) + "</span></div>" +
+      '<div class="gnow"><small>いま</small><b>' + (cur === null ? "—" : cur) + "</b>kg <small>→ 目標</small><b>" + g.target + "</b>kg</div>" +
+      '<div class="gbar"><div id="gFill" style="width:0"></div></div><div class="gscale"><span>開始 ' + g.start + "kg</span><span>" + pct + '%</span><span>目標 ' + g.target + "kg</span></div>";
+    if (dl < 0) {
+      html += '<div class="gtxt" style="margin-top:12px;">期限が過ぎました。ここまで ' + pct + '% 進みました。続けるなら、期限を延ばしましょう。</div>' +
+        '<div class="goalbtns"><button class="main" id="gEdit">期限を延ばす</button><button id="gStop">目標をやめる</button></div>';
+    } else {
+      const w = paceWarn(base, g.target, g.deadline);
+      html += '<div class="gstat"><div><b>' + r1(remain) + 'kg</b>あと</div><div><b>' + dl + '日</b>残り</div><div><b>' + (dl > 0 ? r1(remain / (dl / 7)) : "—") + 'kg</b>1週間あたり</div></div>' +
+        (w ? '<div class="goalwarn">' + w + "</div>" : "") +
+        '<div class="greward">🎁 達成したら: ' + esc(g.reward || "自分をたっぷりほめよう!") + '</div>' +
+        '<div class="goalbtns"><button id="gEdit">編集</button><button id="gStop">目標をやめる</button></div>';
+    }
+    html += "</div>";
+    setTimeout(() => { const f = document.getElementById("gFill"); if (f) f.style.width = pct + "%"; }, 50);
+  }
+  if (bodyGoals.history.length) {
+    html += '<div class="card"><div class="mlabel">🏆 達成した目標</div><div class="ghist">' + bodyGoals.history.slice().reverse().slice(0, 5).map(h =>
+      ymdLabel(h.achievedAt) + " ・ " + h.start + "kg → <b>" + h.target + "kg</b> " + (h.reward ? "🎁 " + esc(h.reward) : "")).join("<br>") + "</div></div>";
+  }
+  box.innerHTML = html;
+  const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
+  on("gNew", () => openGoalForm(false));
+  on("gEdit", () => openGoalForm(true));
+  on("gStop", () => { if (confirm("この目標をやめますか?")) { bodyGoals.current = null; saveBodyGoals(); renderBody(); } });
+  on("gClaim", () => {
+    const done = bodyGoals.current;
+    bodyGoals.history.push({ start: done.start, target: done.target, achievedAt: done.achievedAt, reward: done.reward });
+    bodyGoals.current = null; saveBodyGoals(); renderBody();
+    toast("🎁 ご褒美、楽しんでください!");
+    openGoalForm(false);
+  });
+}
+function openGoalForm(edit) {
+  const f = document.getElementById("goalForm"), g = bodyGoals.current, cur = latestWeight();
+  f.style.display = "block";
+  if (edit && g) {
+    document.getElementById("gTarget").value = g.target;
+    document.getElementById("gStart").value = g.start;
+    document.getElementById("gDeadline").value = daysUntil(g.deadline) >= 1 ? g.deadline : "";
+    document.getElementById("gReward").value = g.reward || "";
+  } else {
+    const d = new Date(); d.setDate(d.getDate() + 60);
+    document.getElementById("gTarget").value = "";
+    document.getElementById("gStart").value = cur !== null ? cur : "";
+    document.getElementById("gDeadline").value = dkey(d);
+    document.getElementById("gReward").value = "";
+  }
+  updateGoalWarn();
+  f.scrollIntoView({ block: "center" });
+}
+function updateGoalWarn() {
+  const t = parseFloat(document.getElementById("gTarget").value), st = parseFloat(document.getElementById("gStart").value), dl = document.getElementById("gDeadline").value;
+  document.getElementById("gWarn").textContent = (!isNaN(t) && !isNaN(st) && dl) ? paceWarn(st, t, dl) : "";
+}
+function saveGoalForm() {
+  const target = parseFloat(document.getElementById("gTarget").value), start = parseFloat(document.getElementById("gStart").value);
+  const deadline = document.getElementById("gDeadline").value, reward = document.getElementById("gReward").value.trim();
+  if (isNaN(target) || isNaN(start)) { alert("目標体重と、開始体重を入れてください"); return; }
+  if (target === start) { alert("目標体重は、開始体重と違う数字にしてください"); return; }
+  if (!deadline || daysUntil(deadline) < 1) { alert("期限は、明日以降の日付にしてください"); return; }
+  const old = bodyGoals.current;
+  const same = old && !old.achievedAt && old.start === start && old.target === target;
+  bodyGoals.current = { start, target, deadline, reward, createdAt: dkey(new Date()), milestones: same ? (old.milestones || []) : [], achievedAt: null };
+  saveBodyGoals();
+  document.getElementById("goalForm").style.display = "none";
+  toast("🎯 目標を保存しました");
+  renderBody();
+  checkGoal();
+}
+function checkGoal() {   // 体重を保存したときに、達成と節目(25・50・75%)を調べる
+  const g = bodyGoals.current;
+  if (!g || g.achievedAt) return;
+  const cur = latestWeight();
+  if (cur === null) return;
+  if (goalReached(g, cur)) { g.achievedAt = dkey(new Date()); saveBodyGoals(); celebrate(g); return; }
+  const pct = Math.round(goalProgress(g, cur) * 100);
+  const ms = [25, 50, 75].filter(m => pct >= m && !(g.milestones || []).includes(m));
+  if (ms.length) {
+    g.milestones = (g.milestones || []).concat(ms); saveBodyGoals();
+    toast("🎉 目標の" + Math.max(...ms) + "%まで来ました!あと" + r1(Math.abs(cur - g.target)) + "kg");
+  }
+}
+function celebrate(g) {   // 達成のお祝い(紙吹雪とご褒美の表示)
+  document.getElementById("cText").textContent = g.start + "kg → " + g.target + "kg、目標を達成しました!";
+  document.getElementById("cReward").innerHTML = "🎁 ご褒美<br><b>" + esc(g.reward || "自分をたっぷりほめよう!") + "</b>";
+  const em = ["🎉", "✨", "🎊", "⭐", "🏆"];
+  document.getElementById("confetti").innerHTML = Array.from({ length: 28 }, () =>
+    '<span style="left:' + Math.round(Math.random() * 96) + "%;animation-delay:" + (Math.random() * 1.6).toFixed(2) + 's">' + em[Math.floor(Math.random() * em.length)] + "</span>").join("");
+  document.getElementById("celebrate").classList.add("show");
 }
 
 // ---- イベント登録 ----
@@ -1941,6 +2182,10 @@ document.getElementById("bodyNext").onclick = () => { bodyDate = shiftDay(bodyDa
 document.getElementById("bWeight").oninput = updateBodyPagePrev;
 document.getElementById("bFat").oninput = updateBodyPagePrev;
 document.getElementById("saveBody").onclick = saveBody;
+document.getElementById("gSave").onclick = saveGoalForm;
+document.getElementById("gCancel").onclick = () => { document.getElementById("goalForm").style.display = "none"; };
+["gTarget", "gStart", "gDeadline"].forEach(id => { document.getElementById(id).oninput = updateGoalWarn; });
+document.getElementById("cClose").onclick = () => { document.getElementById("celebrate").classList.remove("show"); renderBody(); };
 document.getElementById("saveKey").onclick = () => {
   const k = document.getElementById("aiKeyInput").value.trim();
   if (!k) { alert("APIキーを入力してください"); return; }
