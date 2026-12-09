@@ -359,6 +359,38 @@
   #tabbar button { color: #8a94b8; }
   #tabbar button.on { color: #6cb6ff; text-shadow: 0 0 12px rgba(108,182,255,.6); }
   #toast { background: rgba(40,50,95,.96); border: 1px solid rgba(255,255,255,.25); }
+
+  /* =====================================================
+     カレンダー(ガラス風のカード + 色つきの点で、ひと目で分かる)
+     ===================================================== */
+  .calcard { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-radius: 22px; padding: 14px 10px 12px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+  .calhead { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px; }
+  .cbtn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.12); color: #fff; font-size: 26px; line-height: 1; padding: 0 0 3px; }
+  .caltitle { text-align: center; color: #fff; }
+  #title { font-size: 34px; font-weight: 800; line-height: 1.1; text-shadow: 0 0 18px rgba(130,180,255,.65); }
+  #title small { display: block; font-size: 12px; font-weight: normal; letter-spacing: .3em; color: #9db4ff; text-shadow: none; }
+  #todayBtn { margin-top: 4px; background: rgba(108,182,255,.2); color: #bfe0ff; border: 1px solid rgba(108,182,255,.5); border-radius: 12px; padding: 3px 12px; font-size: 12px; }
+  .calstat { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .calstat span { background: rgba(255,255,255,.1); color: #dbe6ff; border-radius: 12px; padding: 3px 10px; font-size: 12px; }
+  #grid { gap: 5px; }
+  #grid .head { font-size: 11px; letter-spacing: .1em; padding-bottom: 2px; }
+  #grid .head.sun { color: #ff9c9c; } #grid .head.sat { color: #8fc2ff; }
+  #grid .day { position: relative; min-height: 0; aspect-ratio: 1 / 1.2; padding: 5px 4px 6px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background-color: rgba(255,255,255,.07); background-size: cover; background-position: center; color: #fff; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; font-size: 10px; }
+  #grid .day.empty { background: none; border: none; }
+  #grid .day .n { font-size: 14px; font-weight: 700; line-height: 1; color: #fff; }
+  #grid .day.sun .n { color: #ff9c9c; } #grid .day.sat .n { color: #8fc2ff; }
+  #grid .day .ico { position: absolute; top: 3px; right: 4px; font-size: 11px; line-height: 1; }
+  #grid .day .dots { display: flex; flex-wrap: wrap; gap: 2px; min-height: 5px; }
+  #grid .day.done { background-color: rgba(255,107,87,.22); border-color: rgba(255,107,87,.5); }
+  #grid .day.rest { background-color: rgba(167,139,250,.2); border-color: rgba(167,139,250,.45); }
+  #grid .day.today { background-color: rgba(80,140,255,.38); border: 1px solid #6cb6ff; box-shadow: 0 0 0 1px #6cb6ff, 0 0 18px rgba(108,182,255,.65); }
+  #grid .day.today .n { font-size: 15px; }
+  #grid .day.todo .ico { color: #bfe0ff; font-size: 14px; top: 1px; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .d { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+  .d.wk { background: #ff6b57; } .d.ml { background: #34d399; } .d.bd { background: #4da3ff; } .d.sl { background: #a78bfa; } .d.ph { background: #f472b6; }
+  .callegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 12px; font-size: 11px; color: rgba(255,255,255,.75); }
+  .callegend .d { margin-right: 4px; vertical-align: 1px; }
 </style>
 </head>
 <body>
@@ -366,12 +398,21 @@
 <!-- カレンダー画面 -->
 <div id="calendar">
   <h1>からだ記録</h1>
-  <div class="nav">
-    <button id="prev">◀</button>
-    <strong id="title"></strong>
-    <button id="next">▶</button>
+  <div class="calcard" id="calCard">
+    <div class="calhead">
+      <button id="prev" class="cbtn" aria-label="前の月">‹</button>
+      <div class="caltitle">
+        <div id="title"></div>
+        <button id="todayBtn">今日へ</button>
+      </div>
+      <button id="next" class="cbtn" aria-label="次の月">›</button>
+    </div>
+    <div class="calstat" id="calStat"></div>
+    <div id="grid"></div>
+    <div class="callegend">
+      <span><i class="d wk"></i>筋トレ</span><span><i class="d ml"></i>食事</span><span><i class="d bd"></i>身体</span><span><i class="d sl"></i>睡眠</span><span><i class="d ph"></i>写真</span><span>🏆 自己ベスト</span><span>😴 休養日</span>
+    </div>
   </div>
-  <div id="grid"></div>
 </div>
 
 <!-- 筋トレページ -->
@@ -716,7 +757,7 @@ function saveGoal(n) { try { localStorage.setItem(GOAL_KEY, String(n)); } catch 
 
 let records = loadAll();
 let weeklyGoal = loadGoal();
-let current = new Date();       // 表示中の月
+let current = new Date(new Date().getFullYear(), new Date().getMonth(), 1);       // 表示中の月(1日に固定)
 
 const pad = n => String(n).padStart(2, "0");
 const ymd = (y, m, d) => y + "-" + pad(m + 1) + "-" + pad(d);
@@ -942,57 +983,52 @@ function renderChart(boxId) {   // boxId: "chartCard"(トップ) または "slee
 }
 
 // ---- カレンダー描画 ----
+function shiftMonth(n) { current = new Date(current.getFullYear(), current.getMonth() + n, 1); renderCalendar(); }
 function renderCalendar() {
   const y = current.getFullYear(), m = current.getMonth();
-  document.getElementById("title").textContent = y + "年" + (m + 1) + "月";
+  document.getElementById("title").innerHTML = "<small>" + y + "</small>" + (m + 1) + "月";
+  const today = new Date();
+  document.getElementById("todayBtn").style.display = (today.getFullYear() === y && today.getMonth() === m) ? "none" : "inline-block";
   const grid = document.getElementById("grid");
   grid.innerHTML = "";
-  ["日", "月", "火", "水", "木", "金", "土"].forEach(w => {
+  ["日", "月", "火", "水", "木", "金", "土"].forEach((w, i) => {
     const h = document.createElement("div");
-    h.className = "head"; h.textContent = w; grid.appendChild(h);
+    h.className = "head" + (i === 0 ? " sun" : i === 6 ? " sat" : ""); h.textContent = w; grid.appendChild(h);
   });
   const firstDow = new Date(y, m, 1).getDay();
   const lastDate = new Date(y, m + 1, 0).getDate();
   for (let i = 0; i < firstDow; i++) {
     const e = document.createElement("div"); e.className = "day empty"; grid.appendChild(e);
   }
-  const today = new Date();
+  let nRec = 0, nWk = 0, nMeal = 0;
   for (let d = 1; d <= lastDate; d++) {
     const key = ymd(y, m, d);
-    const cell = document.createElement("div");
-    cell.className = "day";
+    const dow = (firstDow + d - 1) % 7;
+    const r = records[key] || {};
+    const ph = photoMap[key] || [];
     const isToday = today.getFullYear() === y && today.getMonth() === m && today.getDate() === d;
+    const cell = document.createElement("div");
+    cell.className = "day" + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
     if (isToday) cell.classList.add("today");
     if (hasWorkout(key)) cell.classList.add("done");
-    if ((records[key] || {}).rest) cell.classList.add("rest");
+    if (r.rest) cell.classList.add("rest");
     if (isToday && !isDone(key)) cell.classList.add("todo");
-    let html = '<div class="n">' + d + "</div>";
-    const ph = photoMap[key];
-    if (ph && ph.length) html += '<img class="cellph" src="' + ph[0].thumb + '" alt="">';
-    const r = records[key];
-    if (r) {
-      html += '<div class="rec">';
-      if (r.weight) html += r.weight + "kg<br>";
-      if (r.fat) html += r.fat + "%<br>";
-      if (r.sleep) html += (r.sleep / 60).toFixed(1) + "h<br>";
-      if (r.sizes && Object.keys(r.sizes).length) html += "📏サイズ<br>";
-      if (r.rest) html += "😴休養<br>";
-      if (r.meals && r.meals.length) {
-        const kc = r.meals.reduce((a, m) => a + (parseFloat(m.kcal) || 0), 0);
-        html += "🍚" + (kc ? Math.round(kc) : r.meals.length + "件") + "<br>";
-      }
-      // 筋トレ: 最大2種目まで名前を表示、残りは「他N」
-      const ws = r.workouts || [];
-      ws.slice(0, 2).forEach(w => { html += '<div class="wk">' + (w.pb ? "🏆" : "💪") + esc(w.name) + "</div>"; });
-      if (ws.length > 2) html += '<div class="wk">他' + (ws.length - 2) + "種目</div>";
-      html += "</div>";
-    } else if (isToday && !isDone(key)) {
-      html += '<div class="plus">未記録</div>';
-    }
-    cell.innerHTML = html;
+    // 色つきの点: 筋トレ・食事・身体・睡眠・写真
+    const dots = [];
+    if (hasWorkout(key)) { dots.push("wk"); nWk++; }
+    if ((r.meals || []).length) { dots.push("ml"); nMeal++; }
+    if (r.weight || r.fat || (r.sizes && Object.keys(r.sizes).length)) dots.push("bd");
+    if (r.sleep) dots.push("sl");
+    if (ph.length) dots.push("ph");
+    if (isDone(key)) nRec++;
+    const ico = (r.workouts || []).some(w => w.pb) ? "🏆" : r.rest ? "😴" : (isToday && !isDone(key)) ? "＋" : "";
+    cell.innerHTML = '<span class="n">' + d + "</span>" + (ico ? '<span class="ico">' + ico + "</span>" : "") +
+      '<span class="dots">' + dots.map(c => '<i class="d ' + c + '"></i>').join("") + "</span>";
+    if (ph.length) cell.style.backgroundImage = 'linear-gradient(180deg, rgba(8,12,24,.2), rgba(8,12,24,.78)), url("' + ph[0].thumb + '")';   // 写真がある日は、写真を背景にする
     cell.onclick = () => openDetail(key);
     grid.appendChild(cell);
   }
+  document.getElementById("calStat").innerHTML = "<span>📝 記録 " + nRec + "日</span><span>💪 筋トレ " + nWk + "日</span><span>🍚 食事 " + nMeal + "日</span>";
 }
 
 // ---- 前回の記録・自己ベスト ----
@@ -2238,8 +2274,18 @@ function celebrate(g) {   // 達成のお祝い(紙吹雪とご褒美の表示)
 }
 
 // ---- イベント登録 ----
-document.getElementById("prev").onclick = () => { current.setMonth(current.getMonth() - 1); renderCalendar(); };
-document.getElementById("next").onclick = () => { current.setMonth(current.getMonth() + 1); renderCalendar(); };
+document.getElementById("prev").onclick = () => shiftMonth(-1);
+document.getElementById("next").onclick = () => shiftMonth(1);
+document.getElementById("todayBtn").onclick = () => { const t = new Date(); current = new Date(t.getFullYear(), t.getMonth(), 1); renderCalendar(); };
+(() => {   // 左右にスワイプして、月を変える
+  const el = document.getElementById("calCard");
+  let sx = 0, sy = 0;
+  el.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener("touchend", e => {
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 45) shiftMonth(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
 document.getElementById("exercise").onchange = onExerciseChange;
 document.getElementById("addWorkout").onclick = addWorkout;
 
