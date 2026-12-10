@@ -6,24 +6,24 @@
 <meta name="theme-color" content="#080c18">
 <title>からだ記録</title>
 <style>
-  body { font-family: sans-serif; margin: 0; padding: 12px 12px 90px; max-width: 480px; margin-inline: auto; }
+  body { font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif; font-weight: 500; margin: 0; padding: 12px 12px 90px; max-width: 480px; margin-inline: auto; }
   h1 { font-size: 20px; text-align: center; }
-  h2 { font-size: 16px; margin: 28px 0 0; padding-top: 14px; border-top: 1px solid #ccc; }
+  h2 { font-size: calc(17px * var(--fs, 1)); margin: 28px 0 0; padding-top: 14px; border-top: 1px solid #ccc; }
   .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .nav button { font-size: 18px; padding: 6px 14px; }
   #grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-  .head { text-align: center; font-size: 12px; color: #666; }
-  .day { min-height: 84px; border: 1px solid #ccc; border-radius: 6px; padding: 2px; font-size: 10px; cursor: pointer; overflow: hidden; }
+  .head { text-align: center; font-size: calc(14px * var(--fs, 1)); color: #4a5163; }
+  .day { min-height: 84px; border: 1px solid #ccc; border-radius: 6px; padding: 2px; font-size: calc(12px * var(--fs, 1)); cursor: pointer; overflow: hidden; }
   .day.today { border: 2px solid #2a7de1; }
   .day.done { background: #eafaf0; }
   .day.todo { border: 2px dashed #2a7de1; }
-  .day .n { font-size: 12px; font-weight: bold; }
+  .day .n { font-size: calc(14px * var(--fs, 1)); font-weight: bold; }
   .day .plus { color: #2a7de1; font-weight: bold; margin-top: 6px; text-align: center; }
   .day.empty { border: none; cursor: default; }
   .rec { line-height: 1.2; color: #333; }
   .rec .wk { color: #c0392b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #editor { display: none; }
-  label { display: block; margin-top: 14px; font-size: 13px; color: #555; }
+  label { display: block; margin-top: 14px; font-size: calc(15px * var(--fs, 1)); color: #555; }
   input, select { width: 100%; font-size: 18px; padding: 10px; box-sizing: border-box; border: 1px solid #d5d9e0; border-radius: 10px; background: #fff; margin-top: 4px; }
   input:focus, select:focus { outline: none; border-color: #2a7de1; box-shadow: 0 0 0 3px rgba(42,125,225,.18); }
 
@@ -31,7 +31,7 @@
   .bodygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   .metric { border-radius: 16px; padding: 12px 14px; background: #eef5ff; }
   .metric.fat { background: #fff3e6; }
-  .mlabel { font-size: 13px; font-weight: bold; color: #444; }
+  .mlabel { font-size: calc(15px * var(--fs, 1)); font-weight: bold; color: #444; }
   .mrow { display: flex; align-items: baseline; gap: 4px; margin-top: 6px; }
   .metric input { border: none; background: transparent; box-shadow: none; padding: 0; margin: 0; font-size: 32px; font-weight: bold; color: #1b3a63; min-width: 0; }
   .metric.fat input { color: #7a4310; }
@@ -40,8 +40,8 @@
   .metric input::placeholder { color: #b9c4d3; font-weight: normal; }
   .metric:focus-within { box-shadow: 0 0 0 3px rgba(42,125,225,.25); }
   .metric.fat:focus-within { box-shadow: 0 0 0 3px rgba(230,126,34,.3); }
-  .unit { font-size: 14px; color: #667; }
-  .mprev { font-size: 12px; color: #667; margin-top: 6px; min-height: 1.3em; }
+  .unit { font-size: calc(15px * var(--fs, 1)); color: #4f5668; }
+  .mprev { font-size: calc(14px * var(--fs, 1)); color: #4f5668; margin-top: 6px; min-height: 1.3em; }
   .sleepcard { margin-top: 10px; border-radius: 16px; padding: 12px 14px; background: #f3f0ff; }
   .sleeprow { display: flex; gap: 10px; }
   .sleeprow label { flex: 1; margin-top: 6px; }
@@ -51,9 +51,9 @@
   .row3 label { flex: 1; }
   #addWorkout, #addMeal { width: 100%; font-size: 18px; padding: 12px; margin-top: 14px; }
   #workoutList { list-style: none; padding: 0; margin: 12px 0 0; }
-  #workoutList li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 15px; }
-  #workoutList button { font-size: 14px; padding: 6px 10px; }
-  .empty-msg { color: #888; font-size: 14px; margin-top: 12px; }
+  #workoutList li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; font-size: calc(16px * var(--fs, 1)); }
+  #workoutList button { font-size: calc(15px * var(--fs, 1)); padding: 6px 10px; }
+  .empty-msg { color: #5a6272; font-size: calc(15px * var(--fs, 1)); margin-top: 12px; }
   .btns { display: flex; gap: 8px; margin-top: 20px; }
   .btns button { flex: 1; font-size: 18px; padding: 12px; }
 
@@ -61,21 +61,21 @@
   .card { border: 1px solid #ddd; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
   .streak { display: flex; align-items: center; gap: 12px; }
   .streak .big { font-size: 34px; font-weight: bold; line-height: 1; }
-  .streak .sub { font-size: 12px; color: #666; }
-  .nudge { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 14px; background: #fff4e0; color: #8a5a00; }
+  .streak .sub { font-size: calc(14px * var(--fs, 1)); color: #4a5163; }
+  .nudge { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: calc(15px * var(--fs, 1)); background: #fff4e0; color: #8a5a00; }
   .nudge.ok { background: #eafaf0; color: #1d6b3a; }
-  .nudge button { display: block; width: 100%; margin-top: 8px; font-size: 16px; padding: 10px; }
-  .weekhead { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-  .weekhead select { width: auto; font-size: 14px; padding: 2px 4px; }
+  .nudge button { display: block; width: 100%; margin-top: 8px; font-size: calc(17px * var(--fs, 1)); padding: 10px; }
+  .weekhead { display: flex; justify-content: space-between; align-items: center; font-size: calc(15px * var(--fs, 1)); }
+  .weekhead select { width: auto; font-size: calc(15px * var(--fs, 1)); padding: 2px 4px; }
   .bar { height: 12px; background: #eee; border-radius: 6px; overflow: hidden; margin: 8px 0; }
   .bar > div { height: 100%; background: linear-gradient(90deg, #2a7de1, #34c38f); width: 0; transition: width .6s; }
   .stamps { display: flex; justify-content: space-between; }
-  .stamp { width: 12.5%; text-align: center; font-size: 11px; color: #888; }
+  .stamp { width: 12.5%; text-align: center; font-size: calc(13px * var(--fs, 1)); color: #5a6272; }
   .stamp .c { display: block; font-size: 22px; line-height: 1.4; }
-  .stat { display: flex; justify-content: space-around; text-align: center; font-size: 12px; color: #666; }
+  .stat { display: flex; justify-content: space-around; text-align: center; font-size: calc(14px * var(--fs, 1)); color: #4a5163; }
   .stat b { display: block; font-size: 18px; color: #222; }
-  .vol { margin-top: 8px; font-size: 12px; color: #666; text-align: center; }
-  .hint { font-size: 13px; color: #2a7de1; margin-top: 6px; min-height: 1em; }
+  .vol { margin-top: 8px; font-size: calc(14px * var(--fs, 1)); color: #4a5163; text-align: center; }
+  .hint { font-size: calc(15px * var(--fs, 1)); color: #2a7de1; margin-top: 6px; min-height: 1em; }
 
   #save, #addWorkout, #addMeal, #aiSave, #saveKey, #saveSleep, #newExAdd, #saveBody, #gSave, #cClose { background: #2a7de1; color: #fff; border: none; border-radius: 12px; }
   #back, #aiRedo, #delKey, #newExCancel, #gCancel { background: #eef0f4; border: none; border-radius: 12px; }
@@ -83,18 +83,18 @@
 
   /* ---- グラフ ---- */
   .seg { display: flex; background: #eef0f4; border-radius: 10px; padding: 3px; margin-bottom: 8px; }
-  .seg button { flex: 1; border: none; background: transparent; padding: 8px 4px; border-radius: 8px; font-size: 14px; color: #555; }
+  .seg button { flex: 1; border: none; background: transparent; padding: 8px 4px; border-radius: 8px; font-size: calc(15px * var(--fs, 1)); color: #555; }
   .seg button.on { background: #fff; color: #111; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
-  .seg.small button { font-size: 12px; padding: 5px 4px; }
+  .seg.small button { font-size: calc(14px * var(--fs, 1)); padding: 5px 4px; }
   #chartCard svg, #sleepChart svg { width: 100%; height: auto; display: block; }
-  .chart-empty { text-align: center; color: #888; font-size: 14px; padding: 36px 0; }
-  .chart-read { text-align: center; font-size: 14px; margin: 4px 0 8px; min-height: 1.3em; color: #333; }
-  .chart-stat { display: flex; justify-content: space-around; text-align: center; font-size: 12px; color: #666; }
-  .chart-stat b { display: block; font-size: 17px; color: #222; }
+  .chart-empty { text-align: center; color: #5a6272; font-size: calc(15px * var(--fs, 1)); padding: 36px 0; }
+  .chart-read { text-align: center; font-size: calc(15px * var(--fs, 1)); margin: 4px 0 8px; min-height: 1.3em; color: #333; }
+  .chart-stat { display: flex; justify-content: space-around; text-align: center; font-size: calc(14px * var(--fs, 1)); color: #4a5163; }
+  .chart-stat b { display: block; font-size: calc(17px * var(--fs, 1)); color: #222; }
 
   /* 身体のサイズ */
   .sizecard { margin-top: 10px; border-radius: 16px; padding: 12px 14px; background: #eaf7f0; }
-  .sizecard summary { font-weight: bold; font-size: 14px; color: #13513a; cursor: pointer; }
+  .sizecard summary { font-weight: bold; font-size: calc(15px * var(--fs, 1)); color: #13513a; cursor: pointer; }
   .sizegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .sz { background: #fff; border-radius: 12px; padding: 8px 10px; }
   .sz input { border: none; background: transparent; box-shadow: none; padding: 0; margin: 0; font-size: 24px; font-weight: bold; color: #13513a; min-width: 0; }
@@ -105,151 +105,151 @@
   /* 写真 */
   .cellph { width: 100%; height: 24px; object-fit: cover; border-radius: 3px; display: block; margin: 1px 0; }
   .photobtns { display: flex; gap: 8px; margin-top: 10px; }
-  .photobtns button { flex: 1; font-size: 15px; padding: 12px; border: none; border-radius: 12px; background: #f1e8ff; color: #4b2f8f; font-weight: bold; }
-  .photo-note { font-size: 12px; color: #888; margin-top: 8px; line-height: 1.5; }
+  .photobtns button { flex: 1; font-size: calc(16px * var(--fs, 1)); padding: 12px; border: none; border-radius: 12px; background: #f1e8ff; color: #4b2f8f; font-weight: bold; }
+  .photo-note { font-size: calc(14px * var(--fs, 1)); color: #5a6272; margin-top: 8px; line-height: 1.5; }
   .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
   .thumb { position: relative; width: 96px; height: 96px; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; border: 1px solid #ddd; }
-  .thumb button { position: absolute; top: -7px; right: -7px; width: 26px; height: 26px; border-radius: 50%; border: none; background: #333; color: #fff; font-size: 14px; padding: 0; }
+  .thumb button { position: absolute; top: -7px; right: -7px; width: 26px; height: 26px; border-radius: 50%; border: none; background: #333; color: #fff; font-size: calc(15px * var(--fs, 1)); padding: 0; }
   #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 20; padding: 12px; box-sizing: border-box; }
   #lightbox.show { display: flex; }
   #lbImgs { display: flex; gap: 8px; width: 100%; justify-content: center; }
-  #lbImgs figure { margin: 0; flex: 1; min-width: 0; text-align: center; color: #fff; font-size: 13px; }
+  #lbImgs figure { margin: 0; flex: 1; min-width: 0; text-align: center; color: #fff; font-size: calc(15px * var(--fs, 1)); }
   #lbImgs img { width: 100%; max-height: 74vh; object-fit: contain; border-radius: 8px; }
-  #lbHint { color: #aaa; font-size: 12px; margin-top: 12px; }
+  #lbHint { color: #e6e6e6; font-size: calc(14px * var(--fs, 1)); margin-top: 12px; }
   .agrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
   .agrid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 3px solid transparent; box-sizing: border-box; }
   .agrid img.sel { border-color: #2a7de1; }
 
   .chips.parts { margin-top: 6px; }
-  .chips.parts .chip { padding: 7px 13px; font-size: 14px; }
+  .chips.parts .chip { padding: 7px 13px; font-size: calc(15px * var(--fs, 1)); }
 
   /* ---- メニュー提案 ---- */
-  .plannerBtn { width: 100%; font-size: 16px; padding: 12px; margin-bottom: 10px; border: none; border-radius: 12px; background: #1d9e75; color: #fff; font-weight: bold; }
-  .q h3 { font-size: 15px; margin: 18px 0 8px; }
+  .plannerBtn { width: 100%; font-size: calc(17px * var(--fs, 1)); padding: 12px; margin-bottom: 10px; border: none; border-radius: 12px; background: #1d9e75; color: #fff; font-weight: bold; }
+  .q h3 { font-size: calc(16px * var(--fs, 1)); margin: 18px 0 8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { padding: 10px 14px; border: 1px solid #d5d9e0; border-radius: 20px; background: #fff; font-size: 15px; }
+  .chip { padding: 10px 14px; border: 1px solid #d5d9e0; border-radius: 20px; background: #fff; font-size: calc(16px * var(--fs, 1)); }
   .chip.on { background: #2a7de1; color: #fff; border-color: #2a7de1; font-weight: bold; }
   #makePlan { width: 100%; font-size: 18px; padding: 12px; margin-top: 20px; border: none; border-radius: 12px; background: #2a7de1; color: #fff; }
   #makePlan:disabled { background: #b9c4d3; }
-  .plan-sum { font-size: 14px; line-height: 1.6; }
-  .plan-sum .tag { display: inline-block; background: #eef5ff; color: #1b4f99; border-radius: 12px; padding: 2px 10px; margin: 0 4px 4px 0; font-size: 13px; }
-  .plan-note { font-size: 13px; color: #555; margin-top: 8px; line-height: 1.5; }
-  .day-title { font-weight: bold; font-size: 16px; }
-  .day-title small { font-weight: normal; color: #777; font-size: 12px; margin-left: 6px; }
+  .plan-sum { font-size: calc(15px * var(--fs, 1)); line-height: 1.6; }
+  .plan-sum .tag { display: inline-block; background: #eef5ff; color: #1b4f99; border-radius: 12px; padding: 2px 10px; margin: 0 4px 4px 0; font-size: calc(15px * var(--fs, 1)); }
+  .plan-note { font-size: calc(15px * var(--fs, 1)); color: #555; margin-top: 8px; line-height: 1.5; }
+  .day-title { font-weight: bold; font-size: calc(17px * var(--fs, 1)); }
+  .day-title small { font-weight: normal; color: #5a6272; font-size: calc(14px * var(--fs, 1)); margin-left: 6px; }
   .plan-list { list-style: none; padding: 0; margin: 8px 0 0; }
   .plan-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #eee; }
-  .plan-list small { color: #666; }
-  .plan-list button { font-size: 14px; padding: 8px 12px; border: none; border-radius: 8px; background: #eaf3ff; color: #1b4f99; font-weight: bold; }
-  .caution { font-size: 12px; color: #888; margin-top: 10px; line-height: 1.5; }
+  .plan-list small { color: #4a5163; }
+  .plan-list button { font-size: calc(15px * var(--fs, 1)); padding: 8px 12px; border: none; border-radius: 8px; background: #eaf3ff; color: #1b4f99; font-weight: bold; }
+  .caution { font-size: calc(14px * var(--fs, 1)); color: #5a6272; margin-top: 10px; line-height: 1.5; }
 
   /* ---- 下のタブ ---- */
   #tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #fff; border-top: 1px solid #ddd; display: flex; padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; }
-  #tabbar button { flex: 1; border: none; background: transparent; padding: 8px 0 7px; font-size: 10px; color: #888; }
+  #tabbar button { flex: 1; border: none; background: transparent; padding: 8px 0 7px; font-size: calc(12px * var(--fs, 1)); color: #5a6272; }
   #tabbar button span { display: block; font-size: 22px; line-height: 1.3; }
   #tabbar button.on { color: #2a7de1; font-weight: bold; }
 
   /* ---- 食事・筋トレページ ---- */
-  .recent { cursor: pointer; font-size: 14px; }
-  .recent .rlist { margin-top: 6px; color: #555; font-size: 13px; line-height: 1.5; }
+  .recent { cursor: pointer; font-size: calc(15px * var(--fs, 1)); }
+  .recent .rlist { margin-top: 6px; color: #555; font-size: calc(15px * var(--fs, 1)); line-height: 1.5; }
   .mealgroup { margin-top: 10px; }
-  .mealgroup b { font-size: 14px; }
-  .mealrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #eee; font-size: 15px; }
-  .mealrow small { color: #777; }
-  .mealrow button { font-size: 13px; padding: 5px 10px; }
-  .mealtotal { text-align: center; font-size: 15px; }
+  .mealgroup b { font-size: calc(15px * var(--fs, 1)); }
+  .mealrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #eee; font-size: calc(16px * var(--fs, 1)); }
+  .mealrow small { color: #5a6272; }
+  .mealrow button { font-size: calc(15px * var(--fs, 1)); padding: 5px 10px; }
+  .mealtotal { text-align: center; font-size: calc(16px * var(--fs, 1)); }
   .mealtotal b { font-size: 22px; }
 
   /* ---- 食事の写真解析 ---- */
   .airow { padding: 10px 0; border-top: 1px solid #eee; }
   .aitop { display: flex; gap: 8px; align-items: center; }
-  .aitop input { margin: 0; font-size: 16px; }
-  .aitop button { width: 36px; height: 36px; border: none; border-radius: 50%; background: #eef0f4; font-size: 16px; flex-shrink: 0; }
-  .aibot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; color: #666; }
-  .aibot input { width: 90px; margin: 0; font-size: 16px; text-align: right; display: inline-block; }
-  .nutline { font-size: 13px; color: #444; text-align: center; margin-top: 8px; line-height: 1.7; }
-  #lbDel { margin-top: 14px; padding: 10px 18px; border: none; border-radius: 10px; background: #c0392b; color: #fff; font-size: 15px; }
+  .aitop input { margin: 0; font-size: calc(17px * var(--fs, 1)); }
+  .aitop button { width: 36px; height: 36px; border: none; border-radius: 50%; background: #eef0f4; font-size: calc(17px * var(--fs, 1)); flex-shrink: 0; }
+  .aibot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; color: #4a5163; }
+  .aibot input { width: 90px; margin: 0; font-size: calc(17px * var(--fs, 1)); text-align: right; display: inline-block; }
+  .nutline { font-size: calc(15px * var(--fs, 1)); color: #444; text-align: center; margin-top: 8px; line-height: 1.7; }
+  #lbDel { margin-top: 14px; padding: 10px 18px; border: none; border-radius: 10px; background: #c0392b; color: #fff; font-size: calc(16px * var(--fs, 1)); }
   #aiSettings input { margin-top: 8px; }
   .nutgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
   .dgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
   .dgrid div { text-align: center; }
-  .dgrid small { display: block; color: #777; font-size: 11px; }
-  .dgrid b { font-size: 17px; }
-  .dline { margin-top: 6px; font-size: 15px; line-height: 1.7; }
+  .dgrid small { display: block; color: #5a6272; font-size: calc(13px * var(--fs, 1)); }
+  .dgrid b { font-size: calc(17px * var(--fs, 1)); }
+  .dline { margin-top: 6px; font-size: calc(16px * var(--fs, 1)); line-height: 1.7; }
   /* ---- 日付の詳細(見やすい表示) ---- */
   .dsum { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-bottom: 14px; }
   .tile { border-radius: 14px; padding: 10px 6px; text-align: center; background: #f3f5f8; }
   .tile .ti { font-size: 20px; display: block; }
   .tile b { display: block; font-size: 22px; line-height: 1.2; margin-top: 2px; }
-  .tile b small { font-size: 11px; font-weight: normal; margin-left: 2px; color: #667; }
-  .tile em { font-style: normal; font-size: 11px; color: #667; }
+  .tile b small { font-size: calc(13px * var(--fs, 1)); font-weight: normal; margin-left: 2px; color: #4f5668; }
+  .tile em { font-style: normal; font-size: calc(13px * var(--fs, 1)); color: #4f5668; }
   .tile.blue { background: #eef5ff; } .tile.purple { background: #f3f0ff; } .tile.green { background: #eaf7f0; }
   .tile.red { background: #fdeeee; } .tile.violet { background: #f6eefc; }
   .dcard { border: 1px solid #e3e6eb; border-left-width: 5px; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; background: #fff; }
   .dcard.c-body { border-left-color: #2a7de1; } .dcard.c-sleep { border-left-color: #5b3fc4; }
   .dcard.c-wk { border-left-color: #e0533d; } .dcard.c-meal { border-left-color: #1d9e75; } .dcard.c-photo { border-left-color: #7b5ea7; }
-  .dhead { font-weight: bold; font-size: 16px; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .dhead .dsub { margin-left: auto; font-weight: normal; font-size: 12px; color: #777; }
+  .dhead { font-weight: bold; font-size: calc(17px * var(--fs, 1)); display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .dhead .dsub { margin-left: auto; font-weight: normal; font-size: calc(14px * var(--fs, 1)); color: #5a6272; }
   .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .mt { border-radius: 12px; padding: 8px 10px; background: #f3f5f8; }
   .mt.blue { background: #eef5ff; } .mt.orange { background: #fff3e6; } .mt.green { background: #eaf7f0; }
-  .mt em { font-style: normal; font-size: 12px; color: #555; display: block; }
+  .mt em { font-style: normal; font-size: calc(14px * var(--fs, 1)); color: #555; display: block; }
   .mt b { font-size: 24px; display: block; margin-top: 2px; }
-  .mt b small { font-size: 12px; font-weight: normal; color: #667; margin-left: 2px; }
-  .mt i { font-style: normal; font-size: 11px; color: #777; }
+  .mt b small { font-size: calc(14px * var(--fs, 1)); font-weight: normal; color: #4f5668; margin-left: 2px; }
+  .mt i { font-style: normal; font-size: calc(13px * var(--fs, 1)); color: #5a6272; }
   .sbig { font-size: 34px; font-weight: bold; color: #4a2fb0; }
-  .sbig small { font-size: 14px; font-weight: normal; margin: 0 6px 0 2px; color: #667; }
+  .sbig small { font-size: calc(15px * var(--fs, 1)); font-weight: normal; margin: 0 6px 0 2px; color: #4f5668; }
   .sbar { height: 10px; background: #eee; border-radius: 6px; overflow: hidden; margin-top: 8px; }
   .sbar > div { height: 100%; background: linear-gradient(90deg, #8e7be8, #5b3fc4); }
-  .ssub { font-size: 11px; color: #888; margin-top: 4px; }
-  .srange { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; font-size: 17px; background: #f3f0ff; border-radius: 10px; padding: 8px; }
-  .srange .arr { color: #999; }
+  .ssub { font-size: calc(13px * var(--fs, 1)); color: #5a6272; margin-top: 4px; }
+  .srange { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; font-size: calc(17px * var(--fs, 1)); background: #f3f0ff; border-radius: 10px; padding: 8px; }
+  .srange .arr { color: #6a7283; }
   .wrow { padding: 10px 0; border-top: 1px solid #f0f0f0; }
   .wrow.first { border-top: none; padding-top: 0; }
-  .wn { font-weight: bold; font-size: 16px; }
-  .pbb { margin-left: 8px; font-size: 11px; background: #fff3c4; color: #8a6500; border-radius: 10px; padding: 2px 8px; font-weight: normal; }
-  .wv { margin-top: 4px; color: #444; font-size: 14px; }
-  .wv b { font-size: 20px; color: #111; } .wv small { margin: 0 4px 0 2px; color: #777; } .wv span { color: #bbb; margin: 0 2px; }
+  .wn { font-weight: bold; font-size: calc(17px * var(--fs, 1)); }
+  .pbb { margin-left: 8px; font-size: calc(13px * var(--fs, 1)); background: #fff3c4; color: #8a6500; border-radius: 10px; padding: 2px 8px; font-weight: normal; }
+  .wv { margin-top: 4px; color: #444; font-size: calc(15px * var(--fs, 1)); }
+  .wv b { font-size: 20px; color: #111; } .wv small { margin: 0 4px 0 2px; color: #5a6272; } .wv span { color: #6f7788; margin: 0 2px; }
   .mbig { font-size: 34px; font-weight: bold; color: #14705a; }
-  .mbig small { font-size: 14px; font-weight: normal; margin-left: 4px; color: #667; }
+  .mbig small { font-size: calc(15px * var(--fs, 1)); font-weight: normal; margin-left: 4px; color: #4f5668; }
   .macro { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 10px; }
   .macro .p { background: #3b82f6; } .macro .f { background: #f5a623; } .macro .c { background: #34c38f; }
-  .mleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; }
+  .mleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: calc(15px * var(--fs, 1)); }
   .mleg .p { color: #2563c9; } .mleg .f { color: #b86e00; } .mleg .c { color: #14875d; }
-  .mmini { font-size: 12px; color: #777; margin-top: 6px; }
+  .mmini { font-size: calc(14px * var(--fs, 1)); color: #5a6272; margin-top: 6px; }
   .mg { margin-top: 14px; }
-  .mgh { display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; color: #444; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+  .mgh { display: flex; justify-content: space-between; font-weight: bold; font-size: calc(15px * var(--fs, 1)); color: #444; border-bottom: 1px solid #eee; padding-bottom: 4px; }
   .mi { padding: 7px 0; }
-  .mit { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+  .mit { display: flex; justify-content: space-between; gap: 8px; font-size: calc(16px * var(--fs, 1)); }
   .mit b { white-space: nowrap; }
-  .mit small { font-size: 11px; font-weight: normal; color: #777; margin-left: 2px; }
-  .mn { font-size: 11px; color: #888; margin-top: 2px; }
+  .mit small { font-size: calc(13px * var(--fs, 1)); font-weight: normal; color: #5a6272; margin-left: 2px; }
+  .mn { font-size: calc(13px * var(--fs, 1)); color: #5a6272; margin-top: 2px; }
   .dphotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .dphotos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; }
-  .dempty { text-align: center; color: #888; padding: 36px 0 18px; line-height: 1.8; }
+  .dempty { text-align: center; color: #5a6272; padding: 36px 0 18px; line-height: 1.8; }
   .dempty .big { font-size: 48px; }
   /* ---- 食事ページ ---- */
   .mtypes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
-  .mtype { border: 1px solid #d5d9e0; background: #fff; border-radius: 12px; padding: 8px 2px; font-size: 13px; color: #333; }
+  .mtype { border: 1px solid #d5d9e0; background: #fff; border-radius: 12px; padding: 8px 2px; font-size: calc(15px * var(--fs, 1)); color: #333; }
   .mtype span { display: block; font-size: 20px; }
-  .mtype small { display: block; font-size: 10px; color: #888; margin-top: 2px; }
+  .mtype small { display: block; font-size: calc(12px * var(--fs, 1)); color: #5a6272; margin-top: 2px; }
   .mtype.on { background: #2a7de1; border-color: #2a7de1; color: #fff; font-weight: bold; }
   .mtype.on small { color: #dbe8ff; }
   .hscroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
   .hscroll .chip { white-space: nowrap; flex-shrink: 0; }
   #paneMenu, #paneAi, #paneManual { margin-top: 12px; }
   #menuList .mealrow { padding: 10px 0; }
-  #menuList .mealrow button.add { padding: 9px 14px; font-size: 14px; }
+  #menuList .mealrow button.add { padding: 9px 14px; font-size: calc(15px * var(--fs, 1)); }
   .nutdet { margin-top: 14px; background: #f5f7fa; border-radius: 12px; padding: 10px 12px; }
-  .nutdet summary { font-size: 14px; color: #2a7de1; cursor: pointer; }
+  .nutdet summary { font-size: calc(15px * var(--fs, 1)); color: #2a7de1; cursor: pointer; }
   .msum { text-align: center; margin-bottom: 12px; }
-  .msum .msub { font-size: 12px; color: #777; }
+  .msum .msub { font-size: calc(14px * var(--fs, 1)); color: #5a6272; }
   .mr { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .xbtn { width: 30px; height: 30px; border: none; border-radius: 50%; background: #f0f1f4; color: #666; font-size: 13px; padding: 0; }
+  .xbtn { width: 30px; height: 30px; border: none; border-radius: 50%; background: #f0f1f4; color: #4a5163; font-size: calc(15px * var(--fs, 1)); padding: 0; }
   /* ---- 筋トレページ ---- */
   .stepper { display: grid; grid-template-columns: 64px 52px 1fr 52px; gap: 8px; align-items: center; margin-top: 10px; }
-  .stepper .sl { font-size: 14px; font-weight: bold; color: #444; line-height: 1.2; }
-  .stepper .sl small { display: block; font-weight: normal; font-size: 11px; color: #888; }
+  .stepper .sl { font-size: calc(15px * var(--fs, 1)); font-weight: bold; color: #444; line-height: 1.2; }
+  .stepper .sl small { display: block; font-weight: normal; font-size: calc(13px * var(--fs, 1)); color: #5a6272; }
   .stepper .sb { height: 48px; border: none; border-radius: 12px; background: #eaf3ff; color: #1b4f99; font-size: 26px; font-weight: bold; padding: 0; }
   .stepper input { height: 48px; margin: 0; text-align: center; font-size: 24px; font-weight: bold; padding: 0 4px; }
   .hint:not(:empty) { background: #eef5ff; border-radius: 10px; padding: 8px 10px; }
@@ -258,60 +258,60 @@
   /* ---- 目標体重 ---- */
   .goalcard { border: 1px solid #f3c9c1; background: #fff8f6; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
   .goalcard.done { background: #fff9e0; border-color: #f0d36a; }
-  .goalcard .gtxt { font-size: 14px; color: #555; line-height: 1.6; }
+  .goalcard .gtxt { font-size: calc(15px * var(--fs, 1)); color: #555; line-height: 1.6; }
   .gnow { display: flex; align-items: baseline; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
-  .gnow b { font-size: 30px; } .gnow small { font-size: 11px; color: #777; }
+  .gnow b { font-size: 30px; } .gnow small { font-size: calc(13px * var(--fs, 1)); color: #5a6272; }
   .gbar { height: 14px; background: #f1e1de; border-radius: 8px; overflow: hidden; }
   .gbar > div { height: 100%; background: linear-gradient(90deg, #f5a623, #e0533d); border-radius: 8px; transition: width .6s; }
-  .gscale { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 4px; }
-  .gstat { display: flex; justify-content: space-around; text-align: center; font-size: 11px; color: #777; margin-top: 12px; }
+  .gscale { display: flex; justify-content: space-between; font-size: calc(13px * var(--fs, 1)); color: #5a6272; margin-top: 4px; }
+  .gstat { display: flex; justify-content: space-around; text-align: center; font-size: calc(13px * var(--fs, 1)); color: #5a6272; margin-top: 12px; }
   .gstat b { display: block; font-size: 18px; color: #222; }
-  .goalwarn { font-size: 12px; color: #a15c00; background: #fff3e0; border-radius: 10px; padding: 8px 10px; margin-top: 10px; line-height: 1.5; }
+  .goalwarn { font-size: calc(14px * var(--fs, 1)); color: #a15c00; background: #fff3e0; border-radius: 10px; padding: 8px 10px; margin-top: 10px; line-height: 1.5; }
   .goalwarn:empty { display: none; }
-  .greward { margin-top: 12px; padding: 10px 12px; background: #fff; border: 1px dashed #e0a39a; border-radius: 12px; font-size: 14px; }
+  .greward { margin-top: 12px; padding: 10px 12px; background: #fff; border: 1px dashed #e0a39a; border-radius: 12px; font-size: calc(15px * var(--fs, 1)); }
   .goalbtns { display: flex; gap: 8px; margin-top: 12px; }
-  .goalbtns button { flex: 1; font-size: 14px; padding: 10px; border: none; border-radius: 10px; background: #eef0f4; }
+  .goalbtns button { flex: 1; font-size: calc(15px * var(--fs, 1)); padding: 10px; border: none; border-radius: 10px; background: #eef0f4; }
   .goalbtns button.main { background: #e0533d; color: #fff; font-weight: bold; }
-  .ghist { font-size: 13px; color: #555; line-height: 1.8; }
+  .ghist { font-size: calc(15px * var(--fs, 1)); color: #555; line-height: 1.8; }
   #celebrate { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 30; padding: 20px; box-sizing: border-box; overflow: hidden; }
   #celebrate.show { display: flex; }
   #celebrate .cbox { position: relative; background: #fff; border-radius: 20px; padding: 24px 20px; text-align: center; max-width: 340px; width: 100%; z-index: 2; }
   #celebrate .cemoji { font-size: 56px; }
   #celebrate h2 { margin: 6px 0; border: none; padding: 0; font-size: 22px; }
-  #celebrate .creward { margin: 14px 0; padding: 12px; background: #fff9e0; border-radius: 12px; font-size: 14px; line-height: 1.7; }
-  #celebrate .creward b { font-size: 17px; }
+  #celebrate .creward { margin: 14px 0; padding: 12px; background: #fff9e0; border-radius: 12px; font-size: calc(15px * var(--fs, 1)); line-height: 1.7; }
+  #celebrate .creward b { font-size: calc(17px * var(--fs, 1)); }
   #confetti span { position: absolute; top: -30px; font-size: 22px; animation: cfall 3.2s linear forwards; z-index: 1; }
   @keyframes cfall { to { transform: translateY(110vh) rotate(360deg); } }
-  .wkrow { display: flex; gap: 12px; padding: 9px 6px; border-top: 1px solid #eee; font-size: 15px; align-items: center; }
+  .wkrow { display: flex; gap: 12px; padding: 9px 6px; border-top: 1px solid #eee; font-size: calc(16px * var(--fs, 1)); align-items: center; }
   .wkrow .wd { width: 22px; font-weight: bold; color: #2a7de1; }
   .wkrow.rest { color: #8a86b8; background: #f6f5ff; border-radius: 8px; }
   .wkrow.rest .wd { color: #8a86b8; }
   .day.rest { background: #f1efff; }
   /* ---- 量の入力 ---- */
   .multrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .multin { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 16px; color: #333; }
-  .multin input { width: 86px; margin: 0; text-align: center; font-size: 16px; padding: 8px; }
-  #menuList .mealrow button.amt { background: #fff; border: 1px solid #cdd5e3; color: #445; border-radius: 8px; padding: 9px 10px; font-size: 13px; }
+  .multin { display: flex; align-items: center; gap: 4px; margin: 0; font-size: calc(17px * var(--fs, 1)); color: #333; }
+  .multin input { width: 86px; margin: 0; text-align: center; font-size: calc(17px * var(--fs, 1)); padding: 8px; }
+  #menuList .mealrow button.amt { background: #fff; border: 1px solid #cdd5e3; color: #445; border-radius: 8px; padding: 9px 10px; font-size: calc(15px * var(--fs, 1)); }
   #amtSheet { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: flex-end; justify-content: center; z-index: 25; }
   #amtSheet.show { display: flex; }
   #amtSheet .sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; box-sizing: border-box; max-height: 92vh; overflow-y: auto; }
-  #amtSheet .shead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 17px; }
-  #amtClose { width: 32px; height: 32px; border: none; border-radius: 50%; background: #f0f1f4; font-size: 14px; padding: 0; flex-shrink: 0; }
-  #amtSheet .ssub2 { font-size: 12px; color: #777; margin-top: 2px; }
+  #amtSheet .shead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: calc(17px * var(--fs, 1)); }
+  #amtClose { width: 32px; height: 32px; border: none; border-radius: 50%; background: #f0f1f4; font-size: calc(15px * var(--fs, 1)); padding: 0; flex-shrink: 0; }
+  #amtSheet .ssub2 { font-size: calc(14px * var(--fs, 1)); color: #5a6272; margin-top: 2px; }
   .amtrow { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
   .amtrow input { flex: 1; margin: 0; font-size: 26px; font-weight: bold; text-align: center; height: 52px; }
   .amtrow .seg { margin: 0; flex-shrink: 0; }
-  .amtprev { margin-top: 14px; padding: 12px; background: #f3f8f5; border-radius: 12px; text-align: center; font-size: 13px; color: #444; line-height: 1.7; }
+  .amtprev { margin-top: 14px; padding: 12px; background: #f3f8f5; border-radius: 12px; text-align: center; font-size: calc(15px * var(--fs, 1)); color: #444; line-height: 1.7; }
   .amtprev b { font-size: 26px; color: #14705a; }
   #amtAdd:disabled { background: #b9c4d3 !important; }
-  .linkbtn { background: none; border: none; color: #2a7de1; font-size: 14px; padding: 10px 0 0; text-align: left; }
+  .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
   .mealrow button.add { background: #eaf3ff; color: #1b4f99; border: none; border-radius: 8px; font-weight: bold; }
   #menuList { max-height: 360px; overflow-y: auto; margin-top: 8px; }
 
   /* ---- ごほうび表示 ---- */
-  #toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 20px); max-width: 88%; background: #333; color: #fff; padding: 12px 18px; border-radius: 24px; font-size: 15px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; z-index: 10; }
+  #toast { position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 20px); max-width: 88%; background: #333; color: #fff; padding: 12px 18px; border-radius: 24px; font-size: calc(16px * var(--fs, 1)); text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; z-index: 10; }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* =====================================================
@@ -342,11 +342,11 @@
   h2 { color: rgba(255,255,255,.92); border-top-color: rgba(255,255,255,.18); }
   .nav strong { color: #fff; }
   .nav button { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.28); border-radius: 12px; }
-  .head { color: rgba(255,255,255,.7); }
+  .head { color: rgba(255,255,255,.9); }
   .q h3 { color: #fff; }
-  .caution { color: rgba(255,255,255,.62); }
-  #detail > .mlabel { color: rgba(255,255,255,.88); }
-  #album > .photo-note { color: rgba(255,255,255,.65); }
+  .caution { color: rgba(255,255,255,.85); }
+  #detail > .mlabel { color: rgba(255,255,255,.96); }
+  #album > .photo-note { color: rgba(255,255,255,.88); }
 
   /* カード類は、くっきり見えるように白地にする */
   .card { background: #fff; }
@@ -356,7 +356,7 @@
 
   /* 下のタブ・お知らせ */
   #tabbar { background: rgba(10,14,28,.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid rgba(255,255,255,.14); }
-  #tabbar button { color: #8a94b8; }
+  #tabbar button { color: #b9c2de; }
   #tabbar button.on { color: #6cb6ff; text-shadow: 0 0 12px rgba(108,182,255,.6); }
   #toast { background: rgba(40,50,95,.96); border: 1px solid rgba(255,255,255,.25); }
 
@@ -368,36 +368,49 @@
   .cbtn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.12); color: #fff; font-size: 26px; line-height: 1; padding: 0 0 3px; }
   .caltitle { text-align: center; color: #fff; }
   #title { font-size: 34px; font-weight: 800; line-height: 1.1; text-shadow: 0 0 18px rgba(130,180,255,.65); }
-  #title small { display: block; font-size: 12px; font-weight: normal; letter-spacing: .3em; color: #9db4ff; text-shadow: none; }
-  #todayBtn { margin-top: 4px; background: rgba(108,182,255,.2); color: #bfe0ff; border: 1px solid rgba(108,182,255,.5); border-radius: 12px; padding: 3px 12px; font-size: 12px; }
+  #title small { display: block; font-size: calc(14px * var(--fs, 1)); font-weight: normal; letter-spacing: .3em; color: #c3d2ff; text-shadow: none; }
+  #todayBtn { margin-top: 4px; background: rgba(108,182,255,.2); color: #bfe0ff; border: 1px solid rgba(108,182,255,.5); border-radius: 12px; padding: 3px 12px; font-size: calc(14px * var(--fs, 1)); }
   .calstat { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
-  .calstat span { background: rgba(255,255,255,.1); color: #dbe6ff; border-radius: 12px; padding: 3px 10px; font-size: 12px; }
+  .calstat span { background: rgba(255,255,255,.1); color: #dbe6ff; border-radius: 12px; padding: 3px 10px; font-size: calc(14px * var(--fs, 1)); }
   #grid { gap: 5px; }
-  #grid .head { font-size: 11px; letter-spacing: .1em; padding-bottom: 2px; }
+  #grid .head { font-size: calc(13px * var(--fs, 1)); letter-spacing: .1em; padding-bottom: 2px; }
   #grid .head.sun { color: #ff9c9c; } #grid .head.sat { color: #8fc2ff; }
-  #grid .day { position: relative; min-height: 0; aspect-ratio: 1 / 1.2; padding: 5px 4px 6px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background-color: rgba(255,255,255,.07); background-size: cover; background-position: center; color: #fff; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; font-size: 10px; }
+  #grid .day { position: relative; min-height: 0; aspect-ratio: 1 / 1.2; padding: 5px 4px 6px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background-color: rgba(255,255,255,.07); background-size: cover; background-position: center; color: #fff; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; font-size: calc(12px * var(--fs, 1)); }
   #grid .day.empty { background: none; border: none; }
-  #grid .day .n { font-size: 14px; font-weight: 700; line-height: 1; color: #fff; }
+  #grid .day .n { font-size: calc(15px * var(--fs, 1)); font-weight: 700; line-height: 1; color: #fff; }
   #grid .day.sun .n { color: #ff9c9c; } #grid .day.sat .n { color: #8fc2ff; }
-  #grid .day .ico { position: absolute; top: 3px; right: 4px; font-size: 11px; line-height: 1; }
+  #grid .day .ico { position: absolute; top: 3px; right: 4px; font-size: calc(13px * var(--fs, 1)); line-height: 1; }
   #grid .day .dots { display: flex; flex-wrap: wrap; gap: 2px; min-height: 5px; }
   #grid .day.done { background-color: rgba(255,107,87,.22); border-color: rgba(255,107,87,.5); }
   #grid .day.rest { background-color: rgba(167,139,250,.2); border-color: rgba(167,139,250,.45); }
   #grid .day.today { background-color: rgba(80,140,255,.38); border: 1px solid #6cb6ff; box-shadow: 0 0 0 1px #6cb6ff, 0 0 18px rgba(108,182,255,.65); }
-  #grid .day.today .n { font-size: 15px; }
-  #grid .day.todo .ico { color: #bfe0ff; font-size: 14px; top: 1px; animation: pulse 1.6s ease-in-out infinite; }
+  #grid .day.today .n { font-size: calc(16px * var(--fs, 1)); }
+  #grid .day.todo .ico { color: #bfe0ff; font-size: calc(15px * var(--fs, 1)); top: 1px; animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .35; } }
   .d { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
   .d.wk { background: #ff6b57; } .d.ml { background: #34d399; } .d.bd { background: #4da3ff; } .d.sl { background: #a78bfa; } .d.ph { background: #f472b6; }
-  .callegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 12px; font-size: 11px; color: rgba(255,255,255,.75); }
+  .callegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 12px; font-size: calc(13px * var(--fs, 1)); color: rgba(255,255,255,.92); }
   .callegend .d { margin-right: 4px; vertical-align: 1px; }
+
+  /* ===== 文字を見やすく ===== */
+  button, input, select, textarea { font-family: inherit; }
+  html { -webkit-text-size-adjust: 100%; }
+  html[data-fs="large"] { --fs: 1.12; }
+  html[data-fs="xl"] { --fs: 1.25; }
+  .apphead { position: relative; }
+  #fsBtn { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); min-width: 44px; height: 36px; border-radius: 18px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #fff; font-size: 16px; font-weight: bold; padding: 0 10px; }
+  .photo-note, .plan-note, .gtxt, .mn, .ssub, .mmini, .caution { line-height: 1.65; }
+  .chip, .seg button { font-weight: 600; }
 </style>
 </head>
 <body>
 
 <!-- カレンダー画面 -->
 <div id="calendar">
-  <h1>からだ記録</h1>
+  <div class="apphead">
+    <h1>からだ記録</h1>
+    <button id="fsBtn" aria-label="文字の大きさを変える">Aa</button>
+  </div>
   <div class="calcard" id="calCard">
     <div class="calhead">
       <button id="prev" class="cbtn" aria-label="前の月">‹</button>
@@ -439,6 +452,7 @@
       <input type="text" id="customName" placeholder="例: ダンベルフライ">
     </label>
     <button type="button" class="linkbtn" id="addExToggle">＋ 種目をリストに追加</button>
+    <button type="button" class="linkbtn" id="manageExBtn" style="display:none;margin-left:16px;">🗑 追加した種目を削除する</button>
     <div class="card" id="addExForm" style="display:none;margin-top:8px;">
     <label>部位<select id="newExPart"></select></label>
     <label>種目名<input type="text" id="newExName" maxlength="40" placeholder="例: オリジナルプレス"></label>
@@ -519,7 +533,7 @@
       <input type="file" id="aiCamIn" accept="image/*" capture="environment" hidden>
       <input type="file" id="aiPickIn" accept="image/*" hidden>
       <details id="aiSettings" style="margin-top:12px;">
-        <summary style="font-size:13px;">⚙️ 写真解析の設定(APIキー) <span id="aiKeyStatus"></span></summary>
+        <summary style="font-size: calc(15px * var(--fs, 1));">⚙️ 写真解析の設定(APIキー) <span id="aiKeyStatus"></span></summary>
         <div class="photo-note">写真の解析には、AnthropicのAPIキー(console.anthropic.comで取得・使った分だけ課金)が必要です。キーはこの端末のブラウザにだけ保存されます。解析するときは、写真がAnthropicのサーバーに送られます。</div>
         <input type="password" id="aiKeyInput" placeholder="sk-ant-..." autocomplete="off">
         <div class="btns" style="margin-top:10px;"><button id="delKey">削除</button><button id="saveKey">保存</button></div>
@@ -540,7 +554,7 @@
           <label>塩分 (g・食塩相当量)<input type="number" id="mealSalt" step="0.1" inputmode="decimal" placeholder="例: 2.0"></label>
         </div>
       </details>
-      <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-top:14px;"><input type="checkbox" id="saveMyMenu" style="width:auto;margin:0;"> この内容を「マイメニュー」にも保存する</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size: calc(15px * var(--fs, 1));margin-top:14px;"><input type="checkbox" id="saveMyMenu" style="width:auto;margin:0;"> この内容を「マイメニュー」にも保存する</label>
       <button id="addMeal">この食事を追加</button>
     </div>
   </div>
@@ -584,7 +598,7 @@
     <summary>📏 身体のサイズ (cm)</summary>
     <div class="sizegrid" id="bSizeGrid"></div>
   </details>
-  <button id="saveBody" style="width:100%;font-size:18px;padding:12px;margin-top:12px;">保存</button>
+  <button id="saveBody" style="width:100%;font-size: 18px;padding:12px;margin-top:12px;">保存</button>
   <h2>グラフ</h2>
   <div class="card" id="chartCard"></div>
 </div>
@@ -603,8 +617,8 @@
       <label>寝た時刻<input type="time" id="sBed"></label>
       <label>起きた時刻<input type="time" id="sWake"></label>
     </div>
-    <div id="sResult" style="margin-top:10px;font-size:18px;font-weight:bold;color:#5b3fc4;min-height:1.2em;"></div>
-    <button id="saveSleep" style="width:100%;font-size:18px;padding:12px;margin-top:10px;">保存</button>
+    <div id="sResult" style="margin-top:10px;font-size: 18px;font-weight:bold;color:#5b3fc4;min-height:1.2em;"></div>
+    <button id="saveSleep" style="width:100%;font-size: 18px;padding:12px;margin-top:10px;">保存</button>
   </div>
   <div class="card" id="sleepStats" style="margin-top:10px;"></div>
   <h2>睡眠時間の推移</h2>
@@ -672,7 +686,7 @@
     <h2>目標達成!おめでとう!</h2>
     <div id="cText"></div>
     <div class="creward" id="cReward"></div>
-    <button id="cClose" style="width:100%;font-size:17px;padding:12px;">閉じる</button>
+    <button id="cClose" style="width:100%;font-size: calc(17px * var(--fs, 1));padding:12px;">閉じる</button>
   </div>
 </div>
 
@@ -687,7 +701,7 @@
     </div>
     <div class="chips" id="amtQuick" style="margin-top:10px;"></div>
     <div class="amtprev" id="amtPrev"></div>
-    <button id="amtAdd" style="width:100%;font-size:18px;padding:13px;margin-top:12px;border:none;border-radius:12px;background:#2a7de1;color:#fff;">この量で追加</button>
+    <button id="amtAdd" style="width:100%;font-size: 18px;padding:13px;margin-top:12px;border:none;border-radius:12px;background:#2a7de1;color:#fff;">この量で追加</button>
   </div>
 </div>
 
@@ -862,7 +876,7 @@ function renderDashWorkout() {
   let html = "";
   html += '<div class="card"><div class="weekhead"><b>今週の筋トレ ' + cnt + "/" + weeklyGoal + '</b>' +
     '<select id="goalSel">' + opts + '</select></div>' +
-    '<div class="bar"><div id="barFill" style="width:0"></div></div><div style="font-size:13px">' + msg + '</div>' +
+    '<div class="bar"><div id="barFill" style="width:0"></div></div><div style="font-size: calc(15px * var(--fs, 1))">' + msg + '</div>' +
     '<div class="stamps" style="margin-top:8px">' +
     wd.map(d => '<div class="stamp"><span class="c">' + (hasWorkout(dkey(d)) ? "💪" : (records[dkey(d)] && records[dkey(d)].rest) ? "😴" : "○") + "</span>" + names[d.getDay()] + "</div>").join("") +
     "</div></div>";
@@ -939,9 +953,9 @@ function renderChart(boxId) {   // boxId: "chartCard"(トップ) または "slee
     for (let i = 0; i < 4; i++) {   // 横の目盛り線
       const val = hi - (hi - lo) * i / 3, yy = y(val);
       svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e3e6eb" stroke-width="1"/>' +
-             '<text x="' + (L - 6) + '" y="' + (yy + 4) + '" font-size="11" fill="#889" text-anchor="end">' + val.toFixed(1) + "</text>";
+             '<text x="' + (L - 6) + '" y="' + (yy + 4) + '" font-size="13" fill="#889" text-anchor="end">' + val.toFixed(1) + "</text>";
     }
-    if (gl !== null) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(gl) + '" y2="' + y(gl) + '" stroke="#e0533d" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (W - R) + '" y="' + (y(gl) - 5) + '" font-size="11" fill="#e0533d" text-anchor="end">目標 ' + gl + "kg</text>";
+    if (gl !== null) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(gl) + '" y2="' + y(gl) + '" stroke="#e0533d" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (W - R) + '" y="' + (y(gl) - 5) + '" font-size="13" fill="#e0533d" text-anchor="end">目標 ' + gl + "kg</text>";
     const line = pts.map((p, i) => (i ? "L" : "M") + x(p.t).toFixed(1) + "," + y(p.v).toFixed(1)).join(" ");
     if (pts.length > 1) {
       svg += '<path d="' + line + " L" + x(pts[pts.length - 1].t).toFixed(1) + "," + yb + " L" + x(pts[0].t).toFixed(1) + "," + yb + ' Z" fill="' + M.color + '" opacity="0.12"/>' +
@@ -952,13 +966,13 @@ function renderChart(boxId) {   // boxId: "chartCard"(トップ) または "slee
       svg += '<circle cx="' + x(p.t).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="' + (last ? 5 : 3.5) + '" fill="' + (last ? M.color : "#fff") + '" stroke="' + M.color + '" stroke-width="2"/>';
     });
     const lp = pts[pts.length - 1];
-    svg += '<text x="' + Math.min(x(lp.t), W - R - 14) + '" y="' + (y(lp.v) - 10) + '" font-size="12" font-weight="bold" fill="' + M.color + '" text-anchor="middle">' + lp.v + "</text>";
+    svg += '<text x="' + Math.min(x(lp.t), W - R - 14) + '" y="' + (y(lp.v) - 10) + '" font-size="14" font-weight="bold" fill="' + M.color + '" text-anchor="middle">' + lp.v + "</text>";
     // 横軸の日付(最初と最後)
     if (pts.length === 1) {
-      svg += '<text x="' + x(pts[0].t) + '" y="' + (H - 8) + '" font-size="11" fill="#889" text-anchor="middle">' + mdLabel(pts[0].key) + "</text>";
+      svg += '<text x="' + x(pts[0].t) + '" y="' + (H - 8) + '" font-size="13" fill="#889" text-anchor="middle">' + mdLabel(pts[0].key) + "</text>";
     } else {
-      svg += '<text x="' + x(pts[0].t) + '" y="' + (H - 8) + '" font-size="11" fill="#889" text-anchor="start">' + mdLabel(pts[0].key) + "</text>" +
-             '<text x="' + x(lp.t) + '" y="' + (H - 8) + '" font-size="11" fill="#889" text-anchor="end">' + mdLabel(lp.key) + "</text>";
+      svg += '<text x="' + x(pts[0].t) + '" y="' + (H - 8) + '" font-size="13" fill="#889" text-anchor="start">' + mdLabel(pts[0].key) + "</text>" +
+             '<text x="' + x(lp.t) + '" y="' + (H - 8) + '" font-size="13" fill="#889" text-anchor="end">' + mdLabel(lp.key) + "</text>";
     }
     // タップ用の大きめの透明な円
     pts.forEach((p, i) => { svg += '<circle class="hit" data-i="' + i + '" cx="' + x(p.t).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="14" fill="transparent"/>'; });
@@ -1201,7 +1215,8 @@ function renderExChips() {   // 選んだ部位の種目を、押せるボタン
   const part = PARTS.find(p => p.key === currentPart);
   const box = document.getElementById("exChips");
   if (!part || !part.items.length) { box.innerHTML = ""; return; }
-  box.innerHTML = part.items.map(n => '<button class="chip' + (n === sel.value ? " on" : "") + '" data-n="' + esc(n) + '">' + esc(n) + "</button>").join("");
+  const mine = customEx.filter(c => c.part === currentPart).map(c => c.name);   // 自分で追加した種目には ★ を付ける
+  box.innerHTML = part.items.map(n => '<button class="chip' + (n === sel.value ? " on" : "") + '" data-n="' + esc(n) + '">' + (mine.includes(n) ? "★ " : "") + esc(n) + "</button>").join("");
   box.querySelectorAll(".chip").forEach(b => b.onclick = () => { sel.value = b.dataset.n; onExerciseChange(); });
 }
 function updateAddBtn() {   // 追加ボタンに、選んでいる種目名を出す
@@ -1548,7 +1563,7 @@ function renderPlanR(plan) {
       "</ul></div>";
   });
   html += '<div class="caution">※ 一般的な目安です。初めての種目は軽い重さでフォームを確認し、痛みや体調に不安があるときは無理せず中止してください。持病がある場合は医師に相談を。</div>' +
-    '<button id="redoPlan" style="width:100%;font-size:16px;padding:12px;margin-top:14px;">条件を変えて作り直す</button>';
+    '<button id="redoPlan" style="width:100%;font-size: calc(17px * var(--fs, 1));padding:12px;margin-top:14px;">条件を変えて作り直す</button>';
   const box = document.getElementById("planBody");
   box.innerHTML = html;
   box.querySelectorAll(".plan-list button").forEach(b => b.onclick = () => {
@@ -1846,12 +1861,12 @@ function renderAiResult() {
   if (!aiResult) { if (!box.querySelector(".nudge, .chart-empty")) box.innerHTML = ""; return; }
   const t = aiTotals();
   let html = '<div class="card"><div style="display:flex;gap:10px;align-items:flex-start;"><img src="' + aiResult.thumb + '" style="width:84px;height:84px;object-fit:cover;border-radius:10px;" alt="">' +
-    '<div style="flex:1;font-size:13px;color:#555;">' + esc(aiResult.comment) + "</div></div>";
+    '<div style="flex:1;font-size: calc(15px * var(--fs, 1));color:#555;">' + esc(aiResult.comment) + "</div></div>";
   html += aiResult.items.map((it, i) => '<div class="airow"><div class="aitop"><input type="text" value="' + esc(it.name) + '" data-n="' + i + '"><button data-x="' + i + '">×</button></div>' +
     '<div class="aibot"><small>' + esc(it.amount) + '</small><span><input type="number" inputmode="numeric" value="' + Math.round(it.kcal) + '" data-k="' + i + '"> kcal</span></div></div>').join("");
   html += '<div class="mealtotal" style="margin-top:12px;">合計<br><b>' + Math.round(t.kcal) + ' kcal</b></div><div class="nutline">' + nutLine(t) + "</div>" +
     '<div class="photo-note">※ AIによる推定値です。量や調理法で実際とずれることがあるので、目安として使ってください。料理名とkcalは直せます(kcalを直すと栄養成分も同じ割合で変わります)。</div>' +
-    '<label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-top:12px;"><input type="checkbox" id="aiSaveMy" style="width:auto;margin:0;"' + (aiSaveMyFlag ? " checked" : "") + '> マイメニューにも保存する</label>' +
+    '<label style="display:flex;align-items:center;gap:8px;font-size: calc(15px * var(--fs, 1));margin-top:12px;"><input type="checkbox" id="aiSaveMy" style="width:auto;margin:0;"' + (aiSaveMyFlag ? " checked" : "") + '> マイメニューにも保存する</label>' +
     '<div class="btns"><button id="aiRedo">やり直す</button><button id="aiSave"' + (aiResult.items.length ? "" : " disabled") + ">" + esc(mealType) + "として記録</button></div></div>";
   box.innerHTML = html;
   box.querySelectorAll("[data-n]").forEach(inp => inp.onchange = () => { aiResult.items[Number(inp.dataset.n)].name = inp.value.trim() || "料理"; });
@@ -2074,19 +2089,23 @@ function addCustomExercise() {
   }
   customEx.push({ part, name, bw });
   saveCustomEx(); rebuildParts();
+  renderCustomList();
   setPart(part); document.getElementById("exercise").value = name; onExerciseChange();
   document.getElementById("newExName").value = ""; document.getElementById("newExBw").checked = false;
   toast("✅ 「" + name + "」をリストに追加しました");
 }
 function renderCustomList() {
+  document.getElementById("manageExBtn").style.display = customEx.length ? "inline-block" : "none";
   const box = document.getElementById("customExList");
-  if (!customEx.length) { box.innerHTML = '<div class="chart-empty">まだありません。記録の入力画面の「＋ 種目をリストに追加」から追加できます</div>'; return; }
+  if (!customEx.length) { box.innerHTML = '<div class="chart-empty">まだありません。上の「＋ 種目をリストに追加」から追加できます</div>'; return; }
   box.innerHTML = '<div class="card">' + customEx.map((c, i) => '<div class="mealrow"><span><small>' + esc(partLabel(c.part)) + "</small><br>" + esc(c.name) + (c.bw ? " <small>(自重)</small>" : "") + '</span><button data-i="' + i + '">削除</button></div>').join("") + "</div>";
   box.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => {
     const c = customEx[Number(b.dataset.i)];
     if (!confirm("「" + c.name + "」をリストから削除しますか?(過去の記録は残ります)")) return;
     customEx.splice(Number(b.dataset.i), 1);
     saveCustomEx(); rebuildParts(); renderCustomList();
+    setPart(currentPart); onExerciseChange();   // 種目のボタンも、削除を反映する
+    toast("🗑 「" + c.name + "」を削除しました");
   });
 }
 
@@ -2276,6 +2295,23 @@ function celebrate(g) {   // 達成のお祝い(紙吹雪とご褒美の表示)
 // ---- イベント登録 ----
 document.getElementById("prev").onclick = () => shiftMonth(-1);
 document.getElementById("next").onclick = () => shiftMonth(1);
+const FS_LABEL = { std: "ふつう", large: "大きめ", xl: "特大" };
+const FS_ORDER = ["std", "large", "xl"];
+function applyFontScale(v) {
+  if (v === "std") document.documentElement.removeAttribute("data-fs"); else document.documentElement.setAttribute("data-fs", v);
+}
+(function () {   // 前回えらんだ文字の大きさを、起動時に反映
+  let v = "std";
+  try { v = localStorage.getItem("fontScale") || "std"; } catch (e) {}
+  applyFontScale(FS_ORDER.includes(v) ? v : "std");
+})();
+document.getElementById("fsBtn").onclick = () => {   // 押すたびに、ふつう → 大きめ → 特大 に切り替える
+  const cur = document.documentElement.getAttribute("data-fs") || "std";
+  const next = FS_ORDER[(FS_ORDER.indexOf(cur) + 1) % FS_ORDER.length];
+  applyFontScale(next);
+  try { localStorage.setItem("fontScale", next); } catch (e) {}
+  toast("🔠 文字の大きさ: " + FS_LABEL[next]);
+};
 document.getElementById("todayBtn").onclick = () => { const t = new Date(); current = new Date(t.getFullYear(), t.getMonth(), 1); renderCalendar(); };
 (() => {   // 左右にスワイプして、月を変える
   const el = document.getElementById("calCard");
@@ -2316,6 +2352,7 @@ document.getElementById("aiPick").onclick = () => document.getElementById("aiPic
 document.getElementById("aiCamIn").onchange = e => { analyzeMealPhoto(e.target.files[0]); e.target.value = ""; };
 document.getElementById("aiPickIn").onchange = e => { analyzeMealPhoto(e.target.files[0]); e.target.value = ""; };
 document.getElementById("addExToggle").onclick = toggleAddExForm;
+document.getElementById("manageExBtn").onclick = () => document.getElementById("customExList").scrollIntoView({ block: "center", behavior: "smooth" });
 document.getElementById("newExCancel").onclick = () => { document.getElementById("addExForm").style.display = "none"; };
 document.getElementById("newExAdd").onclick = addCustomExercise;
 document.getElementById("menuSearch").oninput = renderMealMenu;
