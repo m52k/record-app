@@ -304,6 +304,28 @@
   .amtprev { margin-top: 14px; padding: 12px; background: #f3f8f5; border-radius: 12px; text-align: center; font-size: calc(15px * var(--fs, 1)); color: #444; line-height: 1.7; }
   .amtprev b { font-size: 26px; color: #14705a; }
   #amtAdd:disabled { background: #b9c4d3 !important; }
+  /* ---- 修正・コピーの入力画面 ---- */
+  .pillbtn { display: block; width: 100%; margin: 8px 0 12px; padding: 11px; border-radius: 14px; border: 1px solid rgba(255,255,255,.38); background: rgba(255,255,255,.14); color: #fff; font-size: calc(15px * var(--fs, 1)); font-weight: bold; }
+  #fSheet { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: flex-end; justify-content: center; z-index: 25; }
+  #fSheet.show { display: flex; }
+  #fSheet .sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; box-sizing: border-box; max-height: 92vh; overflow-y: auto; }
+  #fSheet .shead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: calc(17px * var(--fs, 1)); }
+  #fClose { width: 32px; height: 32px; border: none; border-radius: 50%; background: #f0f1f4; font-size: calc(14px * var(--fs, 1)); padding: 0; flex-shrink: 0; }
+  #fBtns { display: flex; gap: 8px; margin-top: 16px; }
+  #fBtns button { flex: 1; font-size: calc(17px * var(--fs, 1)); padding: 12px; border: none; border-radius: 12px; background: #eef0f4; }
+  #fBtns button.p { background: #2a7de1; color: #fff; }
+  #fBtns button.r { background: #fdeeee; color: #c0392b; }
+  .ebtn { width: 30px; height: 30px; border: none; border-radius: 50%; background: #eaf3ff; color: #1b4f99; font-size: calc(13px * var(--fs, 1)); padding: 0; }
+  .cplist { max-height: 55vh; overflow-y: auto; margin-top: 10px; }
+  .cprow { display: block; width: 100%; text-align: left; padding: 11px 10px; margin-bottom: 8px; border: 1px solid #dfe3ea; border-radius: 12px; background: #fff; font-size: calc(15px * var(--fs, 1)); }
+  .cprow small { display: block; color: #5a6272; margin-top: 3px; font-size: calc(13px * var(--fs, 1)); line-height: 1.5; }
+  .cpitem { display: flex; gap: 10px; align-items: center; padding: 9px 4px; border-bottom: 1px solid #eee; font-size: calc(15px * var(--fs, 1)); margin: 0; color: #222; }
+  .cpitem input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; }
+  .cpitem small { color: #5a6272; display: block; font-size: calc(13px * var(--fs, 1)); }
+  .cpgroup { font-weight: bold; margin-top: 12px; font-size: calc(14px * var(--fs, 1)); color: #444; }
+  .cpmode { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: calc(14px * var(--fs, 1)); }
+  .cpmode label { display: flex; align-items: center; gap: 6px; margin: 0; color: #222; }
+  .cpmode input { width: 18px; height: 18px; margin: 0; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -483,6 +505,7 @@
   </div>
 
   <h2 style="margin-top:20px;">この日の筋トレ</h2>
+  <button class="pillbtn" id="copyWkBtn">📋 過去の筋トレをコピーして貼り付け</button>
   <div id="workoutList"></div>
   <div id="dashTop"></div>
   <div id="dashWorkout"></div>
@@ -560,6 +583,7 @@
   </div>
 
   <h2 style="margin-top:20px;">この日の食事</h2>
+  <button class="pillbtn" id="copyMealBtn">📋 過去の食事をコピーして貼り付け</button>
   <div id="mealList"></div>
 </div>
 
@@ -702,6 +726,14 @@
     <div class="chips" id="amtQuick" style="margin-top:10px;"></div>
     <div class="amtprev" id="amtPrev"></div>
     <button id="amtAdd" style="width:100%;font-size: 18px;padding:13px;margin-top:12px;border:none;border-radius:12px;background:#2a7de1;color:#fff;">この量で追加</button>
+  </div>
+</div>
+
+<div id="fSheet">
+  <div class="sheet" id="fBox">
+    <div class="shead"><b id="fTitle"></b><button id="fClose" aria-label="閉じる">✕</button></div>
+    <div id="fBody"></div>
+    <div id="fBtns"></div>
   </div>
 </div>
 
@@ -1224,8 +1256,8 @@ function updateAddBtn() {   // 追加ボタンに、選んでいる種目名を�
   if (name === CUSTOM) name = document.getElementById("customName").value.trim() || "この種目";
   document.getElementById("addWorkout").textContent = "＋ " + name + " を記録する";
 }
-function initSteppers() {   // −/＋ボタンで数字を変える(キーボードでの入力もできる)
-  document.querySelectorAll(".stepper").forEach(st => {
+function initSteppers(root) {   // −/＋ボタンで数字を変える(キーボードでの入力もできる)
+  (root || document).querySelectorAll(".stepper").forEach(st => {
     const input = st.querySelector("input"), step = Number(st.dataset.step);
     st.querySelectorAll(".sb").forEach(b => b.onclick = () => {
       const cur = parseFloat(input.value) || 0;
@@ -1257,8 +1289,9 @@ function renderWorkoutList() {
   const box = document.getElementById("workoutList");
   if (!ws.length) { box.innerHTML = '<div class="card chart-empty" style="padding:22px 0;">この日の筋トレはまだ記録されていません<br>上の欄から、種目と数字を選んで記録しましょう</div>'; return; }
   box.innerHTML = '<div class="dcard c-wk">' + ws.map((w, i) =>
-    '<div class="wrow' + (i === 0 ? " first" : "") + '"><div class="mit"><div class="wn">' + esc(w.name) + (w.pb ? '<span class="pbb">🏆 自己ベスト</span>' : "") + '</div><button class="xbtn" data-i="' + i + '" aria-label="削除">✕</button></div>' +
+    '<div class="wrow' + (i === 0 ? " first" : "") + '"><div class="mit"><div class="wn">' + esc(w.name) + (w.pb ? '<span class="pbb">🏆 自己ベスト</span>' : "") + '</div><span class="mr"><button class="ebtn" data-e="' + i + '" aria-label="修正">✎</button><button class="xbtn" data-i="' + i + '" aria-label="削除">✕</button></span></div>' +
     '<div class="wv"><b>' + esc(w.weight) + "</b><small>kg</small><span>×</span><b>" + esc(w.reps) + "</b><small>回</small><span>×</span><b>" + esc(w.sets) + "</b><small>セット</small></div></div>").join("") + "</div>";
+  box.querySelectorAll(".ebtn").forEach(b => b.onclick = () => editWorkout(Number(b.dataset.e)));
   box.querySelectorAll(".xbtn").forEach(b => b.onclick = () => {
     const r = records[workoutDate], w = r.workouts[Number(b.dataset.i)];
     if (!confirm("「" + w.name + "」を削除しますか?")) return;
@@ -1752,11 +1785,12 @@ function renderMeal() {
       rows.map(o => {
         const L = { protein: "P", fat: "F", carbs: "C", fiber: "繊維", salt: "塩" };
         const parts = NUT_KEYS.filter(k => o.x[k] !== undefined && o.x[k] !== "").map(k => L[k] + " " + r1(num(o.x[k])));
-        return '<div class="mi"><div class="mit"><span>' + esc(o.x.name) + '</span><span class="mr"><b>' + (o.x.kcal ? esc(o.x.kcal) + "<small>kcal</small>" : "") + '</b><button class="xbtn" data-i="' + o.i + '" aria-label="削除">✕</button></span></div>' +
+        return '<div class="mi"><div class="mit"><span>' + esc(o.x.name) + '</span><span class="mr"><b>' + (o.x.kcal ? esc(o.x.kcal) + "<small>kcal</small>" : "") + '</b><button class="ebtn" data-e="' + o.i + '" aria-label="修正">✎</button><button class="xbtn" data-i="' + o.i + '" aria-label="削除">✕</button></span></div>' +
           (parts.length ? '<div class="mn">' + parts.join(" / ") + "(g)</div>" : "") + "</div>";
       }).join("") + "</div>";
   });
   box.innerHTML = html;
+  box.querySelectorAll(".ebtn").forEach(b => b.onclick = () => editMeal(Number(b.dataset.e)));
   box.querySelectorAll(".xbtn").forEach(b => b.onclick = () => {
     const r = records[mealDate];
     const x = r.meals[Number(b.dataset.i)];
@@ -1979,12 +2013,13 @@ function renderMealMenu() {
   const list = document.getElementById("menuList");
   list.innerHTML = view.length ? view.map((it, i) => '<div class="mealrow"><span><b>' + esc(it.name) + "</b> <small>" + esc(it.amount || "") + "</small><br><small>" +
     Math.round(it.kcal * menuMult) + "kcal ・ P" + r1(it.protein * menuMult) + " F" + r1(it.fat * menuMult) + " C" + r1(it.carbs * menuMult) + '</small></span><span class="acts"><button class="add" data-i="' + i + '">＋ 追加</button><button class="amt" data-a="' + i + '">量</button>' +
-    (it.custom ? '<button data-d="' + i + '">削除</button>' : "") + "</span></div>").join("")
+    (it.custom ? '<button data-ed="' + i + '">編集</button>' : "") + "</span></div>").join("")
     : '<div class="chart-empty" style="padding:16px 0;">' + (searching ? "見つかりませんでした" :
       menuCat === RECENT_CAT ? "まだ記録がありません。食事を追加すると、ここに「最近食べたもの」が出ます" :
       menuCat === MY_CAT ? "マイメニューはまだありません。「手入力」で「マイメニューにも保存する」にチェックすると増えます" : "見つかりませんでした") + "</div>";
   list.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => addMenuItem(view[Number(b.dataset.i)]));
   list.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => openAmtSheet(view[Number(b.dataset.a)]));
+  list.querySelectorAll("button[data-ed]").forEach(b => b.onclick = () => editMyMenu(view[Number(b.dataset.ed)].ci));
   list.querySelectorAll("button[data-d]").forEach(b => b.onclick = () => {
     const it = view[Number(b.dataset.d)];
     if (!confirm("「" + it.name + "」をマイメニューから削除しますか?(記録した食事は残ります)")) return;
@@ -2098,7 +2133,8 @@ function renderCustomList() {
   document.getElementById("manageExBtn").style.display = customEx.length ? "inline-block" : "none";
   const box = document.getElementById("customExList");
   if (!customEx.length) { box.innerHTML = '<div class="chart-empty">まだありません。上の「＋ 種目をリストに追加」から追加できます</div>'; return; }
-  box.innerHTML = '<div class="card">' + customEx.map((c, i) => '<div class="mealrow"><span><small>' + esc(partLabel(c.part)) + "</small><br>" + esc(c.name) + (c.bw ? " <small>(自重)</small>" : "") + '</span><button data-i="' + i + '">削除</button></div>').join("") + "</div>";
+  box.innerHTML = '<div class="card">' + customEx.map((c, i) => '<div class="mealrow"><span><small>' + esc(partLabel(c.part)) + "</small><br>" + esc(c.name) + (c.bw ? " <small>(自重)</small>" : "") + '</span><span class="acts"><button data-ee="' + i + '">編集</button><button data-i="' + i + '">削除</button></span></div>').join("") + "</div>";
+  box.querySelectorAll("button[data-ee]").forEach(b => b.onclick = () => editCustomEx(Number(b.dataset.ee)));
   box.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => {
     const c = customEx[Number(b.dataset.i)];
     if (!confirm("「" + c.name + "」をリストから削除しますか?(過去の記録は残ります)")) return;
@@ -2292,6 +2328,144 @@ function celebrate(g) {   // 達成のお祝い(紙吹雪とご褒美の表示)
   document.getElementById("celebrate").classList.add("show");
 }
 
+// ---- 共通の入力画面(下から出てくる) ----
+function showSheet(title, bodyHtml, buttons) {
+  document.getElementById("fTitle").textContent = title;
+  document.getElementById("fBody").innerHTML = bodyHtml;
+  const bx = document.getElementById("fBtns");
+  bx.innerHTML = (buttons || []).map((b, i) => '<button class="' + (b.cls || "g") + '" data-b="' + i + '">' + b.label + "</button>").join("");
+  bx.querySelectorAll("button").forEach(btn => btn.onclick = () => buttons[Number(btn.dataset.b)].fn());
+  document.getElementById("fSheet").classList.add("show");
+  initSteppers(document.getElementById("fBody"));
+}
+function closeSheet() { document.getElementById("fSheet").classList.remove("show"); }
+const stepperHtml = (id, label, unit, step, v) => '<div class="stepper" data-step="' + step + '"><div class="sl">' + label + "<small>" + unit + '</small></div><button class="sb" data-d="-1">−</button><input type="number" id="' + id + '" step="any" inputmode="decimal" value="' + esc(v) + '"><button class="sb" data-d="1">＋</button></div>';
+const NUT_FIELDS = [["protein", "たんぱく質 (g)", "eP"], ["fat", "脂質 (g)", "eF"], ["carbs", "炭水化物 (g)", "eC"], ["fiber", "食物繊維 (g)", "eFi"], ["salt", "塩分 (g)", "eSa"]];
+const nutFieldsHtml = x => '<div class="nutgrid">' + NUT_FIELDS.map(f => "<label>" + f[1] + '<input type="number" id="' + f[2] + '" step="any" inputmode="decimal" value="' + esc(x && x[f[0]] !== undefined && x[f[0]] !== "" ? x[f[0]] : "") + '"></label>').join("") + "</div>";
+const gv = id => document.getElementById(id).value;
+
+// ---- 登録した筋トレを修正する ----
+function editWorkout(i) {
+  const w = records[workoutDate].workouts[i];
+  showSheet("筋トレを修正", '<label>種目名<input type="text" id="eName" maxlength="40" value="' + esc(w.name) + '"></label>' +
+    stepperHtml("eW", "重さ", "kg", 2.5, w.weight) + stepperHtml("eR", "回数", "回", 1, w.reps) + stepperHtml("eS", "セット", "セット", 1, w.sets),
+    [{ label: "キャンセル", fn: closeSheet }, { label: "保存", cls: "p", fn: () => {
+      const name = gv("eName").trim(), wt = parseFloat(gv("eW")), rp = parseFloat(gv("eR")), st = parseFloat(gv("eS"));
+      if (!name) { alert("種目名を入力してください"); return; }
+      if (isNaN(wt) || wt < 0 || !(rp > 0) || !(st > 0)) { alert("重さ・回数・セット数を、正しい数字で入力してください"); return; }
+      if (name !== w.name || String(wt) !== String(w.weight)) w.pb = false;   // 数字を変えたら、自己ベストの印は外す
+      w.name = name; w.weight = String(wt); w.reps = String(rp); w.sets = String(st);
+      saveAll(records); closeSheet(); toast("✏️ 修正しました"); renderWorkoutPage();
+    } }]);
+}
+
+// ---- 登録した食事を修正する ----
+function editMeal(i) {
+  const x = records[mealDate].meals[i];
+  showSheet("食事を修正", '<label>区分<select id="eType">' + MEAL_TYPES.map(t => "<option" + (t === x.type ? " selected" : "") + ">" + t + "</option>").join("") + "</select></label>" +
+    '<label>内容<input type="text" id="eName" maxlength="60" value="' + esc(x.name) + '"></label>' +
+    '<label>カロリー (kcal)<input type="number" id="eKcal" step="any" inputmode="decimal" value="' + esc(x.kcal || "") + '"></label>' +
+    '<div class="mlabel" style="margin-top:14px;">栄養成分(わかるものだけ)</div>' + nutFieldsHtml(x),
+    [{ label: "キャンセル", fn: closeSheet }, { label: "保存", cls: "p", fn: () => {
+      const name = gv("eName").trim(), kc = gv("eKcal").trim();
+      if (!name) { alert("内容を入力してください"); return; }
+      if (kc !== "" && !(parseFloat(kc) >= 0)) { alert("カロリーは、0以上の数字で入力してください"); return; }
+      x.type = gv("eType"); x.name = name; x.kcal = kc === "" ? "" : String(parseFloat(kc));
+      NUT_FIELDS.forEach(f => { const v = parseFloat(gv(f[2])); if (isNaN(v)) delete x[f[0]]; else x[f[0]] = v; });
+      saveAll(records); closeSheet(); toast("✏️ 修正しました"); renderMeal();
+    } }]);
+}
+
+// ---- マイメニューを修正・削除する ----
+function editMyMenu(ci) {
+  const c = customMeals[ci];
+  showSheet("マイメニューを修正", '<label>名前<input type="text" id="eName" maxlength="60" value="' + esc(c.name) + '"></label>' +
+    '<label>量の目安<input type="text" id="eAmt" maxlength="30" value="' + esc(c.amount || "") + '" placeholder="例: 1回分"></label>' +
+    '<label>カロリー (kcal)<input type="number" id="eKcal" step="any" inputmode="decimal" value="' + esc(c.kcal) + '"></label>' +
+    '<div class="mlabel" style="margin-top:14px;">栄養成分</div>' + nutFieldsHtml(c),
+    [{ label: "削除", cls: "r", fn: () => {
+      if (!confirm("「" + c.name + "」をマイメニューから削除しますか?(記録した食事は残ります)")) return;
+      customMeals.splice(ci, 1); saveCustomMeals(); closeSheet(); renderMealMenu();
+    } }, { label: "保存", cls: "p", fn: () => {
+      const name = gv("eName").trim(), kc = parseFloat(gv("eKcal"));
+      if (!name) { alert("名前を入力してください"); return; }
+      if (!(kc >= 0)) { alert("カロリーは、0以上の数字で入力してください"); return; }
+      if (customMeals.some((o, k) => k !== ci && o.name === name)) { alert("同じ名前のマイメニューが、すでにあります"); return; }
+      const n = { name, amount: gv("eAmt").trim() || "1回分", kcal: kc };
+      NUT_FIELDS.forEach(f => { n[f[0]] = parseFloat(gv(f[2])) || 0; });
+      customMeals[ci] = n; saveCustomMeals(); closeSheet(); renderMealMenu(); toast("✏️ 修正しました");
+    } }]);
+}
+
+// ---- 自分で追加した種目を修正する ----
+function editCustomEx(i) {
+  const c = customEx[i];
+  showSheet("種目を修正", '<label>種目名<input type="text" id="eName" maxlength="40" value="' + esc(c.name) + '"></label>' +
+    '<label>部位<select id="ePart">' + PARTS.filter(p => p.key !== "other").map(p => '<option value="' + p.key + '"' + (p.key === c.part ? " selected" : "") + ">" + p.label + "</option>").join("") + "</select></label>" +
+    '<label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="eBw" style="width:auto;margin:0;"' + (c.bw ? " checked" : "") + "> 自重の種目(重さは0kgで記録)</label>" +
+    '<label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="eRen" style="width:auto;margin:0;" checked> 過去の記録の種目名も、新しい名前に変える</label>',
+    [{ label: "キャンセル", fn: closeSheet }, { label: "保存", cls: "p", fn: () => {
+      const name = gv("eName").trim();
+      if (!name) { alert("種目名を入力してください"); return; }
+      if (PARTS.some(p => p.items.includes(name)) && name !== c.name) { alert("同じ名前の種目が、すでにあります"); return; }
+      const old = c.name;
+      c.name = name; c.part = gv("ePart"); c.bw = document.getElementById("eBw").checked;
+      if (name !== old && document.getElementById("eRen").checked) {
+        Object.keys(records).forEach(k => (records[k].workouts || []).forEach(w => { if (w.name === old) w.name = name; }));
+        saveAll(records);
+      }
+      saveCustomEx(); rebuildParts(); closeSheet(); renderCustomList(); setPart(currentPart); onExerciseChange(); renderWorkoutPage(); toast("✏️ 修正しました");
+    } }]);
+}
+
+// ---- 過去の記録をコピーして、別の日に貼り付ける ----
+function openCopySheet(kind) {   // kind: "workout"(筋トレ) / "meal"(食事)
+  const target = kind === "workout" ? workoutDate : mealDate;
+  const label = kind === "workout" ? "筋トレ" : "食事";
+  const has = k => kind === "workout" ? hasWorkout(k) : !!(records[k] && records[k].meals && records[k].meals.length);
+  const dates = Object.keys(records).filter(k => k !== target && has(k)).sort().reverse().slice(0, 60);
+  const dayLabel = k => fmtDay(k).replace(" 今日", "");
+  const stepList = () => {
+    if (!dates.length) { showSheet("過去の" + label + "をコピー", '<div class="chart-empty" style="padding:20px 0;">コピーできる過去の' + label + 'の記録がまだありません</div>', [{ label: "閉じる", fn: closeSheet }]); return; }
+    showSheet("過去の" + label + "をコピー", '<div class="ssub2">コピーする日を選んでください → ' + dayLabel(target) + " に貼り付けます</div><div class=\"cplist\">" + dates.map(k => {
+      if (kind === "workout") { const ws = records[k].workouts; return '<button class="cprow" data-k="' + k + '"><b>' + dayLabel(k) + "</b><small>" + ws.slice(0, 3).map(w => esc(w.name)).join("、") + (ws.length > 3 ? " ほか" : "") + "(" + ws.length + "種目)</small></button>"; }
+      const ms = records[k].meals, t = mealSums(ms), types = MEAL_TYPES.filter(ty => ms.some(m => m.type === ty));
+      return '<button class="cprow" data-k="' + k + '"><b>' + dayLabel(k) + "</b><small>" + types.join("・") + (t.kcal ? " ・ " + Math.round(t.kcal).toLocaleString() + "kcal" : "") + "(" + ms.length + "件)</small></button>";
+    }).join("") + "</div>", [{ label: "閉じる", fn: closeSheet }]);
+    document.querySelectorAll("#fBody .cprow").forEach(b => b.onclick = () => stepPick(b.dataset.k));
+  };
+  const stepPick = src => {
+    const items = kind === "workout" ? records[src].workouts : records[src].meals;
+    let body = '<div class="ssub2">' + dayLabel(src) + " の" + label + " → " + dayLabel(target) + " に貼り付け(貼り付ける項目にチェック)</div>";
+    if (kind === "workout") {
+      body += items.map((w, i) => '<label class="cpitem"><input type="checkbox" checked data-i="' + i + '"><span><b>' + esc(w.name) + "</b><small>" + esc(w.weight) + "kg × " + esc(w.reps) + "回 × " + esc(w.sets) + "セット</small></span></label>").join("");
+    } else {
+      body += '<div class="cpmode"><label><input type="radio" name="cpType" value="keep" checked>区分は、そのまま</label><label><input type="radio" name="cpType" value="sel">「' + mealType + "」にまとめる</label></div>";
+      MEAL_TYPES.forEach(ty => {
+        const rows = items.map((m, i) => ({ m, i })).filter(o => o.m.type === ty);
+        if (rows.length) body += '<div class="cpgroup">' + MEAL_ICON[ty] + " " + ty + "</div>" + rows.map(o => '<label class="cpitem"><input type="checkbox" checked data-i="' + o.i + '"><span><b>' + esc(o.m.name) + "</b><small>" + (o.m.kcal ? esc(o.m.kcal) + "kcal" : "") + "</small></span></label>").join("");
+      });
+    }
+    showSheet("貼り付ける内容を選ぶ", '<div class="cplist">' + body + "</div>", [{ label: "戻る", fn: stepList }, { label: "貼り付ける", cls: "p", fn: () => {
+      const idx = Array.from(document.querySelectorAll("#fBody input[data-i]:checked")).map(el => Number(el.dataset.i));
+      if (!idx.length) { toast("貼り付ける項目を選んでください"); return; }
+      const r = records[target] || (records[target] = {});
+      if (kind === "workout") {
+        r.workouts = r.workouts || [];
+        idx.forEach(i => { const w = items[i]; r.workouts.push({ name: w.name, weight: w.weight, reps: w.reps, sets: w.sets, pb: false }); });
+        delete r.rest;   // 筋トレを貼り付けたら、休養日の印は外す
+        saveAll(records); closeSheet(); toast("📋 " + idx.length + "種目を貼り付けました"); renderWorkoutPage();
+      } else {
+        const mode = (document.querySelector('input[name="cpType"]:checked') || {}).value;
+        r.meals = r.meals || [];
+        idx.forEach(i => { const c = JSON.parse(JSON.stringify(items[i])); if (mode === "sel") c.type = mealType; r.meals.push(c); });
+        saveAll(records); closeSheet(); toast("📋 " + idx.length + "件を貼り付けました"); renderMeal();
+      }
+    } }]);
+  };
+  stepList();
+}
+
 // ---- イベント登録 ----
 document.getElementById("prev").onclick = () => shiftMonth(-1);
 document.getElementById("next").onclick = () => shiftMonth(1);
@@ -2356,6 +2530,11 @@ document.getElementById("manageExBtn").onclick = () => document.getElementById("
 document.getElementById("newExCancel").onclick = () => { document.getElementById("addExForm").style.display = "none"; };
 document.getElementById("newExAdd").onclick = addCustomExercise;
 document.getElementById("menuSearch").oninput = renderMealMenu;
+document.getElementById("fClose").onclick = closeSheet;
+document.getElementById("fSheet").onclick = closeSheet;
+document.getElementById("fBox").onclick = e => e.stopPropagation();
+document.getElementById("copyWkBtn").onclick = () => openCopySheet("workout");
+document.getElementById("copyMealBtn").onclick = () => openCopySheet("meal");
 document.getElementById("multInput").oninput = e => {   // 倍率を数字で入力(0.1〜50)
   const v = parseFloat(e.target.value);
   if (v > 0 && v <= 50) { menuMult = v; renderMealMenu(); }
