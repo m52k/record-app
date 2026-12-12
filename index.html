@@ -326,6 +326,17 @@
   .cpmode { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: calc(14px * var(--fs, 1)); }
   .cpmode label { display: flex; align-items: center; gap: 6px; margin: 0; color: #222; }
   .cpmode input { width: 18px; height: 18px; margin: 0; }
+  /* ---- セットごとの入力 ---- */
+  .srow { display: grid; grid-template-columns: 22px 1fr 1fr 30px; gap: 6px; align-items: center; margin-top: 8px; }
+  .srow.head { margin-top: 10px; font-size: calc(13px * var(--fs, 1)); color: #5a6272; text-align: center; }
+  .srow .sn { font-weight: bold; color: #5a6272; text-align: center; font-size: calc(14px * var(--fs, 1)); }
+  .mini { display: flex; align-items: center; gap: 3px; min-width: 0; }
+  .mini .sb { width: 30px; height: 44px; flex-shrink: 0; border: none; border-radius: 10px; background: #eaf3ff; color: #1b4f99; font-size: calc(20px * var(--fs, 1)); font-weight: bold; padding: 0; }
+  .mini input { flex: 1; min-width: 0; width: 100%; margin: 0; height: 44px; text-align: center; font-size: 17px; font-weight: bold; padding: 0 2px; }
+  .wv.sets { display: flex; flex-wrap: wrap; }
+  .wv .spill { display: inline-block; background: #f3f5f8; border-radius: 10px; padding: 3px 9px; margin: 4px 5px 0 0; color: #222; font-size: calc(15px * var(--fs, 1)); }
+  .wv .spill i { font-style: normal; font-size: calc(12px * var(--fs, 1)); color: #5a6272; margin-right: 5px; }
+  .wv .spill small { margin: 0 3px 0 1px; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -482,7 +493,12 @@
     <div class="btns"><button id="newExCancel">キャンセル</button><button id="newExAdd">追加して保存</button></div>
   </div>
     <div class="mlabel" style="margin-top:16px;">③ 重さ・回数・セット数</div>
+    <div class="seg" id="setMode" style="margin-top:6px;">
+      <button data-m="all" class="on">同じ数字 × セット数</button>
+      <button data-m="each">セットごとに入力</button>
+    </div>
     <div class="hint" id="lastHint"></div>
+    <div id="modeAll">
     <div class="stepper" data-step="2.5">
       <div class="sl">重さ<small>kg</small></div>
       <button class="sb" data-d="-1">−</button>
@@ -501,6 +517,8 @@
       <input type="number" id="wSets" inputmode="numeric" placeholder="0">
       <button class="sb" data-d="1">＋</button>
     </div>
+    </div>
+    <div id="modeEach" style="display:none;"><div id="setRows"></div></div>
     <button id="addWorkout">＋ 記録する</button>
   </div>
 
@@ -858,7 +876,7 @@ function totals() {
   Object.keys(records).forEach(k => {
     const ws = records[k].workouts || [];
     if (ws.length) days++;
-    ws.forEach(w => { volume += Number(w.weight) * Number(w.reps) * Number(w.sets); });
+    ws.forEach(w => { volume += wVolume(w); });
   });
   return { days, volume };
 }
@@ -924,7 +942,7 @@ function renderDashWorkout() {
   const keys = Object.keys(records).filter(hasWorkout).sort().reverse().slice(0, 5);
   const box = document.getElementById("recentWorkouts");
   box.innerHTML = keys.length ? keys.map(k => '<div class="card recent" data-k="' + k + '"><b>' + k.replace(/-/g, "/") + '</b><div class="rlist">' +
-    records[k].workouts.map(w => esc(w.name) + " " + esc(w.weight) + "kg × " + esc(w.reps) + " × " + esc(w.sets)).join("<br>") + "</div></div>").join("")
+    records[k].workouts.map(w => esc(w.name) + " " + esc(wText(w))).join("<br>") + "</div></div>").join("")
     : '<div class="chart-empty">まだ筋トレの記録がありません</div>';
   box.querySelectorAll(".recent").forEach(c => c.onclick = () => goTabOn("workout", c.dataset.k));
   renderCustomList();
@@ -1090,7 +1108,7 @@ function bestWeight(name) {    // その種目のこれまでの最高重量
   let best = 0;
   Object.keys(records).forEach(k => {
     if (k > workoutDate) return;   // 見ている日より後の記録は、自己ベストの比較に入れない
-    (records[k].workouts || []).forEach(w => { if (w.name === name) best = Math.max(best, Number(w.weight)); });
+    (records[k].workouts || []).forEach(w => { if (w.name === name) best = Math.max(best, wMax(w)); });
   });
   return best;
 }
@@ -1231,15 +1249,22 @@ function updateLastHint(prefill) {
   const last = name === CUSTOM ? null : lastWorkout(name);
   if (!last) {
     hint.textContent = "";
-    if (prefill && name !== CUSTOM && isBodyweight(name)) document.getElementById("wWeight").value = 0;   // 自重は0kgから
+    if (prefill && name !== CUSTOM && isBodyweight(name)) { document.getElementById("wWeight").value = 0; if (eachEditor && setMode === "each") syncEachFromAll(); }   // 自重は0kgから
     return;
   }
   const w = last.w;
-  hint.textContent = "前回(" + last.key.slice(5).replace("-", "/") + "): " + w.weight + "kg × " + w.reps + "回 × " + w.sets + "セット  ← 超えてみよう!";
+  hint.textContent = "前回(" + last.key.slice(5).replace("-", "/") + "): " + wText(w) + "  ← 超えてみよう!";
   if (prefill) {
-    document.getElementById("wWeight").value = w.weight;
-    document.getElementById("wReps").value = w.reps;
-    document.getElementById("wSets").value = w.sets;
+    const rows = setRowsOf(w);
+    if (w.setList && w.setList.length) {   // セットごとに入れていたときは、いちばん重いセットを「同じ数字」の欄に入れる
+      const top = rows.reduce((a, r) => r.weight > a.weight ? r : a, rows[0]);
+      document.getElementById("wWeight").value = top.weight; document.getElementById("wReps").value = top.reps; document.getElementById("wSets").value = rows.length;
+    } else {
+      document.getElementById("wWeight").value = w.weight;
+      document.getElementById("wReps").value = w.reps;
+      document.getElementById("wSets").value = w.sets;
+    }
+    if (eachEditor) eachEditor.set(rows.map(r => ({ weight: r.weight, reps: r.reps })));   // セットごとの欄にも、前回の数字を入れる
   }
 }
 function renderExChips() {   // 選んだ部位の種目を、押せるボタンで並べる
@@ -1272,13 +1297,83 @@ function onExerciseChange() {
   updateAddBtn();
   updateLastHint(true);
 }
+// ---- 1つの種目に、重さ・回数がちがうセットを入れられる ----
+// 保存の形: { name, weight, reps, sets, pb }(同じ数字 × セット数) / さらに setList: [{weight, reps}, ...](セットごと)
+function setRowsOf(w) {   // どちらの形でも、1セットずつの数字にそろえる
+  if (w.setList && w.setList.length) return w.setList.map(s => ({ weight: num(s.weight), reps: num(s.reps) }));
+  return Array.from({ length: Math.min(30, Math.max(0, Math.round(num(w.sets)))) }, () => ({ weight: num(w.weight), reps: num(w.reps) }));
+}
+const wSets = w => setRowsOf(w).length;
+const wVolume = w => setRowsOf(w).reduce((a, s) => a + s.weight * s.reps, 0);
+const wMax = w => setRowsOf(w).reduce((a, s) => Math.max(a, s.weight), 0);   // いちばん重いセットの重さ
+const wText = w => (w.setList && w.setList.length) ? w.setList.map(s => s.weight + "kg×" + s.reps).join(" / ") : w.weight + "kg × " + w.reps + "回 × " + w.sets + "セット";
+function wvHtml(w) {   // 数字の表示(同じ数字なら1行、セットごとなら1セットずつの札)
+  if (w.setList && w.setList.length) return '<div class="wv sets">' + w.setList.map((s, i) => '<span class="spill"><i>' + (i + 1) + "</i><b>" + esc(s.weight) + "</b><small>kg</small>×<b>" + esc(s.reps) + "</b><small>回</small></span>").join("") + "</div>";
+  return '<div class="wv"><b>' + esc(w.weight) + "</b><small>kg</small><span>×</span><b>" + esc(w.reps) + "</b><small>回</small><span>×</span><b>" + esc(w.sets) + "</b><small>セット</small></div>";
+}
+function entryFromRows(name, list) {   // セットごとの数字から、保存する形を作る(全部同じ数字なら、ふつうの形にする)
+  const first = list[0];
+  if (list.every(r => r.weight === first.weight && r.reps === first.reps)) return { name, weight: first.weight, reps: first.reps, sets: String(list.length) };
+  const top = list.reduce((a, r) => parseFloat(r.weight) > parseFloat(a.weight) ? r : a, first);
+  return { name, weight: top.weight, reps: top.reps, sets: String(list.length), setList: list };
+}
+function makeSetEditor(box, init) {   // 「1セット目 60kg 10回 / 2セット目 65kg 8回 …」を入力する部品
+  let rows = (init || []).map(r => ({ weight: String(r.weight), reps: String(r.reps) }));
+  if (!rows.length) rows = [{ weight: "", reps: "" }];
+  const mini = (f, i, v) => '<div class="mini"><button type="button" class="sb" data-f="' + f + '" data-i="' + i + '" data-d="-1">−</button><input type="number" inputmode="decimal" step="any" data-f="' + f + '" data-i="' + i + '" value="' + esc(v) + '" placeholder="0"><button type="button" class="sb" data-f="' + f + '" data-i="' + i + '" data-d="1">＋</button></div>';
+  function render() {
+    box.innerHTML = '<div class="srow head"><span></span><span>重さ (kg)</span><span>回数 (回)</span><span></span></div>' +
+      rows.map((r, i) => '<div class="srow"><span class="sn">' + (i + 1) + "</span>" + mini("weight", i, r.weight) + mini("reps", i, r.reps) + '<button type="button" class="xbtn" data-x="' + i + '" aria-label="このセットを消す">✕</button></div>').join("") +
+      '<button type="button" class="linkbtn" data-add="1">＋ セットを追加(前のセットをコピー)</button>';
+    box.querySelectorAll("input").forEach(inp => inp.oninput = () => { rows[Number(inp.dataset.i)][inp.dataset.f] = inp.value; });
+    box.querySelectorAll(".sb").forEach(b => b.onclick = () => {
+      const i = Number(b.dataset.i), f = b.dataset.f, step = f === "weight" ? 2.5 : 1;
+      rows[i][f] = String(Math.max(0, Math.round(((parseFloat(rows[i][f]) || 0) + Number(b.dataset.d) * step) * 100) / 100));
+      b.parentNode.querySelector("input").value = rows[i][f];
+    });
+    box.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { rows.splice(Number(b.dataset.x), 1); if (!rows.length) rows.push({ weight: "", reps: "" }); render(); });
+    box.querySelector("[data-add]").onclick = () => { const last = rows[rows.length - 1]; if (rows.length < 30) rows.push({ weight: last.weight, reps: last.reps }); render(); };
+  }
+  render();
+  return {
+    get: () => rows.map(r => ({ weight: r.weight, reps: r.reps })),
+    set: arr => { rows = (arr || []).map(r => ({ weight: String(r.weight), reps: String(r.reps) })); if (!rows.length) rows = [{ weight: "", reps: "" }]; render(); }
+  };
+}
+let setMode = "all";   // all=同じ数字×セット数 / each=セットごと
+try { if (localStorage.getItem("setMode") === "each") setMode = "each"; } catch (e) {}
+let eachEditor = null;
+function applySetMode() {
+  document.querySelectorAll("#setMode button").forEach(b => b.classList.toggle("on", b.dataset.m === setMode));
+  document.getElementById("modeAll").style.display = setMode === "all" ? "block" : "none";
+  document.getElementById("modeEach").style.display = setMode === "each" ? "block" : "none";
+}
+function syncEachFromAll() {   // 「同じ数字×セット数」の数字を、セットごとの欄に展開する
+  const wt = gv("wWeight"), rp = gv("wReps"), n = Math.min(20, Math.max(1, parseInt(gv("wSets")) || 1));
+  if (wt === "" && rp === "") return;
+  eachEditor.set(Array.from({ length: n }, () => ({ weight: wt === "" ? "0" : wt, reps: rp })));
+}
+function syncAllFromEach() {   // セットごとの数字から、いちばん重いセットを「同じ数字」の欄に戻す
+  const rows = eachEditor.get().filter(r => r.weight !== "" || r.reps !== "");
+  if (!rows.length) return;
+  const top = rows.reduce((a, r) => (parseFloat(r.weight) || 0) > (parseFloat(a.weight) || 0) ? r : a, rows[0]);
+  document.getElementById("wWeight").value = top.weight; document.getElementById("wReps").value = top.reps; document.getElementById("wSets").value = String(rows.length);
+}
+function switchSetMode(m) {
+  if (m === setMode) return;
+  if (m === "each") syncEachFromAll(); else syncAllFromEach();
+  setMode = m;
+  try { localStorage.setItem("setMode", m); } catch (e) {}
+  applySetMode();
+}
+
 function renderWorkoutList() {
   const ws = (records[workoutDate] || {}).workouts || [];
   // この日のまとめ
   const sum = document.getElementById("wkSummary");
   if (ws.length) {
-    const sets = ws.reduce((a, w) => a + num(w.sets), 0);
-    const vol = ws.reduce((a, w) => a + num(w.weight) * num(w.reps) * num(w.sets), 0);
+    const sets = ws.reduce((a, w) => a + wSets(w), 0);
+    const vol = ws.reduce((a, w) => a + wVolume(w), 0);
     sum.innerHTML = '<div class="dsum"><div class="tile red"><span class="ti">💪</span><b>' + ws.length + "<small>種目</small></b><em>やった種目</em></div>" +
       '<div class="tile blue"><span class="ti">🔁</span><b>' + sets + "<small>セット</small></b><em>合計セット</em></div>" +
       '<div class="tile violet"><span class="ti">🏋️</span><b>' + Math.round(vol).toLocaleString() + "<small>kg</small></b><em>総重量</em></div></div>";
@@ -1290,7 +1385,7 @@ function renderWorkoutList() {
   if (!ws.length) { box.innerHTML = '<div class="card chart-empty" style="padding:22px 0;">この日の筋トレはまだ記録されていません<br>上の欄から、種目と数字を選んで記録しましょう</div>'; return; }
   box.innerHTML = '<div class="dcard c-wk">' + ws.map((w, i) =>
     '<div class="wrow' + (i === 0 ? " first" : "") + '"><div class="mit"><div class="wn">' + esc(w.name) + (w.pb ? '<span class="pbb">🏆 自己ベスト</span>' : "") + '</div><span class="mr"><button class="ebtn" data-e="' + i + '" aria-label="修正">✎</button><button class="xbtn" data-i="' + i + '" aria-label="削除">✕</button></span></div>' +
-    '<div class="wv"><b>' + esc(w.weight) + "</b><small>kg</small><span>×</span><b>" + esc(w.reps) + "</b><small>回</small><span>×</span><b>" + esc(w.sets) + "</b><small>セット</small></div></div>").join("") + "</div>";
+    wvHtml(w) + "</div>").join("") + "</div>";
   box.querySelectorAll(".ebtn").forEach(b => b.onclick = () => editWorkout(Number(b.dataset.e)));
   box.querySelectorAll(".xbtn").forEach(b => b.onclick = () => {
     const r = records[workoutDate], w = r.workouts[Number(b.dataset.i)];
@@ -1332,23 +1427,33 @@ function toggleRest() {   // 休養日は、トレーニングの一部。記録
 function addWorkout() {   // 追加すると、その場で保存される
   let name = document.getElementById("exercise").value;
   if (name === CUSTOM) name = document.getElementById("customName").value.trim();
-  const weight = document.getElementById("wWeight").value;
-  const reps = document.getElementById("wReps").value;
-  const sets = document.getElementById("wSets").value;
   if (!name) { alert("種目を選ぶか、種目名を入力してください"); return; }
-  if (!weight || !reps || !sets) { alert("重さ・回数・セット数を入力してください"); return; }
+  let entry;
+  if (setMode === "each") {   // セットごとに入力
+    const rows = eachEditor.get();
+    if (!rows.length || rows.some(r => r.weight === "" || !(parseFloat(r.weight) >= 0) || !(parseFloat(r.reps) > 0))) { alert("各セットの重さと回数を入力してください(重さがないときは0)"); return; }
+    entry = entryFromRows(name, rows.map(r => ({ weight: String(parseFloat(r.weight)), reps: String(parseFloat(r.reps)) })));
+  } else {   // 同じ数字 × セット数
+    const weight = document.getElementById("wWeight").value;
+    const reps = document.getElementById("wReps").value;
+    const sets = document.getElementById("wSets").value;
+    if (!weight || !reps || !sets) { alert("重さ・回数・セット数を入力してください"); return; }
+    entry = { name, weight, reps, sets };
+  }
+  const top = wMax(entry);
   const prev = bestWeight(name);
-  const pb = prev > 0 && Number(weight) > prev;
+  const pb = prev > 0 && top > prev;
+  entry.pb = pb;
   const before = calcStreak().n;
   const wasWeekDone = weekDays().filter(d => hasWorkout(dkey(d))).length >= weeklyGoal;
   const r = records[workoutDate] || (records[workoutDate] = {});
-  (r.workouts = r.workouts || []).push({ name, weight, reps, sets, pb });
+  (r.workouts = r.workouts || []).push(entry);
   delete r.rest;   // 筋トレをしたら、休養日の印は外す
   saveAll(records);
   // 追加したときのごほうび(毎回ちがうメッセージ = 次も見たくなる)
   const after = calcStreak().n;
   const isWeekDone = weekDays().filter(d => hasWorkout(dkey(d))).length >= weeklyGoal;
-  if (pb) toast("🏆 自己ベスト更新!" + name + " " + prev + "kg → " + weight + "kg");
+  if (pb) toast("🏆 自己ベスト更新!" + name + " " + prev + "kg → " + top + "kg");
   else if (after > before && MILESTONES.includes(after)) toast("🏅 " + after + "日連続達成!バッジ獲得おめでとう!");
   else if (!wasWeekDone && isWeekDone) toast("🎉 今週の目標達成!最高です!");
   else if (after > before) toast("🔥 連続" + after + "日!" + pick(PRAISE));
@@ -1428,10 +1533,10 @@ function renderDetail() {
 
   // 4) 筋トレ
   if (ws.length) {
-    const vol = ws.reduce((a, w) => a + num(w.weight) * num(w.reps) * num(w.sets), 0);
+    const vol = ws.reduce((a, w) => a + wVolume(w), 0);
     html += sec("💪", "筋トレ", "c-wk", ws.map((w, i) =>
       '<div class="wrow' + (i === 0 ? " first" : "") + '"><div class="wn">' + esc(w.name) + (w.pb ? '<span class="pbb">🏆 自己ベスト</span>' : "") + "</div>" +
-      '<div class="wv"><b>' + esc(w.weight) + "</b><small>kg</small><span>×</span><b>" + esc(w.reps) + "</b><small>回</small><span>×</span><b>" + esc(w.sets) + "</b><small>セット</small></div></div>").join(""),
+      wvHtml(w) + "</div>").join(""),
       "総重量 " + Math.round(vol).toLocaleString() + "kg");
   }
 
@@ -1616,6 +1721,7 @@ function startFromPlan(it) {   // 提案された種目を、今日の筋トレ�
   document.getElementById("wReps").value = it.reps;
   document.getElementById("wSets").value = it.sets;
   if (!lastWorkout(it.name) && isBodyweight(it.name)) document.getElementById("wWeight").value = 0;   // 自重は0kg
+  if (setMode === "each") syncEachFromAll();
   document.getElementById("addWorkout").scrollIntoView({ block: "center" });
 }
 function openPlanner() {
@@ -2347,16 +2453,57 @@ const gv = id => document.getElementById(id).value;
 // ---- 登録した筋トレを修正する ----
 function editWorkout(i) {
   const w = records[workoutDate].workouts[i];
-  showSheet("筋トレを修正", '<label>種目名<input type="text" id="eName" maxlength="40" value="' + esc(w.name) + '"></label>' +
-    stepperHtml("eW", "重さ", "kg", 2.5, w.weight) + stepperHtml("eR", "回数", "回", 1, w.reps) + stepperHtml("eS", "セット", "セット", 1, w.sets),
-    [{ label: "キャンセル", fn: closeSheet }, { label: "保存", cls: "p", fn: () => {
-      const name = gv("eName").trim(), wt = parseFloat(gv("eW")), rp = parseFloat(gv("eR")), st = parseFloat(gv("eS"));
-      if (!name) { alert("種目名を入力してください"); return; }
+  let mode = (w.setList && w.setList.length) ? "each" : "all";
+  const draft = { name: w.name, weight: w.weight, reps: w.reps, sets: w.sets, rows: setRowsOf(w).map(r => ({ weight: String(r.weight), reps: String(r.reps) })) };
+  let editor = null;
+  const grab = () => {   // いま画面にある入力を、下書きに取り込む
+    draft.name = gv("eName");
+    if (mode === "all") { draft.weight = gv("eW"); draft.reps = gv("eR"); draft.sets = gv("eS"); } else if (editor) draft.rows = editor.get();
+  };
+  const save = () => {
+    grab();
+    const name = draft.name.trim();
+    if (!name) { alert("種目名を入力してください"); return; }
+    let ne;
+    if (mode === "all") {
+      const wt = parseFloat(draft.weight), rp = parseFloat(draft.reps), st = parseFloat(draft.sets);
       if (isNaN(wt) || wt < 0 || !(rp > 0) || !(st > 0)) { alert("重さ・回数・セット数を、正しい数字で入力してください"); return; }
-      if (name !== w.name || String(wt) !== String(w.weight)) w.pb = false;   // 数字を変えたら、自己ベストの印は外す
-      w.name = name; w.weight = String(wt); w.reps = String(rp); w.sets = String(st);
-      saveAll(records); closeSheet(); toast("✏️ 修正しました"); renderWorkoutPage();
-    } }]);
+      ne = { name, weight: String(wt), reps: String(rp), sets: String(st) };
+    } else {
+      if (!draft.rows.length || draft.rows.some(r => r.weight === "" || !(parseFloat(r.weight) >= 0) || !(parseFloat(r.reps) > 0))) { alert("各セットの重さと回数を、正しい数字で入力してください"); return; }
+      ne = entryFromRows(name, draft.rows.map(r => ({ weight: String(parseFloat(r.weight)), reps: String(parseFloat(r.reps)) })));
+    }
+    const changed = name !== w.name || wMax(ne) !== wMax(w);   // 名前か最高重量を変えたら、自己ベストの印は外す
+    delete w.setList;
+    Object.assign(w, ne);
+    if (changed) w.pb = false;
+    saveAll(records); closeSheet(); toast("✏️ 修正しました"); renderWorkoutPage();
+  };
+  const draw = () => {
+    showSheet("筋トレを修正", '<label>種目名<input type="text" id="eName" maxlength="40" value="' + esc(draft.name) + '"></label>' + (mode === "all"
+      ? stepperHtml("eW", "重さ", "kg", 2.5, draft.weight) + stepperHtml("eR", "回数", "回", 1, draft.reps) + stepperHtml("eS", "セット", "セット", 1, draft.sets) + '<button type="button" class="linkbtn" id="eToEach">セットごとに数字を変える</button>'
+      : '<div class="mlabel" style="margin-top:12px;">セットごとの重さ・回数</div><div id="eRows"></div><button type="button" class="linkbtn" id="eToAll">同じ数字にまとめる</button>'),
+      [{ label: "キャンセル", fn: closeSheet }, { label: "保存", cls: "p", fn: save }]);
+    if (mode === "each") editor = makeSetEditor(document.getElementById("eRows"), draft.rows);
+    const t1 = document.getElementById("eToEach");
+    if (t1) t1.onclick = () => {
+      grab();
+      const n = Math.min(20, Math.max(1, parseInt(draft.sets) || 1));
+      draft.rows = Array.from({ length: n }, () => ({ weight: draft.weight || "0", reps: draft.reps || "0" }));
+      mode = "each"; draw();
+    };
+    const t2 = document.getElementById("eToAll");
+    if (t2) t2.onclick = () => {
+      grab();
+      const rows = draft.rows;
+      if (rows.length) {
+        const top = rows.reduce((a, r) => (parseFloat(r.weight) || 0) > (parseFloat(a.weight) || 0) ? r : a, rows[0]);
+        draft.weight = top.weight; draft.reps = top.reps; draft.sets = String(rows.length);
+      }
+      mode = "all"; draw();
+    };
+  };
+  draw();
 }
 
 // ---- 登録した食事を修正する ----
@@ -2438,7 +2585,7 @@ function openCopySheet(kind) {   // kind: "workout"(筋トレ) / "meal"(食事)
     const items = kind === "workout" ? records[src].workouts : records[src].meals;
     let body = '<div class="ssub2">' + dayLabel(src) + " の" + label + " → " + dayLabel(target) + " に貼り付け(貼り付ける項目にチェック)</div>";
     if (kind === "workout") {
-      body += items.map((w, i) => '<label class="cpitem"><input type="checkbox" checked data-i="' + i + '"><span><b>' + esc(w.name) + "</b><small>" + esc(w.weight) + "kg × " + esc(w.reps) + "回 × " + esc(w.sets) + "セット</small></span></label>").join("");
+      body += items.map((w, i) => '<label class="cpitem"><input type="checkbox" checked data-i="' + i + '"><span><b>' + esc(w.name) + "</b><small>" + esc(wText(w)) + "</small></span></label>").join("");
     } else {
       body += '<div class="cpmode"><label><input type="radio" name="cpType" value="keep" checked>区分は、そのまま</label><label><input type="radio" name="cpType" value="sel">「' + mealType + "」にまとめる</label></div>";
       MEAL_TYPES.forEach(ty => {
@@ -2452,7 +2599,7 @@ function openCopySheet(kind) {   // kind: "workout"(筋トレ) / "meal"(食事)
       const r = records[target] || (records[target] = {});
       if (kind === "workout") {
         r.workouts = r.workouts || [];
-        idx.forEach(i => { const w = items[i]; r.workouts.push({ name: w.name, weight: w.weight, reps: w.reps, sets: w.sets, pb: false }); });
+        idx.forEach(i => { const c = JSON.parse(JSON.stringify(items[i])); c.pb = false; r.workouts.push(c); });   // セットごとの数字もそのままコピー
         delete r.rest;   // 筋トレを貼り付けたら、休養日の印は外す
         saveAll(records); closeSheet(); toast("📋 " + idx.length + "種目を貼り付けました"); renderWorkoutPage();
       } else {
@@ -2547,6 +2694,9 @@ document.getElementById("amtSheet").onclick = closeAmtSheet;
 document.getElementById("amtBox").onclick = e => e.stopPropagation();
 document.getElementById("customName").oninput = updateAddBtn;
 initSteppers();
+eachEditor = makeSetEditor(document.getElementById("setRows"), []);
+document.querySelectorAll("#setMode button").forEach(b => b.onclick = () => switchSetMode(b.dataset.m));
+applySetMode();
 document.querySelectorAll("#mealModes button").forEach(b => b.onclick = () => { mealMode = b.dataset.mode; renderMeal(); });
 document.getElementById("bodyPrev").onclick = () => { bodyDate = shiftDay(bodyDate, -1); renderBody(); };
 document.getElementById("bodyNext").onclick = () => { bodyDate = shiftDay(bodyDate, 1); renderBody(); };
