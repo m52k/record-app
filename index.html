@@ -337,6 +337,9 @@
   .wv .spill { display: inline-block; background: #f3f5f8; border-radius: 10px; padding: 3px 9px; margin: 4px 5px 0 0; color: #222; font-size: calc(15px * var(--fs, 1)); }
   .wv .spill i { font-style: normal; font-size: calc(12px * var(--fs, 1)); color: #5a6272; margin-right: 5px; }
   .wv .spill small { margin: 0 3px 0 1px; }
+  .searchrow { position: relative; }
+  .searchrow input { padding-right: 44px; }
+  #menuSearchClear { position: absolute; right: 8px; top: calc(50% + 2px); transform: translateY(-50%); width: 30px; height: 30px; border: none; border-radius: 50%; background: #e6e9ef; color: #444; font-size: 14px; padding: 0; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -554,7 +557,7 @@
     </div>
 
     <div id="paneMenu">
-      <input type="text" id="menuSearch" placeholder="🔍 メニューを検索(例: ご飯、鮭)">
+      <div class="searchrow"><input type="text" id="menuSearch" placeholder="🔍 メニューを検索(例: ご飯、鮭)"><button type="button" id="menuSearchClear" aria-label="入力を消す" style="display:none;">✕</button></div>
       <div class="chips parts hscroll" id="menuCats" style="margin-top:10px;"></div>
       <div class="mlabel" style="margin-top:12px;">量(いつもの量なら×1・数字でも入力できます)</div>
       <div class="multrow">
@@ -2078,7 +2081,9 @@ function saveToMyMenu(item) {   // 同じ名前があれば上書き
   saveCustomMeals();
 }
 const RECENT_CAT = "🕘 最近食べた";
+const ALL_CAT = "🔍 すべて";
 let menuCat = null;   // 最初は「最近食べた」(なければ主食)
+let menuCatBefore = null;   // 検索を始める前に見ていた種類(検索の文字を消したら戻る)
 let menuMult = 1;
 function recentMeals() {   // これまでに記録した食事から、新しい順に重ならないものを12個
   const seen = new Set(), out = [];
@@ -2095,19 +2100,30 @@ function menuView() {
   const q = document.getElementById("menuSearch").value.trim();
   const mine = customMeals.map((c, i) => ({ ...c, custom: true, ci: i }));
   const preset = MEAL_MENU.flatMap(g => g.items.map(it => ({ ...it, cat: g.cat })));
-  if (q) return mine.concat(preset, recentMeals()).filter((it, i, a) => it.name.includes(q) && a.findIndex(o => o.name === it.name) === i);
-  if (menuCat === RECENT_CAT) return recentMeals();
-  if (menuCat === MY_CAT) return mine;
-  return preset.filter(it => it.cat === menuCat);
+  let list;
+  if (menuCat === ALL_CAT) list = mine.concat(preset, recentMeals());   // すべての種類から探す
+  else if (menuCat === RECENT_CAT) list = recentMeals();
+  else if (menuCat === MY_CAT) list = mine;
+  else list = preset.filter(it => it.cat === menuCat);
+  if (menuCat === ALL_CAT && !q) return [];
+  if (q) list = list.filter(it => it.name.includes(q));   // 入力した文字は、種類を変えても消さずに、その種類の中で絞り込む
+  return list.filter((it, i, arr) => arr.findIndex(o => o.name === it.name) === i);
+}
+function goManual(q) {   // 見つからないとき、入力した文字を「内容」に入れて手入力へ移る
+  mealMode = "manual";
+  if (q) document.getElementById("mealName").value = q;
+  renderMeal();
+  const kc = document.getElementById("mealKcal");
+  kc.scrollIntoView({ block: "center" }); kc.focus();
 }
 function renderMealMenu() {
   if (menuCat === null) menuCat = recentMeals().length ? RECENT_CAT : "主食";
-  const cats = [RECENT_CAT, MY_CAT].concat(MEAL_MENU.map(g => g.cat));
+  const cats = [ALL_CAT, RECENT_CAT, MY_CAT].concat(MEAL_MENU.map(g => g.cat));
   const catBox = document.getElementById("menuCats");
   const keep = catBox.scrollLeft;
   catBox.innerHTML = cats.map(c => '<button class="chip' + (c === menuCat ? " on" : "") + '" data-c="' + esc(c) + '">' + esc(c) + "</button>").join("");
   catBox.scrollLeft = keep;
-  catBox.querySelectorAll(".chip").forEach(b => b.onclick = () => { menuCat = b.dataset.c; document.getElementById("menuSearch").value = ""; renderMealMenu(); });
+  catBox.querySelectorAll(".chip").forEach(b => b.onclick = () => { menuCat = b.dataset.c; menuCatBefore = null; renderMealMenu(); });   // 検索の文字は消さない
   const mBox = document.getElementById("menuMult");
   mBox.innerHTML = [0.5, 1, 1.5, 2].map(m => '<button class="chip' + (m === menuMult ? " on" : "") + '" data-m="' + m + '">×' + m + "</button>").join("");
   mBox.querySelectorAll(".chip").forEach(b => b.onclick = () => { menuMult = Number(b.dataset.m); document.getElementById("multInput").value = menuMult; renderMealMenu(); });
@@ -2115,14 +2131,23 @@ function renderMealMenu() {
   if (document.activeElement !== mi) mi.value = menuMult;   // 入力中は書き換えない
 
   const view = menuView();
-  const searching = !!document.getElementById("menuSearch").value.trim();
+  const q = document.getElementById("menuSearch").value.trim();
+  const searching = !!q;
+  document.getElementById("menuSearchClear").style.display = searching ? "block" : "none";
   const list = document.getElementById("menuList");
   list.innerHTML = view.length ? view.map((it, i) => '<div class="mealrow"><span><b>' + esc(it.name) + "</b> <small>" + esc(it.amount || "") + "</small><br><small>" +
     Math.round(it.kcal * menuMult) + "kcal ・ P" + r1(it.protein * menuMult) + " F" + r1(it.fat * menuMult) + " C" + r1(it.carbs * menuMult) + '</small></span><span class="acts"><button class="add" data-i="' + i + '">＋ 追加</button><button class="amt" data-a="' + i + '">量</button>' +
     (it.custom ? '<button data-ed="' + i + '">編集</button>' : "") + "</span></div>").join("")
-    : '<div class="chart-empty" style="padding:16px 0;">' + (searching ? "見つかりませんでした" :
-      menuCat === RECENT_CAT ? "まだ記録がありません。食事を追加すると、ここに「最近食べたもの」が出ます" :
-      menuCat === MY_CAT ? "マイメニューはまだありません。「手入力」で「マイメニューにも保存する」にチェックすると増えます" : "見つかりませんでした") + "</div>";
+    : '<div class="chart-empty" style="padding:16px 8px;">' + (searching
+      ? "「" + esc(q) + "」は、" + (menuCat === ALL_CAT ? "見つかりませんでした" : "「" + esc(menuCat) + "」の中に見つかりませんでした") +
+        '<div class="goalbtns">' + (menuCat !== ALL_CAT ? '<button id="goAll">🔍 すべての種類から探す</button>' : "") + '<button class="main" id="goManual">✍️ 「' + esc(q) + "」を手入力で追加する</button></div>"
+      : menuCat === ALL_CAT ? "上の検索欄に入力すると、すべてのメニューから探せます。種類を選んで見ることもできます" :
+        menuCat === RECENT_CAT ? "まだ記録がありません。食事を追加すると、ここに「最近食べたもの」が出ます" :
+        menuCat === MY_CAT ? "マイメニューはまだありません。「手入力」で「マイメニューにも保存する」にチェックすると増えます" : "見つかりませんでした") + "</div>";
+  const goAll = document.getElementById("goAll");
+  if (goAll) goAll.onclick = () => { menuCat = ALL_CAT; menuCatBefore = null; renderMealMenu(); };
+  const goM = document.getElementById("goManual");
+  if (goM) goM.onclick = () => goManual(q);
   list.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => addMenuItem(view[Number(b.dataset.i)]));
   list.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => openAmtSheet(view[Number(b.dataset.a)]));
   list.querySelectorAll("button[data-ed]").forEach(b => b.onclick = () => editMyMenu(view[Number(b.dataset.ed)].ci));
@@ -2676,7 +2701,13 @@ document.getElementById("addExToggle").onclick = toggleAddExForm;
 document.getElementById("manageExBtn").onclick = () => document.getElementById("customExList").scrollIntoView({ block: "center", behavior: "smooth" });
 document.getElementById("newExCancel").onclick = () => { document.getElementById("addExForm").style.display = "none"; };
 document.getElementById("newExAdd").onclick = addCustomExercise;
-document.getElementById("menuSearch").oninput = renderMealMenu;
+document.getElementById("menuSearch").oninput = () => {   // 文字を入れると「すべて」から探す。消すと、元の種類に戻る
+  const q = document.getElementById("menuSearch").value.trim();
+  if (q && menuCat !== ALL_CAT) { menuCatBefore = menuCat; menuCat = ALL_CAT; }
+  else if (!q && menuCat === ALL_CAT && menuCatBefore) { menuCat = menuCatBefore; menuCatBefore = null; }
+  renderMealMenu();
+};
+document.getElementById("menuSearchClear").onclick = () => { const el = document.getElementById("menuSearch"); el.value = ""; el.oninput(); el.focus(); };
 document.getElementById("fClose").onclick = closeSheet;
 document.getElementById("fSheet").onclick = closeSheet;
 document.getElementById("fBox").onclick = e => e.stopPropagation();
@@ -2697,7 +2728,14 @@ initSteppers();
 eachEditor = makeSetEditor(document.getElementById("setRows"), []);
 document.querySelectorAll("#setMode button").forEach(b => b.onclick = () => switchSetMode(b.dataset.m));
 applySetMode();
-document.querySelectorAll("#mealModes button").forEach(b => b.onclick = () => { mealMode = b.dataset.mode; renderMeal(); });
+document.querySelectorAll("#mealModes button").forEach(b => b.onclick = () => {
+  mealMode = b.dataset.mode;
+  if (mealMode === "manual") {   // メニューで入力した文字を、手入力の「内容」に引き継ぐ(すでに書いてあれば、そのまま)
+    const q = document.getElementById("menuSearch").value.trim(), nm = document.getElementById("mealName");
+    if (q && !nm.value.trim()) nm.value = q;
+  }
+  renderMeal();
+});
 document.getElementById("bodyPrev").onclick = () => { bodyDate = shiftDay(bodyDate, -1); renderBody(); };
 document.getElementById("bodyNext").onclick = () => { bodyDate = shiftDay(bodyDate, 1); renderBody(); };
 document.getElementById("bWeight").oninput = updateBodyPagePrev;
