@@ -340,6 +340,9 @@
   .searchrow { position: relative; }
   .searchrow input { padding-right: 44px; }
   #menuSearchClear { position: absolute; right: 8px; top: calc(50% + 2px); transform: translateY(-50%); width: 30px; height: 30px; border: none; border-radius: 50%; background: #e6e9ef; color: #444; font-size: 14px; padding: 0; }
+  .pdlabel { display: block; margin-top: 12px; font-size: calc(14px * var(--fs, 1)); font-weight: bold; color: #3f4555; }
+  .pdlabel select { margin-top: 4px; font-weight: 600; height: 50px; }
+  .pdlabel select:disabled { color: #8a92a3; background: #f1f3f6; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -477,13 +480,8 @@
   <button class="plannerBtn" id="restBtn" style="background:#5b6fb0;"></button>
 
   <div class="card">
-    <div class="mlabel">① 部位</div>
-    <div class="chips parts" id="partChips"></div>
-    <div class="mlabel" style="margin-top:14px;">② 種目</div>
-    <div id="exerciseWrap" style="margin-top:6px;">
-      <div class="chips" id="exChips"></div>
-      <select id="exercise" style="display:none;"></select>
-    </div>
+    <label class="pdlabel">① 部位<select id="partSel"></select></label>
+    <label class="pdlabel" id="exerciseWrap">② 種目<select id="exercise"></select></label>
     <label id="customWrap" style="display:none;">種目名を入力
       <input type="text" id="customName" placeholder="例: ダンベルフライ">
     </label>
@@ -558,7 +556,8 @@
 
     <div id="paneMenu">
       <div class="searchrow"><input type="text" id="menuSearch" placeholder="🔍 メニューを検索(例: ご飯、鮭)"><button type="button" id="menuSearchClear" aria-label="入力を消す" style="display:none;">✕</button></div>
-      <div class="chips parts hscroll" id="menuCats" style="margin-top:10px;"></div>
+      <label class="pdlabel">種類<select id="menuCatSel"></select></label>
+      <label class="pdlabel">メニュー<select id="menuItemSel"></select></label>
       <div class="mlabel" style="margin-top:12px;">量(いつもの量なら×1・数字でも入力できます)</div>
       <div class="multrow">
         <div class="chips parts" id="menuMult"></div>
@@ -1225,25 +1224,28 @@ function renderAlbum() {
 let currentPart = PARTS[0].key;
 let workoutDate = dkey(new Date());   // 筋トレページで見ている日
 let planReturn = false;               // メニュー提案から来たとき、追加したらメニューに戻る
-function setPart(key) {   // 部位ボタンの表示と、種目プルダウンの中身を切り替える
+function setPart(key) {   // 部位のプルダウンと、種目のプルダウンの中身を切り替える
   currentPart = key;
   const part = PARTS.find(p => p.key === key);
-  const chips = document.getElementById("partChips");
-  chips.innerHTML = PARTS.map(p => '<button class="chip' + (p.key === key ? " on" : "") + '" data-p="' + p.key + '">' + p.label + "</button>").join("");
-  chips.querySelectorAll(".chip").forEach(c => c.onclick = () => { setPart(c.dataset.p); onExerciseChange(); });
+  const ps = document.getElementById("partSel");
+  if (!ps.options.length) {
+    ps.innerHTML = PARTS.map(p => '<option value="' + p.key + '">' + p.label + "</option>").join("");
+    ps.onchange = () => { setPart(ps.value); onExerciseChange(); };
+  }
+  ps.value = key;
   const sel = document.getElementById("exercise");
   sel.innerHTML = "";
+  const mine = customEx.filter(c => c.part === key).map(c => c.name);   // 自分で追加した種目には ★ を付ける
   if (part.items.length) {
     part.items.forEach(name => {
       const o = document.createElement("option");
-      o.value = name; o.textContent = name; sel.appendChild(o);
+      o.value = name; o.textContent = (mine.includes(name) ? "★ " : "") + name; sel.appendChild(o);
     });
   } else {
     const c = document.createElement("option");
     c.value = CUSTOM; c.textContent = "自分で入力"; sel.appendChild(c);
   }
   document.getElementById("exerciseWrap").style.display = part.items.length ? "block" : "none";
-  renderExChips();
 }
 // 前回の数値を表示し、入力欄に最初から入れておく(入力の手間を減らす=初期設定の効果)
 function updateLastHint(prefill) {
@@ -1270,15 +1272,6 @@ function updateLastHint(prefill) {
     if (eachEditor) eachEditor.set(rows.map(r => ({ weight: r.weight, reps: r.reps })));   // セットごとの欄にも、前回の数字を入れる
   }
 }
-function renderExChips() {   // 選んだ部位の種目を、押せるボタンで並べる
-  const sel = document.getElementById("exercise");
-  const part = PARTS.find(p => p.key === currentPart);
-  const box = document.getElementById("exChips");
-  if (!part || !part.items.length) { box.innerHTML = ""; return; }
-  const mine = customEx.filter(c => c.part === currentPart).map(c => c.name);   // 自分で追加した種目には ★ を付ける
-  box.innerHTML = part.items.map(n => '<button class="chip' + (n === sel.value ? " on" : "") + '" data-n="' + esc(n) + '">' + (mine.includes(n) ? "★ " : "") + esc(n) + "</button>").join("");
-  box.querySelectorAll(".chip").forEach(b => b.onclick = () => { sel.value = b.dataset.n; onExerciseChange(); });
-}
 function updateAddBtn() {   // 追加ボタンに、選んでいる種目名を出す
   let name = document.getElementById("exercise").value;
   if (name === CUSTOM) name = document.getElementById("customName").value.trim() || "この種目";
@@ -1296,7 +1289,6 @@ function initSteppers(root) {   // −/＋ボタンで数字を変える(キー�
 function onExerciseChange() {
   const isCustom = document.getElementById("exercise").value === CUSTOM;
   document.getElementById("customWrap").style.display = isCustom ? "block" : "none";
-  renderExChips();
   updateAddBtn();
   updateLastHint(true);
 }
@@ -2083,6 +2075,7 @@ function saveToMyMenu(item) {   // 同じ名前があれば上書き
 const RECENT_CAT = "🕘 最近食べた";
 const ALL_CAT = "🔍 すべて";
 let menuCat = null;   // 最初は「最近食べた」(なければ主食)
+let menuSelName = null;   // プルダウンで選んでいるメニューの名前
 let menuCatBefore = null;   // 検索を始める前に見ていた種類(検索の文字を消したら戻る)
 let menuMult = 1;
 function recentMeals() {   // これまでに記録した食事から、新しい順に重ならないものを12個
@@ -2119,18 +2112,24 @@ function goManual(q) {   // 見つからないとき、入力した文字を「�
 function renderMealMenu() {
   if (menuCat === null) menuCat = recentMeals().length ? RECENT_CAT : "主食";
   const cats = [ALL_CAT, RECENT_CAT, MY_CAT].concat(MEAL_MENU.map(g => g.cat));
-  const catBox = document.getElementById("menuCats");
-  const keep = catBox.scrollLeft;
-  catBox.innerHTML = cats.map(c => '<button class="chip' + (c === menuCat ? " on" : "") + '" data-c="' + esc(c) + '">' + esc(c) + "</button>").join("");
-  catBox.scrollLeft = keep;
-  catBox.querySelectorAll(".chip").forEach(b => b.onclick = () => { menuCat = b.dataset.c; menuCatBefore = null; renderMealMenu(); });   // 検索の文字は消さない
+  const cs = document.getElementById("menuCatSel");   // 種類のプルダウン
+  cs.innerHTML = cats.map(c => '<option value="' + esc(c) + '"' + (c === menuCat ? " selected" : "") + ">" + esc(c) + "</option>").join("");
+  cs.onchange = () => { menuCat = cs.value; menuCatBefore = null; renderMealMenu(); };   // 検索の文字は消さない
   const mBox = document.getElementById("menuMult");
   mBox.innerHTML = [0.5, 1, 1.5, 2].map(m => '<button class="chip' + (m === menuMult ? " on" : "") + '" data-m="' + m + '">×' + m + "</button>").join("");
   mBox.querySelectorAll(".chip").forEach(b => b.onclick = () => { menuMult = Number(b.dataset.m); document.getElementById("multInput").value = menuMult; renderMealMenu(); });
   const mi = document.getElementById("multInput");
   if (document.activeElement !== mi) mi.value = menuMult;   // 入力中は書き換えない
 
-  const view = menuView();
+  const full = menuView();
+  const is = document.getElementById("menuItemSel");   // メニューのプルダウン(選んだ1品を、下に大きく出す)
+  let si = full.findIndex(it => it.name === menuSelName);
+  if (si < 0) si = 0;
+  is.innerHTML = full.length ? full.map((it, i) => '<option value="' + i + '"' + (i === si ? " selected" : "") + ">" + esc(it.name) + (it.amount ? "  " + esc(it.amount) : "") + " ・ " + Math.round(it.kcal) + "kcal</option>").join("") : "<option>該当なし</option>";
+  is.disabled = !full.length;
+  is.onchange = () => { menuSelName = full[Number(is.value)].name; renderMealMenu(); };
+  if (full.length) menuSelName = full[si].name;
+  const view = full.length ? [full[si]] : [];
   const q = document.getElementById("menuSearch").value.trim();
   const searching = !!q;
   document.getElementById("menuSearchClear").style.display = searching ? "block" : "none";
