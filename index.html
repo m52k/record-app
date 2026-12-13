@@ -378,6 +378,12 @@
   .bowelbtns button { flex: 1; height: 52px; border: 2px solid #e6d3b8; border-radius: 14px; background: #fff; color: #6b4f2a; font-size: calc(18px * var(--fs, 1)); font-weight: 800; }
   .bowelbtns button.on.yes { background: #34c38f; border-color: #1d9e75; color: #fff; }
   .bowelbtns button.on.no { background: #8a7b66; border-color: #6b5f4d; color: #fff; }
+  /* ---- この日の記録(ふだんは閉じていて、押すと開く) ---- */
+  .togglehead { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 20px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.14); color: #fff; font-size: calc(17px * var(--fs, 1)); font-weight: 800; text-align: left; }
+  .togglehead .tcount { margin-left: auto; font-size: calc(14px * var(--fs, 1)); font-weight: 600; background: rgba(255,255,255,.2); border-radius: 12px; padding: 2px 10px; }
+  .togglehead .tarrow { font-size: calc(12px * var(--fs, 1)); transition: transform .2s; }
+  .togglehead.open .tarrow { transform: rotate(180deg); }
+  .logbody { margin-top: 10px; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -559,9 +565,9 @@
     <div id="modeEach" style="display:none;"><div id="setRows"></div></div>
   </div>
 
-  <h2 style="margin-top:20px;">この日の筋トレ</h2>
-  <button class="pillbtn" id="copyWkBtn">📋 過去の筋トレをコピーして貼り付け</button>
-  <div id="workoutList"></div>
+  <button class="togglehead" id="wkLogToggle" aria-expanded="false"><span>この日の筋トレ</span><span class="tcount" id="wkLogCount"></span><span class="tarrow">▼</span></button>
+  <div class="logbody" id="wkLogBody" style="display:none;"><div id="workoutList"></div></div>
+  <button class="pillbtn" id="copyWkBtn" style="margin-top:10px;">📋 過去の筋トレをコピーして貼り付け</button>
   <div id="dashTop"></div>
   <div id="dashWorkout"></div>
   <h2>最近の筋トレ <small style="font-weight:normal;font-size:calc(13px * var(--fs, 1));opacity:.85;">(日付をタップで中身が見られます)</small></h2>
@@ -641,9 +647,9 @@
     </div>
   </div>
 
-  <h2 style="margin-top:20px;">この日の食事</h2>
-  <button class="pillbtn" id="copyMealBtn">📋 過去の食事をコピーして貼り付け</button>
-  <div id="mealList"></div>
+  <button class="togglehead" id="mealLogToggle" aria-expanded="false"><span>この日の食事</span><span class="tcount" id="mealLogCount"></span><span class="tarrow">▼</span></button>
+  <div class="logbody" id="mealLogBody" style="display:none;"><div id="mealList"></div></div>
+  <button class="pillbtn" id="copyMealBtn" style="margin-top:10px;">📋 過去の食事をコピーして貼り付け</button>
 </div>
 
 <!-- 身体ページ(体重・体脂肪・サイズ) -->
@@ -1457,8 +1463,17 @@ function switchSetMode(m) {
   applySetMode();
 }
 
+let wkLogOpen = false, mealLogOpen = false;   // 「この日の記録」を開いているか(ふだんは閉じている)
+function applyLogOpen(btnId, bodyId, open) {
+  document.getElementById(bodyId).style.display = open ? "block" : "none";
+  const b = document.getElementById(btnId);
+  b.classList.toggle("open", open);
+  b.setAttribute("aria-expanded", String(open));
+}
 function renderWorkoutList() {
   const ws = (records[workoutDate] || {}).workouts || [];
+  document.getElementById("wkLogCount").textContent = ws.length ? ws.length + "種目" : "なし";
+  applyLogOpen("wkLogToggle", "wkLogBody", wkLogOpen);
   // この日のまとめ
   const sum = document.getElementById("wkSummary");
   if (ws.length) {
@@ -1951,6 +1966,9 @@ function macroHtml(t) {   // たんぱく質・脂質・炭水化物の割合バ
 function renderMeal() {
   document.getElementById("mealDate").textContent = fmtDay(mealDate);
   const meals = (records[mealDate] || {}).meals || [];
+  const kc0 = meals.reduce((a, x) => a + num(x.kcal), 0);
+  document.getElementById("mealLogCount").textContent = meals.length ? meals.length + "件" + (kc0 ? "・" + Math.round(kc0).toLocaleString() + "kcal" : "") : "なし";
+  applyLogOpen("mealLogToggle", "mealLogBody", mealLogOpen);
   const kcalOf = rows => rows.reduce((a, x) => a + num(x.kcal), 0);
 
   // ① 食事の区分(その食事の合計kcal つき)
@@ -2839,6 +2857,8 @@ document.getElementById("fClose").onclick = closeSheet;
 document.getElementById("fSheet").onclick = closeSheet;
 document.getElementById("fBox").onclick = e => e.stopPropagation();
 document.getElementById("copyWkBtn").onclick = () => openCopySheet("workout");
+document.getElementById("wkLogToggle").onclick = () => { wkLogOpen = !wkLogOpen; applyLogOpen("wkLogToggle", "wkLogBody", wkLogOpen); };
+document.getElementById("mealLogToggle").onclick = () => { mealLogOpen = !mealLogOpen; applyLogOpen("mealLogToggle", "mealLogBody", mealLogOpen); };
 document.getElementById("copyMealBtn").onclick = () => openCopySheet("meal");
 document.getElementById("multInput").oninput = e => {   // 倍率を数字で入力(0.1〜50)
   const v = parseFloat(e.target.value);
