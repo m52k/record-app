@@ -363,6 +363,21 @@
   .pvadd { display: block; width: 100%; min-height: 54px; margin-top: 12px; border: none; border-radius: 14px; background: linear-gradient(135deg, #34c38f, #1d9e75); color: #fff; font-size: calc(18px * var(--fs, 1)); font-weight: 800; box-shadow: 0 5px 16px rgba(29,158,117,.45); }
   .pvsub { display: flex; gap: 8px; margin-top: 8px; }
   .pvsub button { flex: 1; padding: 10px 6px; border: 1px solid #cdd5e3; border-radius: 12px; background: #fff; color: #445; font-size: calc(14px * var(--fs, 1)); }
+  /* ---- 最近の筋トレ(日付をタップして開く) ---- */
+  .recent.acc { padding: 4px 12px; cursor: default; }
+  .acchead { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 0; border: none; background: transparent; text-align: left; font-size: calc(16px * var(--fs, 1)); color: #222; }
+  .acchead .accd { font-weight: 800; flex: 1; }
+  .acchead .accn { font-size: calc(13px * var(--fs, 1)); color: #5a6272; font-weight: 600; }
+  .acchead .accarrow { font-size: calc(12px * var(--fs, 1)); color: #5a6272; transition: transform .2s; }
+  .recent.open .accarrow { transform: rotate(180deg); }
+  .accbody { border-top: 1px solid #eee; padding: 8px 0 10px; }
+  .accbody .rlist { margin: 0 0 10px; }
+  .accbody button.openday { width: 100%; padding: 10px; border: 1px solid #cdd8ec; border-radius: 12px; background: #f4f8ff; color: #1b4f99; font-weight: 700; font-size: calc(14px * var(--fs, 1)); }
+  .bowelcard { margin-top: 10px; border-radius: 16px; padding: 12px 14px; background: #fbf3e8; }
+  .bowelbtns { display: flex; gap: 10px; margin-top: 8px; }
+  .bowelbtns button { flex: 1; height: 52px; border: 2px solid #e6d3b8; border-radius: 14px; background: #fff; color: #6b4f2a; font-size: calc(18px * var(--fs, 1)); font-weight: 800; }
+  .bowelbtns button.on.yes { background: #34c38f; border-color: #1d9e75; color: #fff; }
+  .bowelbtns button.on.no { background: #8a7b66; border-color: #6b5f4d; color: #fff; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -549,7 +564,7 @@
   <div id="workoutList"></div>
   <div id="dashTop"></div>
   <div id="dashWorkout"></div>
-  <h2>最近の筋トレ</h2>
+  <h2>最近の筋トレ <small style="font-weight:normal;font-size:calc(13px * var(--fs, 1));opacity:.85;">(日付をタップで中身が見られます)</small></h2>
   <div id="recentWorkouts"></div>
   <h2>自分で追加した種目</h2>
   <div id="customExList"></div>
@@ -661,6 +676,14 @@
       <div class="mrow"><input type="number" id="bFat" step="0.1" inputmode="decimal" placeholder="0.0"><span class="unit">%</span></div>
       <div class="mprev" id="bFatPrev"></div>
     </div>
+  </div>
+  <div class="bowelcard">
+    <div class="mlabel">🚽 お通じ(この日)</div>
+    <div class="bowelbtns" id="bowelBtns">
+      <button type="button" class="yes" data-v="yes">✅ あり</button>
+      <button type="button" class="no" data-v="no">なし</button>
+    </div>
+    <div class="mprev" id="bowelNote"></div>
   </div>
   <details class="sizecard" open>
     <summary>📏 身体のサイズ (cm)</summary>
@@ -936,6 +959,7 @@ function renderDashTop() {
 }
 
 // 筋トレページ: 今週のスタンプ + 積み上げ + メニュー提案 + 最近の記録
+const openRecent = new Set();   // 開いている「最近の筋トレ」の日付
 function renderDashWorkout() {
   const todayKey = dkey(new Date());
   const wd = weekDays();
@@ -965,12 +989,22 @@ function renderDashWorkout() {
   document.getElementById("goalSel").onchange = e => { weeklyGoal = Number(e.target.value); saveGoal(weeklyGoal); renderDashWorkout(); };
 
   // 最近の筋トレ(タップすると、その日の筋トレページへ)
-  const keys = Object.keys(records).filter(hasWorkout).sort().reverse().slice(0, 5);
+  const keys = Object.keys(records).filter(hasWorkout).sort().reverse().slice(0, 10);
   const box = document.getElementById("recentWorkouts");
-  box.innerHTML = keys.length ? keys.map(k => '<div class="card recent" data-k="' + k + '"><b>' + k.replace(/-/g, "/") + '</b><div class="rlist">' +
-    records[k].workouts.map(w => esc(w.name) + " " + esc(wText(w))).join("<br>") + "</div></div>").join("")
-    : '<div class="chart-empty">まだ筋トレの記録がありません</div>';
-  box.querySelectorAll(".recent").forEach(c => c.onclick = () => goTabOn("workout", c.dataset.k));
+  box.innerHTML = keys.length ? keys.map(k => {
+    const open = openRecent.has(k), ws = records[k].workouts;
+    return '<div class="card recent acc' + (open ? " open" : "") + '" data-k="' + k + '"><button class="acchead" aria-expanded="' + open + '"><span class="accd">' + fmtDay(k) + '</span><span class="accn">' + ws.length + '種目</span><span class="accarrow">▼</span></button>' +
+      '<div class="accbody" style="display:' + (open ? "block" : "none") + ';"><div class="rlist">' + ws.map(w => esc(w.name) + " " + esc(wText(w))).join("<br>") + '</div><button class="openday" data-k="' + k + '">この日の記録を開く・直す</button></div></div>';
+  }).join("") : '<div class="chart-empty">まだ筋トレの記録がありません</div>';
+  box.querySelectorAll(".acchead").forEach(h => h.onclick = () => {   // 日付を押すと、中身が開く(もう一度押すと閉じる)
+    const card = h.closest(".recent"), k = card.dataset.k, body = card.querySelector(".accbody");
+    const open = body.style.display === "none";
+    body.style.display = open ? "block" : "none";
+    card.classList.toggle("open", open);
+    h.setAttribute("aria-expanded", String(open));
+    if (open) openRecent.add(k); else openRecent.delete(k);
+  });
+  box.querySelectorAll(".openday").forEach(bt => bt.onclick = () => goTabOn("workout", bt.dataset.k));
   renderCustomList();
 }
 
@@ -1107,7 +1141,7 @@ function renderCalendar() {
     const dots = [];
     if (hasWorkout(key)) { dots.push("wk"); nWk++; }
     if ((r.meals || []).length) { dots.push("ml"); nMeal++; }
-    if (r.weight || r.fat || (r.sizes && Object.keys(r.sizes).length)) dots.push("bd");
+    if (r.weight || r.fat || (r.sizes && Object.keys(r.sizes).length) || r.bowel === true || r.bowel === false) dots.push("bd");
     if (r.sleep) dots.push("sl");
     if (ph.length) dots.push("ph");
     if (isDone(key)) nRec++;
@@ -1567,13 +1601,14 @@ function renderDetail() {
   if (tiles.length) html += '<div class="dsum">' + tiles.map(x => '<div class="tile ' + x[4] + '"><span class="ti">' + x[0] + "</span><b>" + esc(x[1]) + "<small>" + x[2] + "</small></b><em>" + x[3] + "</em></div>").join("") + "</div>";
 
   // 2) 身体(前回との差つき)
-  if (r.weight || r.fat || sizes.length) {
+  if (r.weight || r.fat || sizes.length || r.bowel === true || r.bowel === false) {
     const items = [];
     if (r.weight) items.push({ k: "weight", label: "体重", v: r.weight, unit: "kg", cls: "blue" });
     if (r.fat) items.push({ k: "fat", label: "体脂肪", v: r.fat, unit: "%", cls: "orange" });
     sizes.forEach(z => items.push({ k: z.k, label: z.label, v: r.sizes[z.k], unit: "cm", cls: "green" }));
+    if (r.bowel === true || r.bowel === false) items.push({ label: "🚽 お通じ", v: r.bowel ? "あり" : "なし", unit: "", cls: "green" });
     html += sec("🧍", "身体", "c-body", '<div class="mgrid">' + items.map(it => {
-      const last = lastMetric(it.k, detailDate);
+      const last = it.k ? lastMetric(it.k, detailDate) : null;
       let d = "";
       if (last) { const diff = parseFloat(it.v) - last.v; d = "<i>前回比 " + (diff > 0 ? "+" : diff < 0 ? "−" : "±") + Math.abs(diff).toFixed(1) + it.unit + "</i>"; }
       return '<div class="mt ' + it.cls + '"><em>' + it.label + "</em><b>" + esc(it.v) + "<small>" + it.unit + "</small></b>" + d + "</div>";
@@ -1884,7 +1919,7 @@ const MEAL_TYPES = ["朝食", "昼食", "夕食", "間食"];
 let mealDate = dkey(new Date());
 let mealType = (() => { const h = new Date().getHours(); return h < 10 ? "朝食" : h < 15 ? "昼食" : h < 21 ? "夕食" : "間食"; })();
 const shiftDay = (key, n) => { const [y, m, d] = key.split("-").map(Number); return dkey(new Date(y, m - 1, d + n)); };
-const isEmptyRec = r => !(r.rest || r.weight || r.fat || r.sleep || (r.workouts && r.workouts.length) || (r.sizes && Object.keys(r.sizes).length) || (r.meals && r.meals.length));
+const isEmptyRec = r => !(r.rest || r.bowel === true || r.bowel === false || r.weight || r.fat || r.sleep || (r.workouts && r.workouts.length) || (r.sizes && Object.keys(r.sizes).length) || (r.meals && r.meals.length));
 
 const num = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
 const r1 = v => Math.round(v * 10) / 10;
@@ -2368,6 +2403,23 @@ function buildBodySizeInputs() {
   document.getElementById("bSizeGrid").innerHTML = SIZES.map(z => '<div class="sz"><div class="mlabel">' + z.label + '</div><div class="mrow"><input type="number" id="bsize_' + z.k + '" step="0.1" inputmode="decimal" placeholder="0.0"><span class="unit">cm</span></div><div class="mprev" id="bsize_' + z.k + 'Prev"></div></div>').join("");
   SIZES.forEach(z => { document.getElementById("bsize_" + z.k).oninput = updateBodyPagePrev; });
 }
+function renderBowel() {   // お通じ: ボタンの表示と、直近7日のまとめ
+  const r = records[bodyDate] || {};
+  document.querySelectorAll("#bowelBtns button").forEach(b => b.classList.toggle("on", (b.dataset.v === "yes" && r.bowel === true) || (b.dataset.v === "no" && r.bowel === false)));
+  let y = 0, n = 0;
+  const [yy, mm, dd] = bodyDate.split("-").map(Number);
+  for (let i = 0; i < 7; i++) { const v = (records[dkey(new Date(yy, mm - 1, dd - i))] || {}).bowel; if (v === true) y++; else if (v === false) n++; }
+  document.getElementById("bowelNote").textContent = "直近7日: あり " + y + "日 / なし " + n + "日 / 未記録 " + (7 - y - n) + "日";
+}
+function setBowel(v) {   // ボタンを押すと、その場で保存(同じボタンをもう一度押すと、記録を消す)
+  const r = records[bodyDate] || (records[bodyDate] = {});
+  let msg;
+  if (r.bowel === v) { delete r.bowel; msg = "🚽 お通じの記録を消しました"; } else { r.bowel = v; msg = "🚽 お通じ: " + (v ? "あり" : "なし") + " を記録しました"; }
+  if (isEmptyRec(r)) delete records[bodyDate];
+  saveAll(records);
+  toast(msg);
+  renderBowel();   // 体重などの入力途中の数字が消えないよう、ここだけ更新する
+}
 function renderBody() {
   document.getElementById("bodyDate").textContent = fmtDay(bodyDate);
   const r = records[bodyDate] || {};
@@ -2375,6 +2427,7 @@ function renderBody() {
   document.getElementById("bFat").value = r.fat || "";
   SIZES.forEach(z => { document.getElementById("bsize_" + z.k).value = (r.sizes || {})[z.k] || ""; });
   updateBodyPagePrev();
+  renderBowel();
   renderGoal();
   renderChart("chartCard");
 }
@@ -2819,6 +2872,7 @@ document.getElementById("bodyNext").onclick = () => { bodyDate = shiftDay(bodyDa
 document.getElementById("bWeight").oninput = updateBodyPagePrev;
 document.getElementById("bFat").oninput = updateBodyPagePrev;
 document.getElementById("saveBody").onclick = saveBody;
+document.querySelectorAll("#bowelBtns button").forEach(b => b.onclick = () => setBowel(b.dataset.v === "yes"));
 document.getElementById("gSave").onclick = saveGoalForm;
 document.getElementById("gCancel").onclick = () => { document.getElementById("goalForm").style.display = "none"; };
 ["gTarget", "gStart", "gDeadline"].forEach(id => { document.getElementById(id).oninput = updateGoalWarn; });
