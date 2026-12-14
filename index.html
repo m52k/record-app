@@ -384,6 +384,19 @@
   .togglehead .tarrow { font-size: calc(12px * var(--fs, 1)); transition: transform .2s; }
   .togglehead.open .tarrow { transform: rotate(180deg); }
   .logbody { margin-top: 10px; }
+  /* ---- 設定・バックアップ ---- */
+  #setBtn { position: absolute; left: 2px; top: 50%; transform: translateY(-50%); min-width: 44px; height: 36px; border-radius: 18px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #fff; font-size: 18px; padding: 0 10px; }
+  #setBtn.warn::after { content: ""; position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: #ff5a5a; border: 2px solid #0b1020; }
+  .bkinfo { background: #f3f5f8; border-radius: 12px; padding: 10px 12px; font-size: calc(14px * var(--fs, 1)); line-height: 1.7; color: #333; margin-top: 10px; }
+  .bkinfo.warn { background: #fff3e0; color: #8a5a00; }
+  .bkh { font-weight: 800; margin-top: 18px; font-size: calc(16px * var(--fs, 1)); color: #222; }
+  .sheetbtn { display: block; width: 100%; margin-top: 10px; padding: 13px; border-radius: 12px; border: 1px solid #cdd8ec; background: #f4f8ff; color: #1b4f99; font-weight: 800; font-size: calc(16px * var(--fs, 1)); }
+  .sheetbtn.main { background: #2a7de1; border-color: #2a7de1; color: #fff; }
+  .sheetbtn.danger { background: #fdeeee; border-color: #f2c4c0; color: #b03a2e; }
+  .bkmode { margin-top: 10px; font-size: calc(14px * var(--fs, 1)); line-height: 1.6; }
+  .bkmode label { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; color: #222; font-size: inherit; }
+  .bkmode input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; }
+  html[data-nophoto] #tabbar [data-tab="photo"], html[data-nophoto] .lg-ph { display: none; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -489,6 +502,7 @@
 <div id="calendar">
   <div class="apphead">
     <h1>からだ記録</h1>
+    <button id="setBtn" aria-label="設定とバックアップ">⚙️</button>
     <button id="fsBtn" aria-label="文字の大きさを変える">Aa</button>
   </div>
   <div class="calcard" id="calCard">
@@ -503,7 +517,7 @@
     <div class="calstat" id="calStat"></div>
     <div id="grid"></div>
     <div class="callegend">
-      <span><i class="d wk"></i>筋トレ</span><span><i class="d ml"></i>食事</span><span><i class="d bd"></i>身体</span><span><i class="d sl"></i>睡眠</span><span><i class="d ph"></i>写真</span><span>🏆 自己ベスト</span><span>😴 休養日</span>
+      <span><i class="d wk"></i>筋トレ</span><span><i class="d ml"></i>食事</span><span><i class="d bd"></i>身体</span><span><i class="d sl"></i>睡眠</span><span class="lg-ph"><i class="d ph"></i>写真</span><span>🏆 自己ベスト</span><span>😴 休養日</span>
     </div>
   </div>
 </div>
@@ -813,6 +827,10 @@
 <div id="toast"></div>
 
 <script>
+// ★ 写真の機能(写真タブ・カレンダーの写真・詳細の写真)を使うか。いまは使わないので false。
+//    使いたくなったら true にすると、元どおりに戻ります。(すでに保存した写真は消えずに残っています)
+const SHOW_PHOTO = false;
+if (!SHOW_PHOTO) document.documentElement.setAttribute("data-nophoto", "1");
 // ---- 身体サイズの項目(ここを書き換えると項目が変わります) ----
 const SIZES = [
   { k: "chest", label: "胸囲", color: "#16a085" },
@@ -909,7 +927,7 @@ function fmtSleep(min) {
 
 // ---- 集計(連続記録・週の達成・累計) ----
 let photoMap = {};   // 日付 -> [{full, thumb}, ...](写真はIndexedDBに保存)
-const isDone = key => !!records[key] || !!(photoMap[key] && photoMap[key].length);
+const isDone = key => !!records[key] || (SHOW_PHOTO && !!(photoMap[key] && photoMap[key].length));
 const hasWorkout = key => !!(records[key] && records[key].workouts && records[key].workouts.length);
 
 // 連続記録日数。今日まだ記録していなくても、昨日までの連続は「まだ生きている」扱い
@@ -1135,7 +1153,7 @@ function renderCalendar() {
     const key = ymd(y, m, d);
     const dow = (firstDow + d - 1) % 7;
     const r = records[key] || {};
-    const ph = photoMap[key] || [];
+    const ph = SHOW_PHOTO ? (photoMap[key] || []) : [];
     const isToday = today.getFullYear() === y && today.getMonth() === m && today.getDate() === d;
     const cell = document.createElement("div");
     cell.className = "day" + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
@@ -1594,7 +1612,7 @@ function goTabOn(tab, date) {   // 指定した日付のまま、入力するペ
 function renderDetail() {
   document.getElementById("dTitle").textContent = fmtDay(detailDate);
   const r = records[detailDate] || {};
-  const ws = r.workouts || [], meals = r.meals || [], ph = photoMap[detailDate] || [];
+  const ws = r.workouts || [], meals = r.meals || [], ph = SHOW_PHOTO ? (photoMap[detailDate] || []) : [];
   const t = mealSums(meals);
   const sizes = SIZES.filter(z => (r.sizes || {})[z.k]);
   const sec = (ic, title, cls, body, sub) => '<div class="dcard ' + cls + '"><div class="dhead"><span>' + ic + "</span>" + title + (sub ? '<span class="dsub">' + sub + "</span>" : "") + "</div>" + body + "</div>";
@@ -1679,7 +1697,7 @@ function renderDetail() {
   box.querySelectorAll(".dphotos img").forEach(im => im.onclick = () => openLightbox([{ src: ph[Number(im.dataset.i)].full, label: "" }]));
   const go = [["workout", "💪 筋トレ"], ["meal", "🍚 食事"], ["body", "🧍 身体"], ["sleep", "🌙 睡眠"], ["photo", "📷 写真"]];
   const gb = document.getElementById("dGo");
-  gb.innerHTML = go.map(g => '<button class="chip" data-t="' + g[0] + '">' + g[1] + "</button>").join("");
+  gb.innerHTML = go.filter(g => SHOW_PHOTO || g[0] !== "photo").map(g => '<button class="chip" data-t="' + g[0] + '">' + g[1] + "</button>").join("");
   gb.querySelectorAll(".chip").forEach(b => b.onclick = () => goTabOn(b.dataset.t, detailDate));
 }
 
@@ -2782,6 +2800,128 @@ function openCopySheet(kind) {   // kind: "workout"(筋トレ) / "meal"(食事)
   stepList();
 }
 
+// ---- バックアップ(書き出し・読み込み) ----
+// 記録は、この端末のブラウザの中だけに入っています。ファイルに書き出しておくと、機種変更や消去のときに戻せます。
+const photoCount = () => Object.values(photoMap).reduce((a, l) => a + l.length, 0);
+const BK_KEY = "lastBackup";
+function lastBackupDate() { try { return localStorage.getItem(BK_KEY) || ""; } catch (e) { return ""; } }
+function markBackup() { try { localStorage.setItem(BK_KEY, dkey(new Date())); } catch (e) {} updateBackupBadge(); }
+function needBackup() {   // 記録が3日分以上あって、2週間以上バックアップしていないとき
+  if (Object.keys(records).length < 3) return false;
+  const last = lastBackupDate();
+  return !last || -daysUntil(last) > 14;
+}
+function updateBackupBadge() { document.getElementById("setBtn").classList.toggle("warn", needBackup()); }
+function downloadBlob(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+}
+async function exportBackup(withPhotos, share) {
+  // 安全のため、写真解析のAPIキーは入れない
+  const data = { records, weeklyGoal, plan: loadPlan(), bodyGoals, customExercises: customEx, customMeals, prefs: { fontScale: document.documentElement.getAttribute("data-fs") || "std", setMode } };
+  const parts = ['{"app":"body-record","version":1,"exportedAt":' + JSON.stringify(new Date().toISOString()) + ',"data":' + JSON.stringify(data) + ',"photos":{'];
+  if (withPhotos) Object.keys(photoMap).filter(k => photoMap[k].length).forEach((k, i) => parts.push((i ? "," : "") + JSON.stringify(k) + ":" + JSON.stringify(photoMap[k])));
+  parts.push("}}");
+  const blob = new Blob(parts, { type: "application/json" });
+  const name = "body-record-backup-" + dkey(new Date()) + ".json";
+  if (share) {
+    const file = new File([blob], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "からだ記録のバックアップ" }); markBackup(); toast("📤 バックアップを共有しました"); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    toast("この端末では共有が使えないので、ファイルに保存します");
+  }
+  downloadBlob(blob, name);
+  markBackup();
+  toast("💾 バックアップを保存しました(ダウンロードに入ります)");
+}
+function parseBackup(text) {   // ファイルの中身を調べる。正しくなければ null
+  let o;
+  try { o = JSON.parse(text); } catch (e) { return null; }
+  if (!o || o.app !== "body-record" || !o.data || typeof o.data.records !== "object" || o.data.records === null || Array.isArray(o.data.records)) return null;
+  if (typeof o.version === "number" && o.version > 1) return null;
+  return o;
+}
+function mergeRecord(cur, inc) {   // 同じ日が両方にあるときは、今あるものを残して、ないものだけ足す
+  ["weight", "fat", "sleep", "bed", "wake", "sizes", "bowel", "rest"].forEach(k => { if ((cur[k] === undefined || cur[k] === "") && inc[k] !== undefined) cur[k] = inc[k]; });
+  if (!(cur.workouts && cur.workouts.length) && inc.workouts && inc.workouts.length) cur.workouts = inc.workouts;
+  if (!(cur.meals && cur.meals.length) && inc.meals && inc.meals.length) cur.meals = inc.meals;
+}
+async function applyImport(obj, mode) {   // mode: "merge"(足す) / "replace"(置き換える)
+  const d = obj.data, inRec = d.records, inPh = obj.photos || {}, hasPh = Object.keys(inPh).length > 0;
+  const inEx = Array.isArray(d.customExercises) ? d.customExercises.filter(c => c && c.name && c.part) : [];
+  const inMeals = Array.isArray(d.customMeals) ? d.customMeals.filter(c => c && c.name) : [];
+  const inGoals = { current: (d.bodyGoals && d.bodyGoals.current) || null, history: (d.bodyGoals && Array.isArray(d.bodyGoals.history)) ? d.bodyGoals.history : [] };
+  if (mode === "replace") {
+    records = inRec;
+    if (typeof d.weeklyGoal === "number") { weeklyGoal = d.weeklyGoal; saveGoal(weeklyGoal); }
+    if (d.plan) savePlan(d.plan);
+    bodyGoals = inGoals;
+    customEx = inEx; customMeals = inMeals;
+    if (d.prefs && ["std", "large", "xl"].includes(d.prefs.fontScale)) { applyFontScale(d.prefs.fontScale); try { localStorage.setItem("fontScale", d.prefs.fontScale); } catch (e) {} }
+    if (hasPh) {   // ファイルに写真が入っているときだけ、写真も置き換える
+      for (const k of Object.keys(photoMap)) if (!inPh[k]) await writePhotos(k, []);
+      photoMap = {};
+      for (const k of Object.keys(inPh)) { photoMap[k] = inPh[k]; await writePhotos(k, inPh[k]); }
+    }
+  } else {
+    Object.keys(inRec).forEach(k => { if (!records[k]) records[k] = inRec[k]; else mergeRecord(records[k], inRec[k]); });
+    inEx.forEach(c => { if (!customEx.some(o => o.name === c.name)) customEx.push(c); });
+    inMeals.forEach(c => { if (!customMeals.some(o => o.name === c.name)) customMeals.push(c); });
+    if (!bodyGoals.current && inGoals.current) bodyGoals.current = inGoals.current;
+    inGoals.history.forEach(h => { if (!bodyGoals.history.some(o => o.achievedAt === h.achievedAt && o.target === h.target)) bodyGoals.history.push(h); });
+    if (!loadPlan() && d.plan) savePlan(d.plan);
+    for (const k of Object.keys(inPh)) {
+      const cur = photoMap[k] || [], add = inPh[k].filter(ph => !cur.some(c => c.thumb === ph.thumb));
+      if (add.length) { photoMap[k] = cur.concat(add).slice(0, MAX_PHOTOS); await writePhotos(k, photoMap[k]); }
+    }
+  }
+  saveAll(records); saveCustomEx(); rebuildParts(); saveCustomMeals(); saveBodyGoals();
+  setPart(currentPart); onExerciseChange();
+  updateBackupBadge();
+  goTab(currentTab);
+}
+function openSettings() {
+  const last = lastBackupDate();
+  const body = '<div class="bkinfo">いまのデータ: 記録 <b>' + Object.keys(records).length + "日分</b>" + ((SHOW_PHOTO || photoCount()) ? " ・ 写真 <b>" + photoCount() + "枚</b>" : "") + "<br>最後のバックアップ: <b>" + (last ? ymdLabel(last) : "まだありません") + "</b></div>" +
+    (needBackup() ? '<div class="bkinfo warn">⚠️ しばらくバックアップしていません。記録が消えたときに戻せるよう、保存しておきましょう。</div>' : "") +
+    '<div class="bkh">💾 バックアップを保存する</div>' +
+    '<div class="photo-note" style="color:#5a6272;">記録は、このスマホのブラウザの中だけに入っています。機種変更や、ブラウザのデータ削除で消えることがあります。ときどきファイルに保存しておくと安心です。(写真解析のAPIキーは、安全のため入りません)</div>' +
+    (photoCount() ? '<label style="display:flex;align-items:center;gap:8px;font-size:inherit;"><input type="checkbox" id="bkPhotos" style="width:auto;margin:0;"' + (photoCount() ? " checked" : "") + '> 写真も含める(ファイルが大きくなります)</label>' : "") +
+    '<button class="sheetbtn main" id="bkSave">💾 ファイルに保存する</button>' +
+    (navigator.canShare ? '<button class="sheetbtn" id="bkShare">📤 共有して保存する(Googleドライブ・LINEなど)</button>' : "") +
+    '<div class="bkh">📥 バックアップから戻す</div>' +
+    '<div class="photo-note" style="color:#5a6272;">保存したバックアップのファイルを選ぶと、記録を戻せます。</div>' +
+    '<input type="file" id="bkFile" accept="application/json,.json" hidden>' +
+    '<button class="sheetbtn" id="bkPick">📂 ファイルを選ぶ</button><div id="bkImport"></div>';
+  showSheet("⚙️ 設定・バックアップ", body, [{ label: "閉じる", fn: closeSheet }]);
+  document.getElementById("bkSave").onclick = () => exportBackup((document.getElementById("bkPhotos") || {}).checked === true, false).then(() => { closeSheet(); });
+  const sh = document.getElementById("bkShare");
+  if (sh) sh.onclick = () => exportBackup((document.getElementById("bkPhotos") || {}).checked === true, true).then(() => { closeSheet(); });
+  document.getElementById("bkPick").onclick = () => document.getElementById("bkFile").click();
+  document.getElementById("bkFile").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    const obj = parseBackup(await f.text());
+    const box = document.getElementById("bkImport");
+    if (!obj) { box.innerHTML = '<div class="bkinfo warn">このファイルは、からだ記録のバックアップではないようです。保存したバックアップのファイル(.json)を選んでください。</div>'; return; }
+    const days = Object.keys(obj.data.records).sort(), pc = Object.values(obj.photos || {}).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0);
+    box.innerHTML = '<div class="bkinfo">このファイルの内容:<br>記録 <b>' + days.length + "日分</b>" + (days.length ? "(" + ymdLabel(days[0]) + " 〜 " + ymdLabel(days[days.length - 1]) + ")" : "") + " ・ 写真 <b>" + pc + "枚</b><br>保存した日時: " + esc(String(obj.exportedAt || "").slice(0, 10)) + "</div>" +
+      '<div class="bkmode"><label><input type="radio" name="bkMode" value="merge" checked><span><b>今のデータに足す</b>(おすすめ)<br>今ある記録は消さずに、ない日だけ足します。</span></label>' +
+      '<label><input type="radio" name="bkMode" value="replace"><span><b>すべて置き換える</b><br>今の記録は消えて、ファイルの内容になります。写真は、ファイルに入っているときだけ置き換えます。</span></label></div>' +
+      '<button class="sheetbtn main" id="bkDo">この内容で戻す</button>';
+    document.getElementById("bkDo").onclick = async () => {
+      const mode = document.querySelector('input[name="bkMode"]:checked').value;
+      if (mode === "replace" && !confirm("今の記録(" + Object.keys(records).length + "日分)は消えて、ファイルの内容(" + days.length + "日分)に置き換わります。よろしいですか?")) return;
+      try { await applyImport(obj, mode); closeSheet(); toast("📥 バックアップから戻しました"); }
+      catch (err) { alert("戻す途中で問題が起きました: " + (err && err.message ? err.message : err)); }
+    };
+  };
+}
+
 // ---- イベント登録 ----
 document.getElementById("prev").onclick = () => shiftMonth(-1);
 document.getElementById("next").onclick = () => shiftMonth(1);
@@ -2795,6 +2935,7 @@ function applyFontScale(v) {
   try { v = localStorage.getItem("fontScale") || "std"; } catch (e) {}
   applyFontScale(FS_ORDER.includes(v) ? v : "std");
 })();
+document.getElementById("setBtn").onclick = openSettings;
 document.getElementById("fsBtn").onclick = () => {   // 押すたびに、ふつう → 大きめ → 特大 に切り替える
   const cur = document.documentElement.getAttribute("data-fs") || "std";
   const next = FS_ORDER[(FS_ORDER.indexOf(cur) + 1) % FS_ORDER.length];
@@ -2912,6 +3053,7 @@ setPart(PARTS[0].key);
 buildBodySizeInputs();
 onExerciseChange();
 goTab("top");
+updateBackupBadge();
 loadPhotos().then(m => { photoMap = m; renderCalendar(); });   // 写真は読み込めたら表示を更新
 </script>
 </body>
