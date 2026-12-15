@@ -288,22 +288,7 @@
   .wkrow.rest .wd { color: #8a86b8; }
   .day.rest { background: #f1efff; }
   /* ---- 量の入力 ---- */
-  .multrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .multin { display: flex; align-items: center; gap: 4px; margin: 0; font-size: calc(17px * var(--fs, 1)); color: #333; }
-  .multin input { width: 86px; margin: 0; text-align: center; font-size: calc(17px * var(--fs, 1)); padding: 8px; }
   #menuList .mealrow button.amt { background: #fff; border: 1px solid #cdd5e3; color: #445; border-radius: 8px; padding: 9px 10px; font-size: calc(15px * var(--fs, 1)); }
-  #amtSheet { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: flex-end; justify-content: center; z-index: 25; }
-  #amtSheet.show { display: flex; }
-  #amtSheet .sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; box-sizing: border-box; max-height: 92vh; overflow-y: auto; }
-  #amtSheet .shead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: calc(17px * var(--fs, 1)); }
-  #amtClose { width: 32px; height: 32px; border: none; border-radius: 50%; background: #f0f1f4; font-size: calc(15px * var(--fs, 1)); padding: 0; flex-shrink: 0; }
-  #amtSheet .ssub2 { font-size: calc(14px * var(--fs, 1)); color: #5a6272; margin-top: 2px; }
-  .amtrow { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
-  .amtrow input { flex: 1; margin: 0; font-size: 26px; font-weight: bold; text-align: center; height: 52px; }
-  .amtrow .seg { margin: 0; flex-shrink: 0; }
-  .amtprev { margin-top: 14px; padding: 12px; background: #f3f8f5; border-radius: 12px; text-align: center; font-size: calc(15px * var(--fs, 1)); color: #444; line-height: 1.7; }
-  .amtprev b { font-size: 26px; color: #14705a; }
-  #amtAdd:disabled { background: #b9c4d3 !important; }
   /* ---- 修正・コピーの入力画面 ---- */
   .pillbtn { display: block; width: 100%; margin: 8px 0 12px; padding: 11px; border-radius: 14px; border: 1px solid rgba(255,255,255,.38); background: rgba(255,255,255,.14); color: #fff; font-size: calc(15px * var(--fs, 1)); font-weight: bold; }
   #fSheet { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: flex-end; justify-content: center; z-index: 25; }
@@ -397,6 +382,20 @@
   .bkmode label { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; color: #222; font-size: inherit; }
   .bkmode input { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; }
   html[data-nophoto] #tabbar [data-tab="photo"], html[data-nophoto] .lg-ph { display: none; }
+  .amtbox { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .amtlabel { font-weight: 800; font-size: calc(16px * var(--fs, 1)); color: #3f4555; }
+  .amtbox input { flex: 1; margin: 0; height: 54px; text-align: center; font-size: 26px; font-weight: 800; }
+  .amtunit { min-width: 46px; font-weight: 800; font-size: calc(18px * var(--fs, 1)); color: #3f4555; }
+  .amthint { font-size: calc(13px * var(--fs, 1)); color: #5a6272; margin-top: 4px; }
+  .mtype.skipped { background: #eceff4; border-style: dashed; color: #5f6676; }
+  .mtype.skipped small { color: #5f6676; font-weight: 800; }
+  .mtype.on.skipped { background: #6b7384; border-color: #6b7384; color: #fff; }
+  .mtype.on.skipped small { color: #e6e9ef; }
+  .skipbox { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 12px; border-radius: 12px; background: #f3f5f8; font-size: calc(15px * var(--fs, 1)); font-weight: 700; color: #333; }
+  .skipbox input { width: 24px; height: 24px; margin: 0; flex-shrink: 0; }
+  .skipbox.on { background: #fff3e0; color: #8a5a00; }
+  .skipbox.dis { opacity: .55; }
+  .skipnote { font-size: calc(13px * var(--fs, 1)); color: #5a6272; margin-top: 4px; line-height: 1.5; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -605,6 +604,8 @@
     <div class="inhead">✏️ 食事を記録する</div>
     <div class="mlabel">① どの食事に追加する?(下の数字はその食事の合計)</div>
     <div class="mtypes" id="mealTypes"></div>
+    <label class="skipbox" id="skipBox"><input type="checkbox" id="skipChk"><span id="skipText">朝食は食べなかった(食事なし)</span></label>
+    <div class="skipnote" id="skipNote"></div>
     <div class="mlabel" style="margin-top:16px;">② 追加のしかた</div>
     <div class="seg" id="mealModes" style="margin-top:6px;">
       <button data-mode="menu" class="on">🍽 メニュー</button>
@@ -617,12 +618,12 @@
       <div class="searchrow" style="margin-top:10px;"><input type="text" id="menuSearch" placeholder="🔍 メニューを検索(例: ご飯、鮭)"><button type="button" id="menuSearchClear" aria-label="入力を消す" style="display:none;">✕</button></div>
       <label class="pdlabel">種類<select id="menuCatSel"></select></label>
       <label class="pdlabel">メニュー<select id="menuItemSel"></select></label>
-      <div class="mlabel" style="margin-top:12px;">量(いつもの量なら×1・数字でも入力できます)</div>
-      <div class="multrow">
-        <div class="chips parts" id="menuMult"></div>
-        <label class="multin">×<input type="number" id="multInput" step="0.1" min="0" inputmode="decimal" value="1"></label>
+      <div class="amtbox">
+        <div class="amtlabel">量</div>
+        <input type="number" id="multInput" step="any" min="0" inputmode="decimal" value="1">
+        <div class="amtunit" id="amtUnitLabel">倍</div>
       </div>
-      <div class="photo-note" style="margin-top:6px;">品ごとの「量」ボタンを押すと、グラム(g)・ml でも入力できます。</div>
+      <div class="amthint" id="amtHint"></div>
       <div id="menuList"></div>
       <div class="photo-note">※ 一般的な目安の数値です(商品や調理法で変わります)。「手入力」で保存した自分のメニューは「★マイメニュー」に出ます。</div>
     </div>
@@ -798,21 +799,6 @@
     <div id="cText"></div>
     <div class="creward" id="cReward"></div>
     <button id="cClose" style="width:100%;font-size: calc(17px * var(--fs, 1));padding:12px;">閉じる</button>
-  </div>
-</div>
-
-<div id="amtSheet">
-  <div class="sheet" id="amtBox">
-    <div class="shead"><b id="amtName"></b><button id="amtClose" aria-label="閉じる">✕</button></div>
-    <div class="ssub2" id="amtTarget"></div>
-    <div class="mlabel" style="margin-top:12px;">量を数字で入力</div>
-    <div class="amtrow">
-      <input type="number" id="amtVal" step="any" min="0" inputmode="decimal">
-      <div class="seg" id="amtUnit"></div>
-    </div>
-    <div class="chips" id="amtQuick" style="margin-top:10px;"></div>
-    <div class="amtprev" id="amtPrev"></div>
-    <button id="amtAdd" style="width:100%;font-size: 18px;padding:13px;margin-top:12px;border:none;border-radius:12px;background:#2a7de1;color:#fff;">この量で追加</button>
   </div>
 </div>
 
@@ -1615,6 +1601,7 @@ function renderDetail() {
   const ws = r.workouts || [], meals = r.meals || [], ph = SHOW_PHOTO ? (photoMap[detailDate] || []) : [];
   const t = mealSums(meals);
   const sizes = SIZES.filter(z => (r.sizes || {})[z.k]);
+  const sk = MEAL_TYPES.filter(t => (r.skipped || []).includes(t));   // 食事なしにした食事
   const sec = (ic, title, cls, body, sub) => '<div class="dcard ' + cls + '"><div class="dhead"><span>' + ic + "</span>" + title + (sub ? '<span class="dsub">' + sub + "</span>" : "") + "</div>" + body + "</div>";
   const nutShort = x => {
     const L = { protein: "P", fat: "F", carbs: "C", fiber: "繊維", salt: "塩" };
@@ -1685,7 +1672,10 @@ function renderDetail() {
         rows.map(x => '<div class="mi"><div class="mit"><span>' + esc(x.name) + "</span><b>" + (x.kcal ? esc(x.kcal) + "<small>kcal</small>" : "") + "</b></div>" +
           (nutShort(x) ? '<div class="mn">' + nutShort(x) + "</div>" : "") + "</div>").join("") + "</div>";
     });
+    if (sk.length) b += '<div class="mmini" style="margin-top:8px;">食事なし: ' + sk.join("・") + "</div>";
     html += sec("🍚", "食事", "c-meal", b);
+  } else if (sk.length) {
+    html += sec("🍚", "食事", "c-meal", '<div class="dline">食事なし: ' + sk.join("・") + "</div>");
   }
 
   // 6) 写真(大きめに2列)
@@ -1952,7 +1942,7 @@ const MEAL_TYPES = ["朝食", "昼食", "夕食", "間食"];
 let mealDate = dkey(new Date());
 let mealType = (() => { const h = new Date().getHours(); return h < 10 ? "朝食" : h < 15 ? "昼食" : h < 21 ? "夕食" : "間食"; })();
 const shiftDay = (key, n) => { const [y, m, d] = key.split("-").map(Number); return dkey(new Date(y, m - 1, d + n)); };
-const isEmptyRec = r => !(r.rest || r.bowel === true || r.bowel === false || r.weight || r.fat || r.sleep || (r.workouts && r.workouts.length) || (r.sizes && Object.keys(r.sizes).length) || (r.meals && r.meals.length));
+const isEmptyRec = r => !((r.skipped && r.skipped.length) || r.rest || r.bowel === true || r.bowel === false || r.weight || r.fat || r.sleep || (r.workouts && r.workouts.length) || (r.sizes && Object.keys(r.sizes).length) || (r.meals && r.meals.length));
 
 const num = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
 const r1 = v => Math.round(v * 10) / 10;
@@ -1984,8 +1974,14 @@ function macroHtml(t) {   // たんぱく質・脂質・炭水化物の割合バ
 function renderMeal() {
   document.getElementById("mealDate").textContent = fmtDay(mealDate);
   const meals = (records[mealDate] || {}).meals || [];
+  const rr = records[mealDate];
+  if (rr && rr.skipped) {   // 食事の記録がある食事は、「食事なし」の印を外す
+    const keep = rr.skipped.filter(t => !meals.some(m => m.type === t));
+    if (keep.length !== rr.skipped.length) { if (keep.length) rr.skipped = keep; else delete rr.skipped; saveAll(records); }
+  }
+  const sk = MEAL_TYPES.filter(t => ((records[mealDate] || {}).skipped || []).includes(t));   // 食事なしにした食事
   const kc0 = meals.reduce((a, x) => a + num(x.kcal), 0);
-  document.getElementById("mealLogCount").textContent = meals.length ? meals.length + "件" + (kc0 ? "・" + Math.round(kc0).toLocaleString() + "kcal" : "") : "なし";
+  document.getElementById("mealLogCount").textContent = [meals.length ? meals.length + "件" + (kc0 ? "・" + Math.round(kc0).toLocaleString() + "kcal" : "") : "", sk.length ? sk.join("・") + "なし" : ""].filter(Boolean).join(" ・ ") || "なし";
   applyLogOpen("mealLogToggle", "mealLogBody", mealLogOpen);
   const kcalOf = rows => rows.reduce((a, x) => a + num(x.kcal), 0);
 
@@ -1993,9 +1989,19 @@ function renderMeal() {
   const chips = document.getElementById("mealTypes");
   chips.innerHTML = MEAL_TYPES.map(ty => {
     const k = kcalOf(meals.filter(x => x.type === ty));
-    return '<button class="mtype' + (ty === mealType ? " on" : "") + '" data-t="' + ty + '"><span>' + MEAL_ICON[ty] + "</span>" + ty + "<small>" + (k ? Math.round(k) + "kcal" : "—") + "</small></button>";
+    const isSkip = sk.includes(ty);
+    return '<button class="mtype' + (ty === mealType ? " on" : "") + (isSkip ? " skipped" : "") + '" data-t="' + ty + '"><span>' + MEAL_ICON[ty] + "</span>" + ty + "<small>" + (isSkip ? "食事なし" : k ? Math.round(k) + "kcal" : "—") + "</small></button>";
   }).join("");
   chips.querySelectorAll(".mtype").forEach(c => c.onclick = () => { mealType = c.dataset.t; renderMeal(); renderAiResult(); });
+
+  // 「食事なし」のチェック(いま選んでいる食事について)
+  const hasHere = meals.some(m => m.type === mealType), skipHere = sk.includes(mealType);
+  document.getElementById("skipChk").checked = skipHere;
+  document.getElementById("skipChk").disabled = hasHere;
+  document.getElementById("skipText").textContent = mealType + "は食べなかった(食事なし)";
+  document.getElementById("skipBox").classList.toggle("on", skipHere);
+  document.getElementById("skipBox").classList.toggle("dis", hasHere);
+  document.getElementById("skipNote").textContent = hasHere ? "この食事には記録があるので、食事なしにはできません。" : (skipHere ? "食事なしにしています。食事を追加すると、この印は自動で外れます。" : "");
 
   // ② 追加のしかた(1つだけ表示)
   document.querySelectorAll("#mealModes button").forEach(b => b.classList.toggle("on", b.dataset.mode === mealMode));
@@ -2005,17 +2011,21 @@ function renderMeal() {
 
   // この日のまとめ
   const t = mealSums(meals);
+  const skNote = sk.length ? '<div class="msub" style="margin-top:6px;">' + sk.join("・") + "は食事なし</div>" : "";
   document.getElementById("mealSummary").innerHTML = meals.length
-    ? '<div class="card msum"><div class="msub">この日の合計</div><div class="mbig">' + (t.kcal ? Math.round(t.kcal).toLocaleString() + "<small>kcal</small>" : meals.length + "<small>件</small>") + "</div>" + macroHtml(t) + "</div>"
+    ? '<div class="card msum"><div class="msub">この日の合計</div><div class="mbig">' + (t.kcal ? Math.round(t.kcal).toLocaleString() + "<small>kcal</small>" : meals.length + "<small>件</small>") + "</div>" + macroHtml(t) + skNote + "</div>"
+    : sk.length ? '<div class="card msum"><div class="msub">この日の合計</div><div class="mbig">0<small>kcal</small></div>' + skNote + "</div>"
     : '<div class="card msum"><div class="chart-empty" style="padding:14px 0;">この日の食事はまだ記録されていません<br>下から追加しましょう</div></div>';
 
   // 食事の記録(区分ごと)
   const box = document.getElementById("mealList");
-  if (!meals.length) { box.innerHTML = ""; return; }
   let html = "";
   MEAL_TYPES.forEach(ty => {
     const rows = meals.map((x, i) => ({ x, i })).filter(o => o.x.type === ty);
-    if (!rows.length) return;
+    if (!rows.length) {   // 食事なしにした食事も、一覧に出す
+      if (sk.includes(ty)) html += '<div class="dcard c-meal"><div class="mgh"><span>' + MEAL_ICON[ty] + " " + ty + "</span><span>食事なし</span></div></div>";
+      return;
+    }
     const gk = kcalOf(rows.map(o => o.x));
     html += '<div class="dcard c-meal"><div class="mgh"><span>' + MEAL_ICON[ty] + " " + ty + "</span><span>" + (gk ? Math.round(gk) + "kcal" : "") + "</span></div>" +
       rows.map(o => {
@@ -2212,7 +2222,7 @@ const ALL_CAT = "🔍 すべて";
 let menuCat = null;   // 最初は「最近食べた」(なければ主食)
 let menuSelName = null;   // プルダウンで選んでいるメニューの名前
 let menuCatBefore = null;   // 検索を始める前に見ていた種類(検索の文字を消したら戻る)
-let menuMult = 1;
+let menuAmtFor = null;   // 量の欄が、どの品の分か(品を変えたら、いつもの量に戻す)
 function recentMeals() {   // これまでに記録した食事から、新しい順に重ならないものを12個
   const seen = new Set(), out = [];
   Object.keys(records).sort().reverse().forEach(k => {
@@ -2258,11 +2268,6 @@ function renderMealMenu() {
   const cs = document.getElementById("menuCatSel");   // 種類のプルダウン
   cs.innerHTML = cats.map(c => '<option value="' + esc(c) + '"' + (c === menuCat ? " selected" : "") + ">" + esc(c) + "</option>").join("");
   cs.onchange = () => { menuCat = cs.value; menuCatBefore = null; renderMealMenu(); };   // 検索の文字は消さない
-  const mBox = document.getElementById("menuMult");
-  mBox.innerHTML = [0.5, 1, 1.5, 2].map(m => '<button class="chip' + (m === menuMult ? " on" : "") + '" data-m="' + m + '">×' + m + "</button>").join("");
-  mBox.querySelectorAll(".chip").forEach(b => b.onclick = () => { menuMult = Number(b.dataset.m); document.getElementById("multInput").value = menuMult; renderMealMenu(); });
-  const mi = document.getElementById("multInput");
-  if (document.activeElement !== mi) mi.value = menuMult;   // 入力中は書き換えない
 
   const full = menuView();
   const is = document.getElementById("menuItemSel");   // メニューのプルダウン(選んだ1品を、下に大きく出す)
@@ -2273,15 +2278,28 @@ function renderMealMenu() {
   is.onchange = () => { menuSelName = full[Number(is.value)].name; renderMealMenu(); };
   if (full.length) menuSelName = full[si].name;
   const view = full.length ? [full[si]] : [];
+  // 量の欄(数字を入れる。g・ml がわかる品は、その単位。それ以外は「倍」)
+  const it0 = view[0] || null, ai = document.getElementById("multInput");
+  let mm = null;
+  if (it0) {
+    const ab = amountBase(it0.amount);
+    if (menuAmtFor !== it0.name && document.activeElement !== ai) { ai.value = ab ? ab.base : 1; menuAmtFor = it0.name; }
+    const v = parseFloat(ai.value);
+    mm = ab ? (v > 0 && v <= 100000 ? v / ab.base : null) : (v > 0 && v <= 50 ? v : null);
+    document.getElementById("amtUnitLabel").textContent = ab ? ab.unit : "倍";
+    document.getElementById("amtHint").textContent = ab ? "いつもの量: " + it0.amount : "いつもの量の何倍か(1 = いつもの量)";
+    ai.disabled = false;
+  } else { ai.disabled = true; document.getElementById("amtUnitLabel").textContent = ""; document.getElementById("amtHint").textContent = ""; }
+  const k = mm === null ? 0 : mm;
   const q = document.getElementById("menuSearch").value.trim();
   const searching = !!q;
   document.getElementById("menuSearchClear").style.display = searching ? "block" : "none";
   const list = document.getElementById("menuList");
   list.innerHTML = view.length ? view.map((it, i) => '<div class="pvcard"><div class="pvname">' + esc(it.name) + " <small>" + esc(it.amount || "") + "</small></div>" +
-    '<div class="pvkcal">' + Math.round(it.kcal * menuMult) + "<small>kcal</small></div>" +
-    '<div class="pvnut">たんぱく質 ' + r1(it.protein * menuMult) + "g ・ 脂質 " + r1(it.fat * menuMult) + "g ・ 炭水化物 " + r1(it.carbs * menuMult) + "g</div>" +
-    '<button class="pvadd add" data-i="' + i + '">＋ ' + MEAL_ICON[mealType] + " " + mealType + "に追加</button>" +
-    '<div class="pvsub"><button class="amt" data-a="' + i + '">⚖️ グラムなどで量を指定</button>' + (it.custom ? '<button data-ed="' + i + '">✏️ 編集</button>' : "") + "</div></div>").join("")
+    '<div class="pvkcal">' + (mm === null ? "—" : Math.round(it.kcal * k)) + "<small>kcal</small></div>" +
+    '<div class="pvnut">たんぱく質 ' + (mm === null ? "—" : r1(it.protein * k)) + "g ・ 脂質 " + (mm === null ? "—" : r1(it.fat * k)) + "g ・ 炭水化物 " + (mm === null ? "—" : r1(it.carbs * k)) + "g</div>" +
+    '<button class="pvadd add" data-i="' + i + '"' + (mm === null ? " disabled" : "") + '>＋ ' + MEAL_ICON[mealType] + " " + mealType + "に追加</button>" +
+    (it.custom ? '<div class="pvsub"><button data-ed="' + i + '">✏️ 編集</button></div>' : "") + "</div>").join("")
     : '<div class="chart-empty" style="padding:16px 8px;">' + (searching
       ? "「" + esc(q) + "」は、" + (menuCat === ALL_CAT ? "見つかりませんでした" : "「" + esc(menuCat) + "」の中に見つかりませんでした") +
         '<div class="goalbtns">' + (menuCat !== ALL_CAT ? '<button id="goAll">🔍 すべての種類から探す</button>' : "") + '<button class="main" id="goManual">✍️ 「' + esc(q) + "」を手入力で追加する</button></div>"
@@ -2292,8 +2310,7 @@ function renderMealMenu() {
   if (goAll) goAll.onclick = () => { menuCat = ALL_CAT; menuCatBefore = null; renderMealMenu(); };
   const goM = document.getElementById("goManual");
   if (goM) goM.onclick = () => goManual(q);
-  list.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => addMenuItem(view[Number(b.dataset.i)]));
-  list.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => openAmtSheet(view[Number(b.dataset.a)]));
+  list.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => addSelected(view[Number(b.dataset.i)]));
   list.querySelectorAll("button[data-ed]").forEach(b => b.onclick = () => editMyMenu(view[Number(b.dataset.ed)].ci));
   list.querySelectorAll("button[data-d]").forEach(b => b.onclick = () => {
     const it = view[Number(b.dataset.d)];
@@ -2302,7 +2319,7 @@ function renderMealMenu() {
   });
 }
 function addMenuItem(it, m, suffix) {   // メニューを、選んだ日・区分に記録する(量は倍率mで指定)
-  m = m || menuMult;
+  m = m || 1;
   if (suffix === undefined) suffix = m !== 1 ? " ×" + Number(m.toFixed(2)) : "";
   const r = records[mealDate] || (records[mealDate] = {});
   (r.meals = r.meals || []).push({
@@ -2314,60 +2331,18 @@ function addMenuItem(it, m, suffix) {   // メニューを、選んだ日・区�
   renderMeal();
 }
 
-// ---- 量を数字で入力する(g・ml・倍率) ----
+// ---- 量は、数字を入力して変える ----
 function amountBase(amount) {   // 「150g」「350ml」のように、グラムやmlが書いてある品だけ、その数字を基準にする
   if (!amount || amount.includes("さや付き")) return null;
   const m = amount.match(/(\d+(?:\.\d+)?)\s*(g|ml)/);
   return m ? { base: parseFloat(m[1]), unit: m[2] } : null;
 }
-let amtItem = null, amtUnit = "x";
-function amtMult() {   // 入力された量を、倍率に直す(入力が正しくなければ null)
-  const v = parseFloat(document.getElementById("amtVal").value);
-  if (!(v > 0) || v > 100000) return null;
-  if (amtUnit === "x") return v <= 50 ? v : null;
-  const ab = amountBase(amtItem.amount);
-  return ab ? v / ab.base : null;
-}
-function renderAmtSheet() {
-  const it = amtItem, ab = amountBase(it.amount);
-  const units = [["x", "倍"]].concat(ab ? [[ab.unit, ab.unit]] : []);
-  const seg = document.getElementById("amtUnit");
-  seg.innerHTML = units.map(u => '<button data-u="' + u[0] + '" class="' + (u[0] === amtUnit ? "on" : "") + '">' + u[1] + "</button>").join("");
-  seg.querySelectorAll("button").forEach(b => b.onclick = () => {
-    if (b.dataset.u === amtUnit) return;
-    const m = amtMult();   // 単位を変えても、同じ量のまま数字を入れ替える
-    amtUnit = b.dataset.u;
-    if (m !== null) document.getElementById("amtVal").value = amtUnit === "x" ? Number(m.toFixed(2)) : Math.round(m * ab.base * 10) / 10;
-    renderAmtSheet();
-  });
-  const quick = amtUnit === "x" ? [0.5, 1, 1.5, 2, 3] : [0.5, 1, 1.5, 2].map(k => Math.round(ab.base * k * 10) / 10);
-  const qb = document.getElementById("amtQuick");
-  qb.innerHTML = quick.map(q => '<button class="chip" data-q="' + q + '">' + (amtUnit === "x" ? "×" + q : q + amtUnit) + "</button>").join("");
-  qb.querySelectorAll(".chip").forEach(b => b.onclick = () => { document.getElementById("amtVal").value = b.dataset.q; renderAmtSheet(); });
-  const m = amtMult(), prev = document.getElementById("amtPrev");
-  document.getElementById("amtAdd").disabled = m === null;
-  prev.innerHTML = m === null ? "量を数字で入力してください" :
-    "<b>" + Math.round(it.kcal * m) + "</b> kcal<br>たんぱく質 " + r1(it.protein * m) + "g / 脂質 " + r1(it.fat * m) + "g / 炭水化物 " + r1(it.carbs * m) + "g<br>食物繊維 " + r1(it.fiber * m) + "g / 塩分 " + r1(it.salt * m) + "g";
-}
-function openAmtSheet(it) {
-  amtItem = it;
-  const ab = amountBase(it.amount);
-  amtUnit = ab ? ab.unit : "x";
-  document.getElementById("amtVal").value = ab ? ab.base : menuMult;   // 最初は、いつもの量(g や ml があればそれ)
-  document.getElementById("amtName").textContent = it.name + (it.amount ? "(" + it.amount + ")" : "");
-  document.getElementById("amtTarget").textContent = MEAL_ICON[mealType] + " " + mealType + "に追加します";
-  renderAmtSheet();
-  document.getElementById("amtSheet").classList.add("show");
-  const v = document.getElementById("amtVal"); v.focus(); v.select();
-}
-function closeAmtSheet() { document.getElementById("amtSheet").classList.remove("show"); }
-function addFromSheet() {
-  const m = amtMult();
-  if (m === null) return;
-  const val = Number(parseFloat(document.getElementById("amtVal").value).toFixed(2));
-  const suffix = amtUnit === "x" ? (m !== 1 ? " ×" + val : "") : " " + val + amtUnit;
-  addMenuItem(amtItem, m, suffix);
-  closeAmtSheet();
+function selectedMenuItem() { const full = menuView(); return full.find(x => x.name === menuSelName) || full[0] || null; }
+function addSelected(it) {   // 量の欄に入れた数字で、記録する
+  const ab = amountBase(it.amount), v = parseFloat(document.getElementById("multInput").value);
+  if (!(v > 0) || (!ab && v > 50) || (ab && v > 100000)) { toast("量を、正しい数字で入力してください"); return; }
+  const m = ab ? v / ab.base : v, val = Number(v.toFixed(2));
+  addMenuItem(it, m, m !== 1 ? (ab ? " " + val + ab.unit : " ×" + val) : "");
 }
 
 // ---- 種目の追加(記録の入力画面)と管理(筋トレページ) ----
@@ -2846,7 +2821,7 @@ function parseBackup(text) {   // ファイルの中身を調べる。正しく�
   return o;
 }
 function mergeRecord(cur, inc) {   // 同じ日が両方にあるときは、今あるものを残して、ないものだけ足す
-  ["weight", "fat", "sleep", "bed", "wake", "sizes", "bowel", "rest"].forEach(k => { if ((cur[k] === undefined || cur[k] === "") && inc[k] !== undefined) cur[k] = inc[k]; });
+  ["weight", "fat", "sleep", "bed", "wake", "sizes", "bowel", "rest", "skipped"].forEach(k => { if ((cur[k] === undefined || cur[k] === "") && inc[k] !== undefined) cur[k] = inc[k]; });
   if (!(cur.workouts && cur.workouts.length) && inc.workouts && inc.workouts.length) cur.workouts = inc.workouts;
   if (!(cur.meals && cur.meals.length) && inc.meals && inc.meals.length) cur.meals = inc.meals;
 }
@@ -3001,16 +2976,21 @@ document.getElementById("copyWkBtn").onclick = () => openCopySheet("workout");
 document.getElementById("wkLogToggle").onclick = () => { wkLogOpen = !wkLogOpen; applyLogOpen("wkLogToggle", "wkLogBody", wkLogOpen); };
 document.getElementById("mealLogToggle").onclick = () => { mealLogOpen = !mealLogOpen; applyLogOpen("mealLogToggle", "mealLogBody", mealLogOpen); };
 document.getElementById("copyMealBtn").onclick = () => openCopySheet("meal");
-document.getElementById("multInput").oninput = e => {   // 倍率を数字で入力(0.1〜50)
-  const v = parseFloat(e.target.value);
-  if (v > 0 && v <= 50) { menuMult = v; renderMealMenu(); }
+document.getElementById("skipChk").onchange = e => {   // 「食事なし」のチェック(その場で保存)
+  const r = records[mealDate] || (records[mealDate] = {});
+  r.skipped = (r.skipped || []).filter(t => t !== mealType);
+  if (e.target.checked) r.skipped.push(mealType);
+  if (!r.skipped.length) delete r.skipped;
+  if (isEmptyRec(r)) delete records[mealDate];
+  saveAll(records);
+  toast(e.target.checked ? "🍽 " + mealType + "は、食事なしにしました" : "食事なしを取り消しました");
+  renderMeal();
 };
-document.getElementById("multInput").onblur = () => { document.getElementById("multInput").value = menuMult; };   // 正しくない数字なら、元の倍率に戻す
-document.getElementById("amtVal").oninput = renderAmtSheet;
-document.getElementById("amtAdd").onclick = addFromSheet;
-document.getElementById("amtClose").onclick = closeAmtSheet;
-document.getElementById("amtSheet").onclick = closeAmtSheet;
-document.getElementById("amtBox").onclick = e => e.stopPropagation();
+document.getElementById("multInput").oninput = () => renderMealMenu();   // 数字を変えると、カロリーなどがすぐ変わる
+document.getElementById("multInput").onblur = () => {   // 正しくない数字(空・0など)なら、いつもの量に戻す
+  const it = selectedMenuItem(), ai = document.getElementById("multInput");
+  if (it && !(parseFloat(ai.value) > 0)) { const ab = amountBase(it.amount); ai.value = ab ? ab.base : 1; renderMealMenu(); }
+};
 document.getElementById("customName").oninput = updateAddBtn;
 initSteppers();
 initQuickChips();
