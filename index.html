@@ -402,6 +402,17 @@
   .burn { margin-top: 4px; font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: #b0532f; }
   .burnrow { display: flex; justify-content: space-between; gap: 8px; padding: 8px 2px; border-bottom: 1px solid #eee; font-size: calc(14px * var(--fs, 1)); color: #222; }
   .burnrow b { color: #b0532f; white-space: nowrap; }
+  /* ---- はじめての人への案内 ---- */
+  .tipcard { position: relative; margin-top: 12px; padding: 12px 40px 12px 14px; border-radius: 14px; background: #fffbe6; border: 1px solid #f0d36a; color: #5a4500; font-size: calc(14px * var(--fs, 1)); line-height: 1.75; }
+  .tipcard b { color: #3f3000; }
+  .tipx { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: none; border-radius: 50%; background: rgba(0,0,0,.08); color: #5a4500; font-size: calc(13px * var(--fs, 1)); padding: 0; }
+  .introsteps { margin-top: 12px; }
+  .introstep { display: flex; gap: 12px; align-items: flex-start; padding: 12px; margin-top: 10px; border-radius: 14px; background: #f3f8ff; }
+  .introstep .num { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: #2a7de1; color: #fff; font-weight: 800; font-size: calc(17px * var(--fs, 1)); display: flex; align-items: center; justify-content: center; }
+  .introstep b { display: block; font-size: calc(16px * var(--fs, 1)); color: #222; margin-bottom: 2px; }
+  .introstep span { font-size: calc(14px * var(--fs, 1)); color: #444; line-height: 1.65; }
+  .introlead { font-size: calc(15px * var(--fs, 1)); color: #333; line-height: 1.7; margin-top: 8px; }
+  .intronote { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fff3e0; color: #7a4a00; font-size: calc(13px * var(--fs, 1)); line-height: 1.7; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -525,6 +536,7 @@
       <span><i class="d wk"></i>筋トレ</span><span><i class="d ml"></i>食事</span><span><i class="d bd"></i>身体</span><span><i class="d sl"></i>睡眠</span><span class="lg-ph"><i class="d ph"></i>写真</span><span>🏆 自己ベスト</span><span>😴 休養日</span>
     </div>
   </div>
+  <div class="tipbox" data-tip="top"></div>
 </div>
 
 <!-- 筋トレページ -->
@@ -535,6 +547,7 @@
     <strong id="wkDate"></strong>
     <button id="wkNext">▶</button>
   </div>
+  <div class="tipbox" data-tip="workout"></div>
   <div id="wkSummary"></div>
   <button class="plannerBtn" id="openPlanner" style="background:#1d9e75;"></button>
   <button class="plannerBtn" id="restBtn" style="background:#5b6fb0;"></button>
@@ -607,6 +620,7 @@
     <strong id="mealDate"></strong>
     <button id="mealNext">▶</button>
   </div>
+  <div class="tipbox" data-tip="meal"></div>
   <div id="mealSummary"></div>
 
   <div class="card inputcard ml">
@@ -684,6 +698,7 @@
     <strong id="bodyDate"></strong>
     <button id="bodyNext">▶</button>
   </div>
+  <div class="tipbox" data-tip="body"></div>
   <div id="goalCard"></div>
   <div class="card" id="goalForm" style="display:none;">
     <div class="dhead"><span>🎯</span>目標を決める</div>
@@ -732,6 +747,7 @@
     <strong id="sleepDate"></strong>
     <button id="sleepNext">▶</button>
   </div>
+  <div class="tipbox" data-tip="sleep"></div>
   <div class="sleepcard">
     <div class="mlabel">この日の朝に起きた睡眠(起きた日で記録します)</div>
     <div class="sleeprow">
@@ -891,7 +907,7 @@ const GOAL_KEY = "bodyWeeklyGoal";
 function loadAll() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
 }
-function saveAll(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+function saveAll(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} if (typeof renderTips === "function") renderTips(); }
 function loadGoal() {
   try { return Number(localStorage.getItem(GOAL_KEY)) || 3; } catch (e) { return 3; }
 }
@@ -2939,7 +2955,7 @@ async function applyImport(obj, mode) {   // mode: "merge"(足す) / "replace"(�
 }
 function openSettings() {
   const last = lastBackupDate();
-  const body = '<div class="bkinfo">いまのデータ: 記録 <b>' + Object.keys(records).length + "日分</b>" + ((SHOW_PHOTO || photoCount()) ? " ・ 写真 <b>" + photoCount() + "枚</b>" : "") + "<br>最後のバックアップ: <b>" + (last ? ymdLabel(last) : "まだありません") + "</b></div>" +
+  const body = '<button class="sheetbtn main" id="showIntroBtn">❓ 使い方を見る(はじめの案内)</button><div class="bkinfo">いまのデータ: 記録 <b>' + Object.keys(records).length + "日分</b>" + ((SHOW_PHOTO || photoCount()) ? " ・ 写真 <b>" + photoCount() + "枚</b>" : "") + "<br>最後のバックアップ: <b>" + (last ? ymdLabel(last) : "まだありません") + "</b></div>" +
     (needBackup() ? '<div class="bkinfo warn">⚠️ しばらくバックアップしていません。記録が消えたときに戻せるよう、保存しておきましょう。</div>' : "") +
     '<div class="bkh">💾 バックアップを保存する</div>' +
     '<div class="photo-note" style="color:#5a6272;">記録は、このスマホのブラウザの中だけに入っています。機種変更や、ブラウザのデータ削除で消えることがあります。ときどきファイルに保存しておくと安心です。(写真解析のAPIキーは、安全のため入りません)</div>' +
@@ -2951,6 +2967,7 @@ function openSettings() {
     '<input type="file" id="bkFile" accept="application/json,.json" hidden>' +
     '<button class="sheetbtn" id="bkPick">📂 ファイルを選ぶ</button><div id="bkImport"></div>';
   showSheet("⚙️ 設定・バックアップ", body, [{ label: "閉じる", fn: closeSheet }]);
+  const hb = document.getElementById("showIntroBtn"); if (hb) hb.onclick = showIntro;
   document.getElementById("bkSave").onclick = () => exportBackup((document.getElementById("bkPhotos") || {}).checked === true, false).then(() => { closeSheet(); });
   const sh = document.getElementById("bkShare");
   if (sh) sh.onclick = () => exportBackup((document.getElementById("bkPhotos") || {}).checked === true, true).then(() => { closeSheet(); });
@@ -2973,6 +2990,39 @@ function openSettings() {
       catch (err) { alert("戻す途中で問題が起きました: " + (err && err.message ? err.message : err)); }
     };
   };
+}
+
+// ---- はじめての人への案内 ----
+const INTRO_KEY = "introSeen", TIPS_OFF_KEY = "tipsOff";
+function introSeen() { try { return localStorage.getItem(INTRO_KEY) === "1"; } catch (e) { return true; } }
+function showIntro() {   // 最初に1回出る案内(設定の「使い方を見る」からも、いつでも開ける)
+  try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {}
+  showSheet("👋 ようこそ、からだ記録へ",
+    '<div class="introlead">筋トレ・食事・体の変化・睡眠を、1つのアプリで記録します。まずは、この3ステップだけ覚えれば大丈夫です。</div>' +
+    '<div class="introsteps">' +
+    '<div class="introstep"><div class="num">1</div><div><b>下のタブから、記録する</b><span>💪筋トレ・🍚食事・🧍身体・🌙睡眠のタブを開いて、その日の記録を入れます。どのタブも、日付は◀▶で変えられます。</span></div></div>' +
+    '<div class="introstep"><div class="num">2</div><div><b>カレンダーで見る</b><span>🏠トップのカレンダーに、記録した日の色の点が付きます。日付をタップすると、その日の記録がまとめて見られます。</span></div></div>' +
+    '<div class="introstep"><div class="num">3</div><div><b>続けて、変化を見る</b><span>連続記録や今週の目標は、筋トレページに出ます。体重などのグラフは、身体ページで見られます。</span></div></div>' +
+    '</div>' +
+    '<div class="intronote">💾 記録は、このスマホの中だけに保存されます。ときどき、トップ左上の「⚙️」からバックアップを保存しておくと安心です。<br>🔠 文字が小さいときは、トップ右上の「Aa」で大きくできます。</div>',
+    [{ label: "はじめる", cls: "p", fn: closeSheet }]);
+}
+const TIPS = {   // 空の画面で出す説明(記録が1件できると、自動で消える)
+  top: { has: () => Object.keys(records).length > 0, html: "<b>はじめに</b><br>下のタブ(筋トレ・食事・身体・睡眠)から記録すると、このカレンダーの日付に、色の点が付きます。日付をタップすると、その日の記録がまとめて見られます。" },
+  workout: { has: () => Object.values(records).some(r => r.workouts && r.workouts.length), html: "<b>はじめての筋トレ記録</b><br>① 部位と種目を選ぶ → ② 重さ・回数・セット数を入れる → ③ 下の赤いボタンで記録。<br>何をすればよいか迷ったら、「筋トレメニューを提案してもらう」を押してみましょう。" },
+  meal: { has: () => Object.values(records).some(r => (r.meals && r.meals.length) || (r.skipped && r.skipped.length)), html: "<b>はじめての食事記録</b><br>① 朝食・昼食などを選ぶ → ② 「メニュー」からプルダウンで選ぶ(写真・手入力もできます) → ③ 「追加」を押す。<br>食べなかった食事は、「食事なし」にチェックできます。" },
+  body: { has: () => Object.values(records).some(r => r.weight || r.fat || r.sizes || r.bowel === true || r.bowel === false), html: "<b>身体の記録</b><br>体重・体脂肪・サイズ・お通じを、日付ごとに記録できます。数字を入れて「保存」を押すと、下のグラフに出ます。目標の体重とご褒美も決められます。" },
+  sleep: { has: () => Object.values(records).some(r => r.sleep), html: "<b>睡眠の記録</b><br>寝た時刻と起きた時刻を入れて「保存」を押すと、睡眠時間が自動で計算されます。朝に起きた日の日付で記録します。" }
+};
+function tipsOff() { try { return JSON.parse(localStorage.getItem(TIPS_OFF_KEY)) || []; } catch (e) { return []; } }
+function renderTips() {
+  const off = tipsOff();
+  document.querySelectorAll(".tipbox").forEach(box => {
+    const k = box.dataset.tip, t = TIPS[k];
+    if (!t || off.includes(k) || t.has()) { box.innerHTML = ""; return; }
+    box.innerHTML = '<div class="tipcard"><button class="tipx" aria-label="この案内を閉じる">✕</button>💡 ' + t.html + "</div>";
+    box.querySelector(".tipx").onclick = () => { try { localStorage.setItem(TIPS_OFF_KEY, JSON.stringify(tipsOff().concat(k))); } catch (e) {} renderTips(); };
+  });
 }
 
 // ---- イベント登録 ----
@@ -3113,6 +3163,8 @@ buildBodySizeInputs();
 onExerciseChange();
 goTab("top");
 updateBackupBadge();
+renderTips();
+if (!introSeen() && Object.keys(records).length === 0) setTimeout(showIntro, 350);   // 記録のある人(いままで使っている人)には出さない
 loadPhotos().then(m => { photoMap = m; renderCalendar(); });   // 写真は読み込めたら表示を更新
 </script>
 </body>
