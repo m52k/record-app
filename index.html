@@ -413,6 +413,33 @@
   .introstep span { font-size: calc(14px * var(--fs, 1)); color: #444; line-height: 1.65; }
   .introlead { font-size: calc(15px * var(--fs, 1)); color: #333; line-height: 1.7; margin-top: 8px; }
   .intronote { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fff3e0; color: #7a4a00; font-size: calc(13px * var(--fs, 1)); line-height: 1.7; }
+  /* ---- 習慣化の工夫 ---- */
+  .nudgehint { margin-top: 6px; font-size: calc(13px * var(--fs, 1)); opacity: .9; }
+  .nudgeplan { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #e8f1ff; color: #1b4f99; font-size: calc(14px * var(--fs, 1)); font-weight: 700; }
+  .todaychk { margin-top: 12px; }
+  .tchead { font-size: calc(14px * var(--fs, 1)); color: #444; margin-bottom: 6px; }
+  .tchead b { color: #1d9e75; font-size: calc(16px * var(--fs, 1)); }
+  .tcrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tcitem { position: relative; padding: 10px 2px 8px; border: 2px dashed #cdd5e3; border-radius: 12px; background: #fff; color: #5a6272; font-size: calc(13px * var(--fs, 1)); font-weight: 700; }
+  .tcitem span { display: block; font-size: calc(22px * var(--fs, 1)); }
+  .tcitem i { display: block; font-style: normal; font-size: calc(12px * var(--fs, 1)); margin-top: 2px; }
+  .tcitem.done { border: 2px solid #34c38f; background: #eafaf2; color: #14705a; }
+  .totalline { margin-top: 12px; font-size: calc(13px * var(--fs, 1)); color: #444; }
+  .totalline b { font-size: calc(15px * var(--fs, 1)); color: #222; }
+  .thinbar { height: 8px; background: #eee; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .thinbar > div { height: 100%; background: linear-gradient(90deg, #f5a623, #34c38f); }
+  .rvrow { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid #eee; font-size: calc(14px * var(--fs, 1)); color: #333; }
+  .rvrow span { flex: 1; }
+  .rvrow b { font-size: calc(17px * var(--fs, 1)); color: #222; }
+  .rvrow small { color: #5a6272; font-size: calc(12px * var(--fs, 1)); min-width: 86px; text-align: right; }
+  .rvmsg { margin-top: 10px; font-size: calc(14px * var(--fs, 1)); color: #14705a; font-weight: 700; line-height: 1.6; }
+  .dowrow { display: flex; gap: 6px; margin-top: 8px; }
+  .dowrow .chip { flex: 1; padding: 10px 0; text-align: center; }
+  .habittime { margin-top: 12px; }
+  .habitnext { margin-top: 8px; font-size: calc(14px * var(--fs, 1)); color: #444; line-height: 1.6; }
+  #grid .day.planned { border: 1.5px dashed rgba(255,176,110,.95); }
+  .dashbox { display: inline-block; width: 12px; height: 9px; border: 1.5px dashed rgba(255,176,110,.95); border-radius: 3px; margin-right: 4px; vertical-align: 0; }
+  html[data-noplan] .lg-plan { display: none; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -533,7 +560,7 @@
     <div class="calstat" id="calStat"></div>
     <div id="grid"></div>
     <div class="callegend">
-      <span><i class="d wk"></i>筋トレ</span><span><i class="d ml"></i>食事</span><span><i class="d bd"></i>身体</span><span><i class="d sl"></i>睡眠</span><span class="lg-ph"><i class="d ph"></i>写真</span><span>🏆 自己ベスト</span><span>😴 休養日</span>
+      <span><i class="d wk"></i>筋トレ</span><span><i class="d ml"></i>食事</span><span><i class="d bd"></i>身体</span><span><i class="d sl"></i>睡眠</span><span class="lg-plan"><i class="dashbox"></i>筋トレの予定</span><span class="lg-ph"><i class="d ph"></i>写真</span><span>🏆 自己ベスト</span><span>😴 休養日</span>
     </div>
   </div>
   <div class="tipbox" data-tip="top"></div>
@@ -907,7 +934,7 @@ const GOAL_KEY = "bodyWeeklyGoal";
 function loadAll() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
 }
-function saveAll(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} if (typeof renderTips === "function") renderTips(); }
+function saveAll(data) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} if (typeof renderTips === "function") renderTips(); if (typeof checkTotalMilestone === "function") checkTotalMilestone(); }
 function loadGoal() {
   try { return Number(localStorage.getItem(GOAL_KEY)) || 3; } catch (e) { return 3; }
 }
@@ -979,28 +1006,119 @@ function totals() {
 function renderDashboard() { renderDashTop(); renderDashWorkout(); }
 
 // トップページ: 連続記録 + 損失回避のひとこと + アルバムへのボタン
-function renderDashTop() {
+// ---- 習慣化の工夫 ----
+const HABIT_KEY = "habitPlan";
+function loadHabit() {
+  try { const h = JSON.parse(localStorage.getItem(HABIT_KEY)); if (h && Array.isArray(h.days)) return { days: h.days.filter(d => d >= 0 && d <= 6), time: h.time || "" }; } catch (e) {}
+  return { days: [], time: "" };
+}
+let habit = loadHabit();   // 筋トレする曜日の予定 { days: [0〜6(日〜土)], time: "19:00" }
+function saveHabit() { try { localStorage.setItem(HABIT_KEY, JSON.stringify(habit)); } catch (e) {} }
+const DOW_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
+const totalDays = () => Object.keys(records).filter(isDone).length;
+const TOTAL_MS = [7, 14, 30, 50, 100, 200, 365];   // 累計の記録日数のバッジ
+function nextPlanned() {   // 次の筋トレの予定日(今日が予定日で、まだやっていなければ今日)
+  if (!habit.days.length) return null;
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(); d.setDate(d.getDate() + i);
+    if (!habit.days.includes(d.getDay())) continue;
+    const k = dkey(d);
+    if (i === 0 && (hasWorkout(k) || (records[k] || {}).rest)) continue;
+    return { i, key: k, label: i === 0 ? "今日" : i === 1 ? "明日" : DOW_NAMES[d.getDay()] + "曜日" };
+  }
+  return null;
+}
+function todayChecks() {   // きょうの記録: できたものにチェックが付く
+  const k = dkey(new Date()), r = records[k] || {};
+  return [
+    { tab: "workout", icon: "💪", label: "筋トレ", done: hasWorkout(k) || !!r.rest, note: r.rest ? "休養日" : "" },
+    { tab: "meal", icon: "🍚", label: "食事", done: !!((r.meals && r.meals.length) || (r.skipped && r.skipped.length)) },
+    { tab: "body", icon: "🧍", label: "身体", done: !!(r.weight || r.fat || r.sizes || r.bowel === true || r.bowel === false) },
+    { tab: "sleep", icon: "🌙", label: "睡眠", done: !!r.sleep }
+  ];
+}
+function weekStats(from, to) {   // 今日から from〜to 日前までの集計
+  const o = { rec: 0, wk: 0, slSum: 0, slN: 0, weights: [] };
+  for (let i = from; i <= to; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const r = records[dkey(d)];
+    if (!r) continue;
+    o.rec++;
+    if (r.workouts && r.workouts.length) o.wk++;
+    if (r.sleep) { o.slSum += r.sleep; o.slN++; }
+    if (!isNaN(parseFloat(r.weight))) o.weights.push(parseFloat(r.weight));   // 新しい日が先
+  }
+  return o;
+}
+function weekReviewHtml() {   // この1週間のふりかえり(先週との比較)
+  const cur = weekStats(0, 6), prev = weekStats(7, 13);
+  const diff = (a, b, unit) => { const d = a - b; return "先週 " + b + unit + (d > 0 ? " ▲" + d : d < 0 ? " ▼" + (-d) : " →"); };
+  let rows = '<div class="rvrow"><span>記録した日</span><b>' + cur.rec + "日</b><small>" + diff(cur.rec, prev.rec, "日") + "</small></div>" +
+    '<div class="rvrow"><span>筋トレした日</span><b>' + cur.wk + "日</b><small>" + diff(cur.wk, prev.wk, "日") + "</small></div>";
+  if (cur.slN) rows += '<div class="rvrow"><span>睡眠の平均</span><b>' + (cur.slSum / cur.slN / 60).toFixed(1) + "時間</b><small>" + (prev.slN ? "先週 " + (prev.slSum / prev.slN / 60).toFixed(1) + "時間" : cur.slN + "日分") + "</small></div>";
+  if (cur.weights.length >= 2) { const dw = cur.weights[0] - cur.weights[cur.weights.length - 1]; rows += '<div class="rvrow"><span>体重の変化</span><b>' + (dw > 0 ? "+" : "") + dw.toFixed(1) + 'kg</b><small>この1週間</small></div>'; }
+  const msg = cur.rec === 0 ? "" : cur.rec > prev.rec ? "先週より記録が増えました。いい流れです!" : cur.rec === prev.rec ? "先週と同じペースで、続けられています。" : "少し減りましたが大丈夫です。今日1つ記録すれば、また続きます。";
+  return '<div class="card"><div class="mlabel">📊 この1週間のふりかえり</div>' + rows + (msg ? '<div class="rvmsg">' + msg + "</div>" : "") + "</div>";
+}
+function renderDashTop() {   // 連続記録 + きょうの記録 + 累計バッジ + 1週間のふりかえり
   const { n, todayDone } = calcStreak();
   const todayKey = dkey(new Date());
   const earned = MILESTONES.filter(m => m <= n);
   const badge = earned.length ? "🏅" + earned[earned.length - 1] + "日達成" : "";
   const next = MILESTONES.find(m => m > n);
+  const total = totalDays(), prevT = [0].concat(TOTAL_MS).filter(m => m <= total).pop(), nextT = TOTAL_MS.find(m => m > total);
+  const keys = Object.keys(records).filter(isDone).sort(), last = keys.length ? keys[keys.length - 1] : null, gap = last ? -daysUntil(last) : 0;
+  const plan = nextPlanned();
+  const hint = '<div class="nudgehint">どれか1つ記録すれば、連続記録は続きます(体重だけでもOK)</div>';
   let nudge;
   if (todayDone) {
     nudge = '<div class="nudge ok">✅ 今日の記録完了!明日も続けて<b>連続' + (n + 1) + '日</b>を目指そう</div>';
   } else if (n > 0) {
-    nudge = '<div class="nudge">⚠️ 今日記録しないと<b>連続' + n + '日</b>が途切れます。今日の分で守ろう!' +
-            '<button id="quickToday">今日を記録する</button></div>';
+    nudge = '<div class="nudge">⚠️ 今日記録しないと<b>連続' + n + '日</b>が途切れます。今日の分で守ろう!' + hint + '<button id="quickToday">今日を記録する</button></div>';
+  } else if (total > 0 && gap >= 2) {   // 久しぶりに開いたとき: 責めずに迎える
+    nudge = '<div class="nudge">👋 おかえりなさい!' + gap + '日ぶりですね。今日は、体重だけでも1つ記録して、また始めましょう。' + hint + '<button id="quickToday">今日を記録する</button></div>';
   } else {
-    nudge = '<div class="nudge">今日が最初の1日目。1件だけ記録して連続記録をスタートしよう' +
-            '<button id="quickToday">今日を記録する</button></div>';
+    nudge = '<div class="nudge">今日が最初の1日目。1件だけ記録して連続記録をスタートしよう' + hint + '<button id="quickToday">今日を記録する</button></div>';
   }
+  const planLine = (plan && plan.i === 0) ? '<div class="nudgeplan">📅 今日は筋トレの予定日です' + (habit.time ? "(" + esc(habit.time) + ")" : "") + "</div>" : "";
+  const chk = todayChecks(), doneN = chk.filter(c => c.done).length;
   let html = '<div class="card"><div class="streak"><div class="big">🔥' + n + '</div>' +
     '<div><div><b>連続記録日数</b> ' + badge + '</div>' +
-    '<div class="sub">' + (next ? "次のバッジ(" + next + "日)まであと" + (next - n) + "日" : "最高ランクのバッジ獲得中!") + '</div></div></div>' + nudge + '</div>';
+    '<div class="sub">' + (next ? "次のバッジ(" + next + "日)まであと" + (next - n) + "日" : "最高ランクのバッジ獲得中!") + '</div></div></div>' + nudge + planLine +
+    '<div class="todaychk"><div class="tchead">きょうの記録 <b>' + doneN + "/4</b>(タップで入力へ)</div><div class=\"tcrow\">" +
+    chk.map(c => '<button class="tcitem' + (c.done ? " done" : "") + '" data-tab="' + c.tab + '"><span>' + c.icon + "</span>" + c.label + "<i>" + (c.done ? "✓ " + (c.note || "できた") : "＋") + "</i></button>").join("") + "</div></div>" +
+    '<div class="totalline">累計 <b>' + total + "日</b> 記録" + (total >= 7 ? " ・ 🏅" + TOTAL_MS.filter(m => m <= total).pop() + "日達成" : "") + " ・ " + (nextT ? "次のバッジ(" + nextT + "日)まであと" + (nextT - total) + "日" : "すべてのバッジを獲得!") + "</div>" +
+    '<div class="thinbar"><div style="width:' + (nextT ? Math.round((total - prevT) / (nextT - prevT) * 100) : 100) + '%"></div></div></div>';
+  if (total > 0) html += weekReviewHtml();
   document.getElementById("dashTop").innerHTML = html;
   const q = document.getElementById("quickToday");
   if (q) q.onclick = () => goTabOn("workout", todayKey);
+  document.querySelectorAll("#dashTop .tcitem").forEach(b => b.onclick = () => goTabOn(b.dataset.tab, todayKey));
+}
+function habitCardHtml() {   // 筋トレする曜日の予定(いつやるか決めると、続きやすい)
+  const plan = nextPlanned();
+  return '<div class="card"><div class="mlabel">📅 筋トレする曜日(予定を決めると続きやすくなります)</div><div class="dowrow">' +
+    DOW_NAMES.map((nm, i) => '<button class="chip' + (habit.days.includes(i) ? " on" : "") + '" data-d="' + i + '">' + nm + "</button>").join("") + "</div>" +
+    '<label class="habittime">時刻(決めておくと、忘れにくくなります・任意)<input type="time" id="habitTime" value="' + esc(habit.time || "") + '"></label>' +
+    '<div class="habitnext">' + (plan ? "次の予定: <b>" + plan.label + "</b>" + (habit.time ? " " + esc(habit.time) : "") : habit.days.length ? "" : "曜日をタップして決めましょう。決めた曜日の数が、今週の目標の回数になります。") + "</div></div>";
+}
+function wireHabit() {
+  const refresh = () => { saveHabit(); if (habit.days.length) { weeklyGoal = habit.days.length; saveGoal(weeklyGoal); } renderDashWorkout(); renderDashTop(); };
+  document.querySelectorAll("#dashWorkout .dowrow .chip").forEach(b => b.onclick = () => {
+    const d = Number(b.dataset.d);
+    habit.days = habit.days.includes(d) ? habit.days.filter(x => x !== d) : habit.days.concat(d).sort();
+    refresh();
+  });
+  const ht = document.getElementById("habitTime");
+  if (ht) ht.onchange = () => { habit.time = ht.value; refresh(); };
+}
+let _lastTotal = null;
+try { const v = localStorage.getItem("totalDaysSeen"); _lastTotal = v === null ? null : Number(v); } catch (e) {}
+function checkTotalMilestone() {   // 累計の記録日数が節目になったら、お祝いする
+  const n = totalDays();
+  if (_lastTotal !== null && n > _lastTotal && TOTAL_MS.includes(n)) setTimeout(() => toast("🏅 累計" + n + "日、記録しました!続けてきた自分をほめましょう"), 2200);
+  _lastTotal = n;
+  try { localStorage.setItem("totalDaysSeen", String(n)); } catch (e) {}
 }
 
 // 筋トレページ: 今週のスタンプ + 積み上げ + メニュー提案 + 最近の記録
@@ -1029,7 +1147,9 @@ function renderDashWorkout() {
   html += '<div class="card"><div class="stat"><div><b>' + t.days + '日</b>筋トレした日</div>' +
     '<div><b>' + Math.round(t.volume).toLocaleString() + 'kg</b>合計で持ち上げた重さ</div></div>' +
     '<div class="vol">≒ 象 ' + (t.volume / 5000).toFixed(1) + ' 頭分 🐘</div></div>';
+  html += habitCardHtml();
   document.getElementById("dashWorkout").innerHTML = html;
+  wireHabit();
   setTimeout(() => { const f = document.getElementById("barFill"); if (f) f.style.width = pct + "%"; }, 50);
   document.getElementById("goalSel").onchange = e => { weeklyGoal = Number(e.target.value); saveGoal(weeklyGoal); renderDashWorkout(); };
 
@@ -1156,6 +1276,7 @@ function shiftMonth(n) { current = new Date(current.getFullYear(), current.getMo
 function renderCalendar() {
   const y = current.getFullYear(), m = current.getMonth();
   document.getElementById("title").innerHTML = "<small>" + y + "</small>" + (m + 1) + "月";
+  document.documentElement.toggleAttribute("data-noplan", !habit.days.length);
   const today = new Date();
   document.getElementById("todayBtn").style.display = (today.getFullYear() === y && today.getMonth() === m) ? "none" : "inline-block";
   const grid = document.getElementById("grid");
@@ -1182,6 +1303,7 @@ function renderCalendar() {
     if (hasWorkout(key)) cell.classList.add("done");
     if (r.rest) cell.classList.add("rest");
     if (isToday && !isDone(key)) cell.classList.add("todo");
+    if (habit.days.includes(dow) && key >= dkey(today) && !hasWorkout(key) && !r.rest) cell.classList.add("planned");   // 筋トレの予定日
     // 色つきの点: 筋トレ・食事・身体・睡眠・写真
     const dots = [];
     if (hasWorkout(key)) { dots.push("wk"); nWk++; }
