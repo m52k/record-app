@@ -458,6 +458,7 @@
   .tdl small { font-size: calc(13px * var(--fs, 1)); color: #5a6272; }
   .tdrow.done .tdl small { color: #14705a; font-weight: 700; }
   .tdgo { font-size: calc(14px * var(--fs, 1)); font-weight: 800; color: #2a7de1; white-space: nowrap; }
+  .wv .lv { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 10px; background: #eef5ff; color: #1b4f99; font-size: calc(12px * var(--fs, 1)); font-weight: 700; }
   .linkbtn { background: none; border: none; color: #2a7de1; font-size: calc(15px * var(--fs, 1)); padding: 10px 0 0; text-align: left; }
   .mealrow .acts { display: flex; gap: 6px; flex-shrink: 0; }
   .mealrow button { white-space: nowrap; flex-shrink: 0; }
@@ -631,6 +632,7 @@
     <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="newExBw" style="width:auto;margin:0;"> 自重の種目(重さは0kgで記録)</label>
     <div class="btns"><button id="newExCancel">キャンセル</button><button id="newExAdd">追加して保存</button></div>
   </div>
+    <div id="strengthBox">
     <div class="mlabel" style="margin-top:16px;">③ 重さ・回数・セット数</div>
     <div class="seg" id="setMode" style="margin-top:6px;">
       <button data-m="all" class="on">同じ数字 × セット数</button>
@@ -658,6 +660,22 @@
     </div>
     </div>
     <div id="modeEach" style="display:none;"><div id="setRows"></div></div>
+    </div>
+    <div id="cardioBox" style="display:none;">
+      <div class="mlabel" style="margin-top:16px;">③ 時間(有酸素運動)</div>
+      <div class="hint" id="cardioHint"></div>
+      <div class="stepper" data-step="5">
+        <div class="sl">時間<small>分</small></div>
+        <button class="sb" data-d="-1">−</button>
+        <input type="number" id="cMin" step="1" inputmode="numeric" placeholder="0">
+        <button class="sb" data-d="1">＋</button>
+      </div>
+      <label class="pdlabel">距離(km・わかれば)<input type="number" id="cDist" step="0.1" inputmode="decimal" placeholder="例: 5.0"></label>
+      <div class="mlabel" style="margin-top:14px;">きつさ(消費カロリーの計算に使います)</div>
+      <div class="seg" id="cLevel" style="margin-top:6px;">
+        <button data-l="easy">ゆっくり</button><button data-l="normal" class="on">ふつう</button><button data-l="hard">きつい</button>
+      </div>
+    </div>
     <div class="burnpill" id="burnEst"></div>
   </div>
 
@@ -928,6 +946,7 @@ const BASE_PARTS = [
   { key: "leg",    label: "脚・お尻", items: ["スクワット", "フロントスクワット", "スミスマシンスクワット", "ハックスクワット", "ブルガリアンスクワット", "ゴブレットスクワット", "自重スクワット", "ワイドスクワット", "ジャンプスクワット", "レッグプレス", "レッグエクステンション", "レッグカール", "ランジ", "リバースランジ", "ウォーキングランジ", "サイドランジ", "ステップアップ", "ルーマニアンデッドリフト", "スティッフレッグデッドリフト", "スモウデッドリフト", "ヒップスラスト", "ヒップリフト", "シングルレッグヒップリフト", "ヒップアブダクション", "ヒップアダクション", "カーフレイズ", "シーテッドカーフレイズ"] },
   { key: "core",   label: "腹筋・体幹", items: ["腹筋", "クランチ", "リバースクランチ", "ケーブルクランチ", "Vシット", "レッグレイズ", "ハンギングレッグレイズ", "バイシクルクランチ", "ヒールタッチ", "ロシアンツイスト", "ダンベルサイドベンド", "プランク", "サイドプランク", "デッドバグ", "バードドッグ", "アブローラー", "マウンテンクライマー"] },
   { key: "full",   label: "全身", items: ["バーピー", "ケトルベルスイング", "ダンベルスラスター", "ダンベルスナッチ", "ターキッシュゲットアップ", "ボックスジャンプ", "バトルロープ", "ソリ押し", "ファーマーズウォーク", "ジャンピングジャック"] },
+  { key: "cardio", label: "有酸素(時間)", items: ["ウォーキング", "早歩き", "ジョギング", "ランニング", "トレッドミル(ウォーキング)", "トレッドミル(ランニング)", "エアロバイク", "スピンバイク", "サイクリング(自転車)", "クロストレーナー", "ステッパー", "階段の上り下り", "ローイングマシン", "水泳(クロール)", "水泳(平泳ぎ)", "アクアウォーキング", "縄跳び", "エアロビクス", "ダンス・ズンバ", "ボクササイズ", "ハイキング・山歩き", "HIIT", "ラジオ体操", "ヨガ", "ピラティス", "ストレッチ"] },   // 重さ・回数ではなく、時間(分)で記録
   { key: "other",  label: "その他", items: [] }   // 自分で種目名を入力
 ];
 const ADD_EX = {   // 宅トレ・自重トレ・ジム用の種目を追加
@@ -1090,7 +1109,7 @@ function weekReviewHtml() {   // この1週間のふりかえり(先週との比
   const cur = weekStats(0, 6), prev = weekStats(7, 13);
   const diff = (a, b, unit) => { const d = a - b; return "先週 " + b + unit + (d > 0 ? " ▲" + d : d < 0 ? " ▼" + (-d) : " →"); };
   let rows = '<div class="rvrow"><span>記録した日</span><b>' + cur.rec + "日</b><small>" + diff(cur.rec, prev.rec, "日") + "</small></div>" +
-    '<div class="rvrow"><span>筋トレした日</span><b>' + cur.wk + "日</b><small>" + diff(cur.wk, prev.wk, "日") + "</small></div>";
+    '<div class="rvrow"><span>運動した日</span><b>' + cur.wk + "日</b><small>" + diff(cur.wk, prev.wk, "日") + "</small></div>";
   if (cur.slN) rows += '<div class="rvrow"><span>睡眠の平均</span><b>' + (cur.slSum / cur.slN / 60).toFixed(1) + "時間</b><small>" + (prev.slN ? "先週 " + (prev.slSum / prev.slN / 60).toFixed(1) + "時間" : cur.slN + "日分") + "</small></div>";
   if (cur.weights.length >= 2) { const dw = cur.weights[0] - cur.weights[cur.weights.length - 1]; rows += '<div class="rvrow"><span>体重の変化</span><b>' + (dw > 0 ? "+" : "") + dw.toFixed(1) + 'kg</b><small>この1週間</small></div>'; }
   const msg = cur.rec === 0 ? "" : cur.rec > prev.rec ? "先週より記録が増えました。いい流れです!" : cur.rec === prev.rec ? "先週と同じペースで、続けられています。" : "少し減りましたが大丈夫です。今日1つ記録すれば、また続きます。";
@@ -1519,12 +1538,14 @@ function setPart(key) {   // 部位のプルダウンと、種目のプルダウ
     c.value = CUSTOM; c.textContent = "自分で入力"; sel.appendChild(c);
   }
   document.getElementById("exerciseWrap").style.display = part.items.length ? "block" : "none";
+  applyCardioUI();
 }
 // 前回の数値を表示し、入力欄に最初から入れておく(入力の手間を減らす=初期設定の効果)
 function updateLastHint(prefill) {
   const name = document.getElementById("exercise").value;
   const hint = document.getElementById("lastHint");
   const last = name === CUSTOM ? null : lastWorkout(name);
+  if (isCardioPart()) { updateCardioHint(name, last, prefill); return; }   // 有酸素は、時間の欄に前回を出す
   if (!last) {
     hint.textContent = "";
     if (prefill && name !== CUSTOM && isBodyweight(name)) { document.getElementById("wWeight").value = 0; if (eachEditor && setMode === "each") syncEachFromAll(); }   // 自重は0kgから
@@ -1549,7 +1570,8 @@ function updateAddBtn() {   // 追加ボタンに、いま入力している内�
   let name = document.getElementById("exercise").value;
   if (name === CUSTOM) name = document.getElementById("customName").value.trim() || "この種目";
   let sum = "";
-  if (setMode === "each" && eachEditor) {
+  if (isCardioPart()) { const mm = gv("cMin"), dd = gv("cDist"); if (mm !== "") sum = mm + "分" + (dd !== "" ? "・" + dd + "km" : ""); }
+  else if (setMode === "each" && eachEditor) {
     const rows = eachEditor.get().filter(r => r.weight !== "" || r.reps !== "");
     sum = rows.slice(0, 4).map(r => (r.weight || 0) + "kg×" + (r.reps || 0)).join(" / ") + (rows.length > 4 ? " …" : "");
   } else {
@@ -1561,7 +1583,7 @@ function updateAddBtn() {   // 追加ボタンに、いま入力している内�
 }
 // 数字のクイック入力(回数・セット数・重さの増減)
 function initQuickChips() {
-  [["wWeight", [["−5", -5], ["−2.5", -2.5], ["+2.5", 2.5], ["+5", 5], ["+10", 10]], "add"], ["wReps", [5, 6, 8, 10, 12, 15, 20], "set"], ["wSets", [1, 2, 3, 4, 5], "set"]].forEach(([id, items, kind]) => {
+  [["wWeight", [["−5", -5], ["−2.5", -2.5], ["+2.5", 2.5], ["+5", 5], ["+10", 10]], "add"], ["wReps", [5, 6, 8, 10, 12, 15, 20], "set"], ["wSets", [1, 2, 3, 4, 5], "set"], ["cMin", [10, 15, 20, 30, 45, 60, 90], "set"]].forEach(([id, items, kind]) => {
     const input = document.getElementById(id), box = document.createElement("div");
     box.className = "qchips";
     box.innerHTML = items.map(it => kind === "add" ? '<button type="button" data-v="' + it[1] + '">' + it[0] + "</button>" : '<button type="button" data-v="' + it + '">' + it + "</button>").join("");
@@ -1617,7 +1639,8 @@ const MET_EX = {};
  [8.0, ["ジャンピングジャック", "マウンテンクライマー", "ダンベルスラスター", "ダンベルスナッチ", "ボックスジャンプ", "ソリ押し", "ジャンプスクワット", "プランクジャック", "スケーター", "ハイニー", "ジャンプランジ", "ダンベルクリーンプレス"]],
  [8.5, ["バーピー"]], [9.0, ["バトルロープ"]], [9.8, ["ケトルベルスイング"]]
 ].forEach(g => g[1].forEach(n => { MET_EX[n] = g[0]; }));
-const MET_PART = { chest: 4.5, back: 4.5, shoulder: 3.8, arm: 3.5, leg: 4.5, core: 3.8, full: 8.0, other: 4.0 };   // 上に書いていない種目は、部位ごとの強さで計算
+Object.assign(MET_EX, {"ウォーキング": 3.5, "早歩き": 4.5, "ジョギング": 7.0, "ランニング": 9.0, "トレッドミル(ウォーキング)": 3.8, "トレッドミル(ランニング)": 9.0, "エアロバイク": 6.8, "スピンバイク": 8.0, "サイクリング(自転車)": 6.0, "クロストレーナー": 5.0, "ステッパー": 6.0, "階段の上り下り": 6.0, "ローイングマシン": 7.0, "水泳(クロール)": 7.0, "水泳(平泳ぎ)": 6.0, "アクアウォーキング": 4.5, "縄跳び": 10.0, "エアロビクス": 6.5, "ダンス・ズンバ": 6.0, "ボクササイズ": 7.5, "ハイキング・山歩き": 6.0, "HIIT": 8.0, "ラジオ体操": 4.0, "ヨガ": 2.5, "ピラティス": 3.0, "ストレッチ": 2.3});   // 有酸素の強さ(MET)
+const MET_PART = { chest: 4.5, back: 4.5, shoulder: 3.8, arm: 3.5, leg: 4.5, core: 3.8, full: 8.0, cardio: 5.0, other: 4.0 };   // 上に書いていない種目は、部位ごとの強さで計算
 const exMET = name => MET_EX[name] !== undefined ? MET_EX[name] : (MET_PART[partOf(name)] || 4.0);
 const TIMED = new Set(["プランク", "サイドプランク", "リバースプランク", "バトルロープ", "ファーマーズウォーク"]);   // 回数ではなく「秒」で数える種目
 const bodyKg = () => latestWeight() || 60;   // 体重の記録がなければ60kgで計算
@@ -1627,10 +1650,17 @@ function kcalFor(name, repsList, kg) {   // repsList: 各セットの回数(秒)
   repsList.forEach(r => { sec += (TIMED.has(name) ? r : r * 3) + rest; });
   return met * (kg || bodyKg()) * sec / 3600;
 }
-const wKcal = w => kcalFor(w.name, setRowsOf(w).map(s => s.reps));
+const wKcal = w => w.cardio ? cardioKcal(w.name, num(w.minutes), w.level) : kcalFor(w.name, setRowsOf(w).map(s => s.reps));
 const burnNote = () => latestWeight() ? "体重" + bodyKg() + "kgで計算" : "体重60kgと仮定(身体ページに体重を記録すると、自分の体重で計算します)";
 function updateBurnEst(name) {   // 入力中の種目の、消費カロリー
   const box = document.getElementById("burnEst");
+  if (isCardioPart()) {   // 有酸素: 時間と、きつさで計算
+    const mins = parseFloat(gv("cMin"));
+    box.innerHTML = mins > 0
+      ? "🔥 消費カロリーの目安: <b>約" + Math.round(cardioKcal(name, mins, cLevel)) + "kcal</b><small>(" + burnNote() + "・きつさ「" + LEVELS[cLevel] + "」)</small>"
+      : "🔥 30分(ふつう)なら、約" + Math.round(cardioKcal(name, 30, "normal")) + "kcal<small>(" + burnNote() + ")</small>";
+    return;
+  }
   let reps = [];
   if (setMode === "each" && eachEditor) reps = eachEditor.get().map(r => parseFloat(r.reps)).filter(v => v > 0);
   else { const r = parseFloat(gv("wReps")), st = Math.round(parseFloat(gv("wSets"))); if (r > 0 && st > 0) reps = Array(Math.min(st, 30)).fill(r); }
@@ -1645,21 +1675,69 @@ function renderBurnRef() {   // 種目ごとの消費カロリーの一覧(10回
   document.getElementById("burnToggle").setAttribute("aria-expanded", String(burnOpen));
   body.style.display = burnOpen ? "block" : "none";
   if (!burnOpen) return;
-  body.innerHTML = '<div class="card"><div class="photo-note" style="color:#5a6272;margin:0 0 6px;">10回×3セット(プランクなどは30秒×3セット)の場合の目安です。' + esc(burnNote()) + '。運動の強さ(MET)×体重×時間で計算していて、個人差が大きいので参考程度にしてください。</div>' +
-    PARTS.filter(p => p.key !== "other").map(p => '<div class="cpgroup">' + esc(p.label) + "</div>" + p.items.map(n => '<div class="burnrow"><span>' + esc(n) + '</span><b>約' + Math.round(kcalFor(n, TIMED.has(n) ? [30, 30, 30] : [10, 10, 10])) + "kcal</b></div>").join("")).join("") + "</div>";
+  body.innerHTML = '<div class="card"><div class="photo-note" style="color:#5a6272;margin:0 0 6px;">筋トレは10回×3セット(プランクなどは30秒×3セット)、有酸素は30分(ふつうの強さ)の場合の目安です。' + esc(burnNote()) + '。運動の強さ(MET)×体重×時間で計算していて、個人差が大きいので参考程度にしてください。</div>' +
+    PARTS.filter(p => p.key !== "other").map(p => '<div class="cpgroup">' + esc(p.label) + "</div>" + p.items.map(n => p.key === "cardio" ? '<div class="burnrow"><span>' + esc(n) + '</span><b>30分で約' + Math.round(cardioKcal(n, 30, "normal")) + "kcal</b></div>" : '<div class="burnrow"><span>' + esc(n) + '</span><b>約' + Math.round(kcalFor(n, TIMED.has(n) ? [30, 30, 30] : [10, 10, 10])) + "kcal</b></div>").join("")).join("") + "</div>";
+}
+
+// ---- 有酸素運動(時間で記録) ----
+// 保存の形: { name, cardio: true, minutes, distance(km・空でもよい), level: easy/normal/hard, pb: false }
+const LEVELS = { easy: "ゆっくり", normal: "ふつう", hard: "きつい" };
+const LEVEL_F = { easy: 0.8, normal: 1.0, hard: 1.25 };   // きつさによる、消費カロリーの倍率
+let cLevel = "normal";
+const isCardioPart = () => currentPart === "cardio";
+const cardioKcal = (name, mins, level) => exMET(name) * (LEVEL_F[level] || 1) * bodyKg() * mins / 60;
+const cardioText = w => w.minutes + "分" + (w.distance ? "・" + w.distance + "km" : "") + (w.level && w.level !== "normal" ? "・" + (LEVELS[w.level] || "") : "");
+function cardioHtml(w) {
+  return '<div class="wv"><b>' + esc(w.minutes) + "</b><small>分</small>" + (w.distance ? "<span>・</span><b>" + esc(w.distance) + "</b><small>km</small>" : "") +
+    (w.level && w.level !== "normal" ? '<span class="lv">' + esc(LEVELS[w.level] || "") + "</span>" : "") + "</div>";
+}
+function applyCardioUI() {   // 有酸素の種目を選んだら、入力を「時間」に切り替える
+  const c = isCardioPart();
+  document.getElementById("strengthBox").style.display = c ? "none" : "block";
+  document.getElementById("cardioBox").style.display = c ? "block" : "none";
+}
+function applyLevelSeg() { document.querySelectorAll("#cLevel button").forEach(b => b.classList.toggle("on", b.dataset.l === cLevel)); }
+function updateCardioHint(name, last, prefill) {
+  const hint = document.getElementById("cardioHint");
+  if (!last || !last.w.cardio) { hint.textContent = ""; return; }
+  hint.textContent = "前回(" + last.key.slice(5).replace("-", "/") + "): " + cardioText(last.w) + "  ← 超えてみよう!";
+  if (prefill) {
+    document.getElementById("cMin").value = last.w.minutes;
+    document.getElementById("cDist").value = last.w.distance || "";
+    cLevel = last.w.level || "normal"; applyLevelSeg();
+  }
+}
+function editCardio(i) {   // 登録した有酸素運動を修正する
+  const w = records[workoutDate].workouts[i];
+  let lv = w.level || "normal";
+  showSheet("有酸素運動を修正", '<label>種目名<input type="text" id="eName" maxlength="40" value="' + esc(w.name) + '"></label>' + stepperHtml("eM", "時間", "分", 5, w.minutes) +
+    '<label>距離 (km・わかれば)<input type="number" id="eD" step="any" inputmode="decimal" value="' + esc(w.distance || "") + '"></label>' +
+    '<div class="mlabel" style="margin-top:12px;">きつさ</div><div class="seg" id="eLv">' + ["easy", "normal", "hard"].map(k => '<button data-l="' + k + '" class="' + (k === lv ? "on" : "") + '">' + LEVELS[k] + "</button>").join("") + "</div>",
+    [{ label: "キャンセル", fn: closeSheet }, { label: "保存", cls: "p", fn: () => {
+      const name = gv("eName").trim(), mins = parseFloat(gv("eM")), dist = gv("eD").trim();
+      if (!name) { alert("種目名を入力してください"); return; }
+      if (!(mins > 0) || mins > 1440) { alert("時間(分)を、正しい数字で入力してください"); return; }
+      if (dist !== "" && !(parseFloat(dist) >= 0)) { alert("距離は、0以上の数字で入力してください"); return; }
+      w.name = name; w.minutes = String(mins); w.distance = dist === "" ? "" : String(parseFloat(dist)); w.level = lv;
+      saveAll(records); closeSheet(); toast("✏️ 修正しました"); renderWorkoutPage();
+    } }]);
+  document.querySelectorAll("#eLv button").forEach(b => b.onclick = () => { lv = b.dataset.l; document.querySelectorAll("#eLv button").forEach(x => x.classList.toggle("on", x === b)); });
 }
 
 // ---- 1つの種目に、重さ・回数がちがうセットを入れられる ----
 // 保存の形: { name, weight, reps, sets, pb }(同じ数字 × セット数) / さらに setList: [{weight, reps}, ...](セットごと)
 function setRowsOf(w) {   // どちらの形でも、1セットずつの数字にそろえる
+  if (w.cardio) return [];   // 有酸素は、セットがない
   if (w.setList && w.setList.length) return w.setList.map(s => ({ weight: num(s.weight), reps: num(s.reps) }));
   return Array.from({ length: Math.min(30, Math.max(0, Math.round(num(w.sets)))) }, () => ({ weight: num(w.weight), reps: num(w.reps) }));
 }
 const wSets = w => setRowsOf(w).length;
 const wVolume = w => setRowsOf(w).reduce((a, s) => a + s.weight * s.reps, 0);
 const wMax = w => setRowsOf(w).reduce((a, s) => Math.max(a, s.weight), 0);   // いちばん重いセットの重さ
-const wText = w => (w.setList && w.setList.length) ? w.setList.map(s => s.weight + "kg×" + s.reps).join(" / ") : w.weight + "kg × " + w.reps + "回 × " + w.sets + "セット";
-function wvHtml(w) {   // 数字の表示(同じ数字なら1行、セットごとなら1セットずつの札)
+const wText = w => w.cardio ? cardioText(w) : wTextStrength(w);
+const wTextStrength = w => (w.setList && w.setList.length) ? w.setList.map(s => s.weight + "kg×" + s.reps).join(" / ") : w.weight + "kg × " + w.reps + "回 × " + w.sets + "セット";
+function wvHtml(w) { return w.cardio ? cardioHtml(w) : wvStrengthHtml(w); }
+function wvStrengthHtml(w) {   // 数字の表示(同じ数字なら1行、セットごとなら1セットずつの札)
   if (w.setList && w.setList.length) return '<div class="wv sets">' + w.setList.map((s, i) => '<span class="spill"><i>' + (i + 1) + "</i><b>" + esc(s.weight) + "</b><small>kg</small>×<b>" + esc(s.reps) + "</b><small>回</small></span>").join("") + "</div>";
   return '<div class="wv"><b>' + esc(w.weight) + "</b><small>kg</small><span>×</span><b>" + esc(w.reps) + "</b><small>回</small><span>×</span><b>" + esc(w.sets) + "</b><small>セット</small></div>";
 }
@@ -1735,9 +1813,11 @@ function renderWorkoutList() {
   if (ws.length) {
     const sets = ws.reduce((a, w) => a + wSets(w), 0);
     const vol = ws.reduce((a, w) => a + wVolume(w), 0);
+    const cMin = ws.filter(w => w.cardio).reduce((a, w) => a + num(w.minutes), 0), hasS = ws.some(w => !w.cardio);
     sum.innerHTML = '<div class="dsum"><div class="tile red"><span class="ti">💪</span><b>' + ws.length + "<small>種目</small></b><em>やった種目</em></div>" +
-      '<div class="tile blue"><span class="ti">🔁</span><b>' + sets + "<small>セット</small></b><em>合計セット</em></div>" +
-      '<div class="tile violet"><span class="ti">🏋️</span><b>' + Math.round(vol).toLocaleString() + "<small>kg</small></b><em>総重量</em></div>" +
+      (hasS ? '<div class="tile blue"><span class="ti">🔁</span><b>' + sets + "<small>セット</small></b><em>合計セット</em></div>" +
+        '<div class="tile violet"><span class="ti">🏋️</span><b>' + Math.round(vol).toLocaleString() + "<small>kg</small></b><em>総重量</em></div>" : "") +
+      (cMin ? '<div class="tile blue"><span class="ti">🏃</span><b>' + Math.round(cMin) + "<small>分</small></b><em>有酸素</em></div>" : "") +
       '<div class="tile red"><span class="ti">🔥</span><b>' + Math.round(ws.reduce((a, w) => a + wKcal(w), 0)) + "<small>kcal</small></b><em>消費の目安</em></div></div>";
   } else {
     sum.innerHTML = "";
@@ -1793,7 +1873,12 @@ function addWorkout() {   // 追加すると、その場で保存される
   if (name === CUSTOM) name = document.getElementById("customName").value.trim();
   if (!name) { alert("種目を選ぶか、種目名を入力してください"); return; }
   let entry;
-  if (setMode === "each") {   // セットごとに入力
+  if (isCardioPart()) {   // 有酸素: 時間(分)・距離・きつさ
+    const mins = parseFloat(gv("cMin")), dist = gv("cDist").trim();
+    if (!(mins > 0) || mins > 1440) { alert("時間(分)を入力してください"); return; }
+    if (dist !== "" && !(parseFloat(dist) >= 0)) { alert("距離は、0以上の数字で入力してください"); return; }
+    entry = { name, cardio: true, minutes: String(mins), distance: dist === "" ? "" : String(parseFloat(dist)), level: cLevel };
+  } else if (setMode === "each") {   // セットごとに入力
     const rows = eachEditor.get();
     if (!rows.length || rows.some(r => r.weight === "" || !(parseFloat(r.weight) >= 0) || !(parseFloat(r.reps) > 0))) { alert("各セットの重さと回数を入力してください(重さがないときは0)"); return; }
     entry = entryFromRows(name, rows.map(r => ({ weight: String(parseFloat(r.weight)), reps: String(parseFloat(r.reps)) })));
@@ -1821,7 +1906,7 @@ function addWorkout() {   // 追加すると、その場で保存される
   else if (after > before && MILESTONES.includes(after)) toast("🏅 " + after + "日連続達成!バッジ獲得おめでとう!");
   else if (!wasWeekDone && isWeekDone) toast("🎉 今週の目標達成!最高です!");
   else if (after > before) toast("🔥 連続" + after + "日!" + pick(PRAISE));
-  else toast("➕ " + name + " を追加しました");
+  else toast(entry.cardio ? "🏃 " + name + " " + entry.minutes + "分 を追加しました(約" + Math.round(wKcal(entry)) + "kcal)" : "➕ " + name + " を追加しました");
   document.getElementById("customName").value = "";   // 数字は残す(同じ重さで続けて入力しやすい)
   renderWorkoutPage();
   updateAddBtn();
@@ -1904,7 +1989,7 @@ function renderDetail() {
     html += sec("💪", "筋トレ", "c-wk", ws.map((w, i) =>
       '<div class="wrow' + (i === 0 ? " first" : "") + '"><div class="wn">' + esc(w.name) + (w.pb ? '<span class="pbb">🏆 自己ベスト</span>' : "") + "</div>" +
       wvHtml(w) + '<div class="burn">🔥 約' + Math.round(wKcal(w)) + "kcal</div></div>").join(""),
-      "総重量 " + Math.round(vol).toLocaleString() + "kg ・ 約" + Math.round(ws.reduce((a, w) => a + wKcal(w), 0)) + "kcal");
+      (vol ? "総重量 " + Math.round(vol).toLocaleString() + "kg ・ " : "") + "約" + Math.round(ws.reduce((a, w) => a + wKcal(w), 0)) + "kcal");
   }
 
   if (r.rest) html += sec("😴", "休養日", "c-sleep", '<div class="dline">この日は休養日です。筋肉が回復して強くなる大切な日です。</div>');
@@ -2879,6 +2964,7 @@ const gv = id => document.getElementById(id).value;
 // ---- 登録した筋トレを修正する ----
 function editWorkout(i) {
   const w = records[workoutDate].workouts[i];
+  if (w.cardio) { editCardio(i); return; }
   let mode = (w.setList && w.setList.length) ? "each" : "all";
   const draft = { name: w.name, weight: w.weight, reps: w.reps, sets: w.sets, rows: setRowsOf(w).map(r => ({ weight: String(r.weight), reps: String(r.reps) })) };
   let editor = null;
@@ -3275,6 +3361,7 @@ document.getElementById("goReview").onclick = openReview;
 document.getElementById("todayBack").onclick = () => goTab("top");
 document.getElementById("reviewBack").onclick = () => goTab("top");
 document.getElementById("copyWkBtn").onclick = () => openCopySheet("workout");
+document.querySelectorAll("#cLevel button").forEach(b => b.onclick = () => { cLevel = b.dataset.l; applyLevelSeg(); });
 document.getElementById("burnToggle").onclick = () => { burnOpen = !burnOpen; renderBurnRef(); };
 document.getElementById("wkLogToggle").onclick = () => { wkLogOpen = !wkLogOpen; applyLogOpen("wkLogToggle", "wkLogBody", wkLogOpen); };
 document.getElementById("mealLogToggle").onclick = () => { mealLogOpen = !mealLogOpen; applyLogOpen("mealLogToggle", "mealLogBody", mealLogOpen); };
