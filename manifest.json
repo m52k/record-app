@@ -1,6 +1,6 @@
 {
-  "name": "記録アプリ",
-  "short_name": "記録",
+  "name": "レコかん",
+  "short_name": "レコかん",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#080c18",
