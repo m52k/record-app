@@ -27,7 +27,7 @@
   .rec .wk { color: #c0392b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #editor { display: none; }
   label { display: block; margin-top: 14px; font-size: calc(15px * var(--fs, 1)); color: #555; }
-  input, select { width: 100%; font-size: 18px; padding: 10px; box-sizing: border-box; border: 1px solid #d5d9e0; border-radius: 10px; background: #fff; margin-top: 4px; }
+  input, select { width: 100%; font-size: 18px; padding: 10px; box-sizing: border-box; border: 1px solid #d5d9e0; border-radius: 10px; background: var(--paper); margin-top: 4px; }
   input:focus, select:focus { outline: none; border-color: #2a7de1; box-shadow: 0 0 0 3px rgba(42,125,225,.18); }
 
   /* 体重・体脂肪・睡眠の入力カード */
@@ -48,13 +48,13 @@
   .sleepcard { margin-top: 10px; border-radius: 16px; padding: 12px 14px; background: #f3f0ff; }
   .sleeprow { display: flex; gap: 10px; }
   .sleeprow label { flex: 1; margin-top: 6px; }
-  .sleeprow input { background: #fff; }
+  .sleeprow input { background: var(--paper); }
   #sleepResult { margin-top: 10px; font-size: 18px; font-weight: bold; color: #5b3fc4; min-height: 1.2em; }
   .row3 { display: flex; gap: 8px; }
   .row3 label { flex: 1; }
   #addWorkout, #addMeal { width: 100%; font-size: 18px; padding: 12px; margin-top: 14px; }
   #workoutList { list-style: none; padding: 0; margin: 12px 0 0; }
-  #workoutList li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; font-size: calc(16px * var(--fs, 1)); }
+  #workoutList li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--paper-line); font-size: calc(16px * var(--fs, 1)); }
   #workoutList button { font-size: calc(15px * var(--fs, 1)); padding: 6px 10px; }
   .empty-msg { color: #5a6272; font-size: calc(15px * var(--fs, 1)); margin-top: 12px; }
   .btns { display: flex; gap: 8px; margin-top: 20px; }
@@ -70,7 +70,7 @@
   .nudge button { display: block; width: 100%; margin-top: 8px; font-size: calc(17px * var(--fs, 1)); padding: 10px; }
   .weekhead { display: flex; justify-content: space-between; align-items: center; font-size: calc(15px * var(--fs, 1)); }
   .weekhead select { width: auto; font-size: calc(15px * var(--fs, 1)); padding: 2px 4px; }
-  .bar { height: 12px; background: #eee; border-radius: 6px; overflow: hidden; margin: 8px 0; }
+  .bar { height: 12px; background: var(--paper-line); border-radius: 6px; overflow: hidden; margin: 8px 0; }
   .bar > div { height: 100%; background: linear-gradient(90deg, #2a7de1, #34c38f); width: 0; transition: width .6s; }
   .stamps { display: flex; justify-content: space-between; }
   .stamp { width: 12.5%; text-align: center; font-size: calc(13px * var(--fs, 1)); color: #5a6272; }
@@ -81,13 +81,13 @@
   .hint { font-size: calc(15px * var(--fs, 1)); color: #2a7de1; margin-top: 6px; min-height: 1em; }
 
   #save, #addWorkout, #addMeal, #aiSave, #saveKey, #saveSleep, #newExAdd, #saveBody, #gSave, #cClose { background: #2a7de1; color: #fff; border: none; border-radius: 12px; }
-  #back, #aiRedo, #delKey, #newExCancel, #gCancel { background: #eef0f4; border: none; border-radius: 12px; }
+  #back, #aiRedo, #delKey, #newExCancel, #gCancel { background: var(--paper-dim); border: none; border-radius: 12px; }
   #aiSave:disabled { background: #b9c4d3; }
 
   /* ---- グラフ ---- */
-  .seg { display: flex; background: #eef0f4; border-radius: 10px; padding: 3px; margin-bottom: 8px; }
+  .seg { display: flex; background: var(--paper-dim); border-radius: 10px; padding: 3px; margin-bottom: 8px; }
   .seg button { flex: 1; border: none; background: transparent; padding: 8px 4px; border-radius: 8px; font-size: calc(15px * var(--fs, 1)); color: #555; }
-  .seg button.on { background: #fff; color: #111; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .seg button.on { background: var(--paper); color: #111; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
   .seg.small button { font-size: calc(14px * var(--fs, 1)); padding: 5px 4px; }
   #chartCard svg, #sleepChart svg { width: 100%; height: auto; display: block; }
   .chart-empty { text-align: center; color: #5a6272; font-size: calc(15px * var(--fs, 1)); padding: 36px 0; }
@@ -99,7 +99,7 @@
   .sizecard { margin-top: 10px; border-radius: 16px; padding: 12px 14px; background: #eaf7f0; }
   .sizecard summary { font-weight: bold; font-size: calc(15px * var(--fs, 1)); color: #13513a; cursor: pointer; }
   .sizegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .sz { background: #fff; border-radius: 12px; padding: 8px 10px; }
+  .sz { background: var(--paper); border-radius: 12px; padding: 8px 10px; }
   .sz input { border: none; background: transparent; box-shadow: none; padding: 0; margin: 0; font-size: 24px; font-weight: bold; color: #13513a; min-width: 0; }
   .sz input::-webkit-outer-spin-button, .sz input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .sz input[type=number] { -moz-appearance: textfield; appearance: textfield; }
@@ -131,7 +131,7 @@
   .plannerBtn { width: 100%; font-size: calc(17px * var(--fs, 1)); padding: 12px; margin-bottom: 10px; border: none; border-radius: 12px; background: #1d9e75; color: #fff; font-weight: bold; }
   .q h3 { font-size: calc(16px * var(--fs, 1)); margin: 18px 0 8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { padding: 10px 14px; border: 1px solid #d5d9e0; border-radius: 20px; background: #fff; font-size: calc(16px * var(--fs, 1)); }
+  .chip { padding: 10px 14px; border: 1px solid #d5d9e0; border-radius: 20px; background: var(--paper); font-size: calc(16px * var(--fs, 1)); }
   .chip.on { background: #2a7de1; color: #fff; border-color: #2a7de1; font-weight: bold; }
   #makePlan { width: 100%; font-size: 18px; padding: 12px; margin-top: 20px; border: none; border-radius: 12px; background: #2a7de1; color: #fff; }
   #makePlan:disabled { background: #b9c4d3; }
@@ -141,13 +141,13 @@
   .day-title { font-weight: bold; font-size: calc(17px * var(--fs, 1)); }
   .day-title small { font-weight: normal; color: #5a6272; font-size: calc(14px * var(--fs, 1)); margin-left: 6px; }
   .plan-list { list-style: none; padding: 0; margin: 8px 0 0; }
-  .plan-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #eee; }
+  .plan-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--paper-line); }
   .plan-list small { color: #4a5163; }
   .plan-list button { font-size: calc(15px * var(--fs, 1)); padding: 8px 12px; border: none; border-radius: 8px; background: #eaf3ff; color: #1b4f99; font-weight: bold; }
   .caution { font-size: calc(14px * var(--fs, 1)); color: #5a6272; margin-top: 10px; line-height: 1.5; }
 
   /* ---- 下のタブ ---- */
-  #tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #fff; border-top: 1px solid #ddd; display: flex; padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; }
+  #tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--paper); border-top: 1px solid #ddd; display: flex; padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; }
   #tabbar button { flex: 1; border: none; background: transparent; padding: 8px 0 7px; font-size: calc(12px * var(--fs, 1)); color: #5a6272; }
   #tabbar button span { display: block; font-size: 22px; line-height: 1.3; }
   #tabbar button.on { color: #2a7de1; font-weight: bold; }
@@ -157,17 +157,17 @@
   .recent .rlist { margin-top: 6px; color: #555; font-size: calc(15px * var(--fs, 1)); line-height: 1.5; }
   .mealgroup { margin-top: 10px; }
   .mealgroup b { font-size: calc(15px * var(--fs, 1)); }
-  .mealrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #eee; font-size: calc(16px * var(--fs, 1)); }
+  .mealrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--paper-line); font-size: calc(16px * var(--fs, 1)); }
   .mealrow small { color: #5a6272; }
   .mealrow button { font-size: calc(15px * var(--fs, 1)); padding: 5px 10px; }
   .mealtotal { text-align: center; font-size: calc(16px * var(--fs, 1)); }
   .mealtotal b { font-size: 22px; }
 
   /* ---- 食事の写真解析 ---- */
-  .airow { padding: 10px 0; border-top: 1px solid #eee; }
+  .airow { padding: 10px 0; border-top: 1px solid var(--paper-line); }
   .aitop { display: flex; gap: 8px; align-items: center; }
   .aitop input { margin: 0; font-size: calc(17px * var(--fs, 1)); }
-  .aitop button { width: 36px; height: 36px; border: none; border-radius: 50%; background: #eef0f4; font-size: calc(17px * var(--fs, 1)); flex-shrink: 0; }
+  .aitop button { width: 36px; height: 36px; border: none; border-radius: 50%; background: var(--paper-dim); font-size: calc(17px * var(--fs, 1)); flex-shrink: 0; }
   .aibot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; color: #4a5163; }
   .aibot input { width: 90px; margin: 0; font-size: calc(17px * var(--fs, 1)); text-align: right; display: inline-block; }
   .nutline { font-size: calc(15px * var(--fs, 1)); color: #444; text-align: center; margin-top: 8px; line-height: 1.7; }
@@ -181,20 +181,20 @@
   .dline { margin-top: 6px; font-size: calc(16px * var(--fs, 1)); line-height: 1.7; }
   /* ---- 日付の詳細(見やすい表示) ---- */
   .dsum { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-bottom: 14px; }
-  .tile { border-radius: 14px; padding: 10px 6px; text-align: center; background: #f3f5f8; }
+  .tile { border-radius: 14px; padding: 10px 6px; text-align: center; background: var(--paper-dim); }
   .tile .ti { font-size: 20px; display: block; }
   .tile b { display: block; font-size: 22px; line-height: 1.2; margin-top: 2px; }
   .tile b small { font-size: calc(13px * var(--fs, 1)); font-weight: normal; margin-left: 2px; color: #4f5668; }
   .tile em { font-style: normal; font-size: calc(13px * var(--fs, 1)); color: #4f5668; }
   .tile.blue { background: #eef5ff; } .tile.purple { background: #f3f0ff; } .tile.green { background: #eaf7f0; }
   .tile.red { background: #fdeeee; } .tile.violet { background: #f6eefc; }
-  .dcard { border: 1px solid #e3e6eb; border-left-width: 5px; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; background: #fff; }
+  .dcard { border: 1px solid #e3e6eb; border-left-width: 5px; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; background: var(--paper); }
   .dcard.c-body { border-left-color: #2a7de1; } .dcard.c-sleep { border-left-color: #5b3fc4; }
   .dcard.c-wk { border-left-color: #e0533d; } .dcard.c-meal { border-left-color: #1d9e75; } .dcard.c-photo { border-left-color: #7b5ea7; }
   .dhead { font-weight: bold; font-size: calc(17px * var(--fs, 1)); display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   .dhead .dsub { margin-left: auto; font-weight: normal; font-size: calc(14px * var(--fs, 1)); color: #5a6272; }
   .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .mt { border-radius: 12px; padding: 8px 10px; background: #f3f5f8; }
+  .mt { border-radius: 12px; padding: 8px 10px; background: var(--paper-dim); }
   .mt.blue { background: #eef5ff; } .mt.orange { background: #fff3e6; } .mt.green { background: #eaf7f0; }
   .mt em { font-style: normal; font-size: calc(14px * var(--fs, 1)); color: #555; display: block; }
   .mt b { font-size: 24px; display: block; margin-top: 2px; }
@@ -202,7 +202,7 @@
   .mt i { font-style: normal; font-size: calc(13px * var(--fs, 1)); color: #5a6272; }
   .sbig { font-size: 34px; font-weight: bold; color: #4a2fb0; }
   .sbig small { font-size: calc(15px * var(--fs, 1)); font-weight: normal; margin: 0 6px 0 2px; color: #4f5668; }
-  .sbar { height: 10px; background: #eee; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+  .sbar { height: 10px; background: var(--paper-line); border-radius: 6px; overflow: hidden; margin-top: 8px; }
   .sbar > div { height: 100%; background: linear-gradient(90deg, #8e7be8, #5b3fc4); }
   .ssub { font-size: calc(13px * var(--fs, 1)); color: #5a6272; margin-top: 4px; }
   .srange { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; font-size: calc(17px * var(--fs, 1)); background: #f3f0ff; border-radius: 10px; padding: 8px; }
@@ -221,7 +221,7 @@
   .mleg .p { color: #2563c9; } .mleg .f { color: #b86e00; } .mleg .c { color: #14875d; }
   .mmini { font-size: calc(14px * var(--fs, 1)); color: #5a6272; margin-top: 6px; }
   .mg { margin-top: 14px; }
-  .mgh { display: flex; justify-content: space-between; font-weight: bold; font-size: calc(15px * var(--fs, 1)); color: #444; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+  .mgh { display: flex; justify-content: space-between; font-weight: bold; font-size: calc(15px * var(--fs, 1)); color: #444; border-bottom: 1px solid var(--paper-line); padding-bottom: 4px; }
   .mi { padding: 7px 0; }
   .mit { display: flex; justify-content: space-between; gap: 8px; font-size: calc(16px * var(--fs, 1)); }
   .mit b { white-space: nowrap; }
@@ -233,7 +233,7 @@
   .dempty .big { font-size: 48px; }
   /* ---- 食事ページ ---- */
   .mtypes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
-  .mtype { border: 1px solid #d5d9e0; background: #fff; border-radius: 12px; padding: 8px 2px; font-size: calc(15px * var(--fs, 1)); color: #333; }
+  .mtype { border: 1px solid #d5d9e0; background: var(--paper); border-radius: 12px; padding: 8px 2px; font-size: calc(15px * var(--fs, 1)); color: #333; }
   .mtype span { display: block; font-size: 20px; }
   .mtype small { display: block; font-size: calc(12px * var(--fs, 1)); color: #5a6272; margin-top: 2px; }
   .mtype.on { background: #2a7de1; border-color: #2a7de1; color: #fff; font-weight: bold; }
@@ -243,12 +243,12 @@
   #paneMenu, #paneAi, #paneManual { margin-top: 12px; }
   #menuList .mealrow { padding: 10px 0; }
   #menuList .mealrow button.add { padding: 9px 14px; font-size: calc(15px * var(--fs, 1)); }
-  .nutdet { margin-top: 14px; background: #f5f7fa; border-radius: 12px; padding: 10px 12px; }
+  .nutdet { margin-top: 14px; background: var(--paper-dim); border-radius: 12px; padding: 10px 12px; }
   .nutdet summary { font-size: calc(15px * var(--fs, 1)); color: #2a7de1; cursor: pointer; }
   .msum { text-align: center; margin-bottom: 12px; }
   .msum .msub { font-size: calc(14px * var(--fs, 1)); color: #5a6272; }
   .mr { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .xbtn { width: 30px; height: 30px; border: none; border-radius: 50%; background: #f0f1f4; color: #4a5163; font-size: calc(15px * var(--fs, 1)); padding: 0; }
+  .xbtn { width: 30px; height: 30px; border: none; border-radius: 50%; background: var(--paper-dim); color: #4a5163; font-size: calc(15px * var(--fs, 1)); padding: 0; }
   /* ---- 筋トレページ ---- */
   .stepper { display: grid; grid-template-columns: 64px 52px 1fr 52px; gap: 8px; align-items: center; margin-top: 10px; }
   .stepper .sl { font-size: calc(15px * var(--fs, 1)); font-weight: bold; color: #444; line-height: 1.2; }
@@ -271,43 +271,43 @@
   .gstat b { display: block; font-size: 18px; color: #222; }
   .goalwarn { font-size: calc(14px * var(--fs, 1)); color: #a15c00; background: #fff3e0; border-radius: 10px; padding: 8px 10px; margin-top: 10px; line-height: 1.5; }
   .goalwarn:empty { display: none; }
-  .greward { margin-top: 12px; padding: 10px 12px; background: #fff; border: 1px dashed #e0a39a; border-radius: 12px; font-size: calc(15px * var(--fs, 1)); }
+  .greward { margin-top: 12px; padding: 10px 12px; background: var(--paper); border: 1px dashed #e0a39a; border-radius: 12px; font-size: calc(15px * var(--fs, 1)); }
   .goalbtns { display: flex; gap: 8px; margin-top: 12px; }
-  .goalbtns button { flex: 1; font-size: calc(15px * var(--fs, 1)); padding: 10px; border: none; border-radius: 10px; background: #eef0f4; }
+  .goalbtns button { flex: 1; font-size: calc(15px * var(--fs, 1)); padding: 10px; border: none; border-radius: 10px; background: var(--paper-dim); }
   .goalbtns button.main { background: #e0533d; color: #fff; font-weight: bold; }
   .ghist { font-size: calc(15px * var(--fs, 1)); color: #555; line-height: 1.8; }
   #celebrate { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 30; padding: 20px; box-sizing: border-box; overflow: hidden; }
   #celebrate.show { display: flex; }
-  #celebrate .cbox { position: relative; background: #fff; border-radius: 20px; padding: 24px 20px; text-align: center; max-width: 340px; width: 100%; z-index: 2; }
+  #celebrate .cbox { position: relative; background: var(--paper); border-radius: 20px; padding: 24px 20px; text-align: center; max-width: 340px; width: 100%; z-index: 2; }
   #celebrate .cemoji { font-size: 56px; }
   #celebrate h2 { margin: 6px 0; border: none; padding: 0; font-size: 22px; }
   #celebrate .creward { margin: 14px 0; padding: 12px; background: #fff9e0; border-radius: 12px; font-size: calc(15px * var(--fs, 1)); line-height: 1.7; }
   #celebrate .creward b { font-size: calc(17px * var(--fs, 1)); }
   #confetti span { position: absolute; top: -30px; font-size: 22px; animation: cfall 3.2s linear forwards; z-index: 1; }
   @keyframes cfall { to { transform: translateY(110vh) rotate(360deg); } }
-  .wkrow { display: flex; gap: 12px; padding: 9px 6px; border-top: 1px solid #eee; font-size: calc(16px * var(--fs, 1)); align-items: center; }
+  .wkrow { display: flex; gap: 12px; padding: 9px 6px; border-top: 1px solid var(--paper-line); font-size: calc(16px * var(--fs, 1)); align-items: center; }
   .wkrow .wd { width: 22px; font-weight: bold; color: #2a7de1; }
   .wkrow.rest { color: #8a86b8; background: #f6f5ff; border-radius: 8px; }
   .wkrow.rest .wd { color: #8a86b8; }
   .day.rest { background: #f1efff; }
   /* ---- 量の入力 ---- */
-  #menuList .mealrow button.amt { background: #fff; border: 1px solid #cdd5e3; color: #445; border-radius: 8px; padding: 9px 10px; font-size: calc(15px * var(--fs, 1)); }
+  #menuList .mealrow button.amt { background: var(--paper); border: 1px solid #cdd5e3; color: #445; border-radius: 8px; padding: 9px 10px; font-size: calc(15px * var(--fs, 1)); }
   /* ---- 修正・コピーの入力画面 ---- */
   .pillbtn { display: block; width: 100%; margin: 8px 0 12px; padding: 11px; border-radius: 14px; border: 1px solid rgba(255,255,255,.38); background: rgba(255,255,255,.14); color: #fff; font-size: calc(15px * var(--fs, 1)); font-weight: bold; }
   #fSheet { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: flex-end; justify-content: center; z-index: 25; }
   #fSheet.show { display: flex; }
-  #fSheet .sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; box-sizing: border-box; max-height: 92vh; overflow-y: auto; }
+  #fSheet .sheet { background: var(--paper); width: 100%; max-width: 480px; border-radius: 20px 20px 0 0; padding: 18px 16px 24px; box-sizing: border-box; max-height: 92vh; overflow-y: auto; }
   #fSheet .shead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: calc(17px * var(--fs, 1)); }
-  #fClose { width: 32px; height: 32px; border: none; border-radius: 50%; background: #f0f1f4; font-size: calc(14px * var(--fs, 1)); padding: 0; flex-shrink: 0; }
+  #fClose { width: 32px; height: 32px; border: none; border-radius: 50%; background: var(--paper-dim); font-size: calc(14px * var(--fs, 1)); padding: 0; flex-shrink: 0; }
   #fBtns { display: flex; gap: 8px; margin-top: 16px; }
-  #fBtns button { flex: 1; font-size: calc(17px * var(--fs, 1)); padding: 12px; border: none; border-radius: 12px; background: #eef0f4; }
+  #fBtns button { flex: 1; font-size: calc(17px * var(--fs, 1)); padding: 12px; border: none; border-radius: 12px; background: var(--paper-dim); }
   #fBtns button.p { background: #2a7de1; color: #fff; }
   #fBtns button.r { background: #fdeeee; color: #c0392b; }
   .ebtn { width: 30px; height: 30px; border: none; border-radius: 50%; background: #eaf3ff; color: #1b4f99; font-size: calc(13px * var(--fs, 1)); padding: 0; }
   .cplist { max-height: 55vh; overflow-y: auto; margin-top: 10px; }
-  .cprow { display: block; width: 100%; text-align: left; padding: 11px 10px; margin-bottom: 8px; border: 1px solid #dfe3ea; border-radius: 12px; background: #fff; font-size: calc(15px * var(--fs, 1)); }
+  .cprow { display: block; width: 100%; text-align: left; padding: 11px 10px; margin-bottom: 8px; border: 1px solid #dfe3ea; border-radius: 12px; background: var(--paper); font-size: calc(15px * var(--fs, 1)); }
   .cprow small { display: block; color: #5a6272; margin-top: 3px; font-size: calc(13px * var(--fs, 1)); line-height: 1.5; }
-  .cpitem { display: flex; gap: 10px; align-items: center; padding: 9px 4px; border-bottom: 1px solid #eee; font-size: calc(15px * var(--fs, 1)); margin: 0; color: #222; }
+  .cpitem { display: flex; gap: 10px; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--paper-line); font-size: calc(15px * var(--fs, 1)); margin: 0; color: #222; }
   .cpitem input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; }
   .cpitem small { color: #5a6272; display: block; font-size: calc(13px * var(--fs, 1)); }
   .cpgroup { font-weight: bold; margin-top: 12px; font-size: calc(14px * var(--fs, 1)); color: #444; }
@@ -322,15 +322,15 @@
   .mini .sb { width: 30px; height: 44px; flex-shrink: 0; border: none; border-radius: 10px; background: #eaf3ff; color: #1b4f99; font-size: calc(20px * var(--fs, 1)); font-weight: bold; padding: 0; }
   .mini input { flex: 1; min-width: 0; width: 100%; margin: 0; height: 44px; text-align: center; font-size: 17px; font-weight: bold; padding: 0 2px; }
   .wv.sets { display: flex; flex-wrap: wrap; }
-  .wv .spill { display: inline-block; background: #f3f5f8; border-radius: 10px; padding: 3px 9px; margin: 4px 5px 0 0; color: #222; font-size: calc(15px * var(--fs, 1)); }
+  .wv .spill { display: inline-block; background: var(--paper-dim); border-radius: 10px; padding: 3px 9px; margin: 4px 5px 0 0; color: #222; font-size: calc(15px * var(--fs, 1)); }
   .wv .spill i { font-style: normal; font-size: calc(12px * var(--fs, 1)); color: #5a6272; margin-right: 5px; }
   .wv .spill small { margin: 0 3px 0 1px; }
   .searchrow { position: relative; }
   .searchrow input { padding-right: 44px; }
-  #menuSearchClear { position: absolute; right: 8px; top: calc(50% + 2px); transform: translateY(-50%); width: 30px; height: 30px; border: none; border-radius: 50%; background: #e6e9ef; color: #444; font-size: 14px; padding: 0; }
+  #menuSearchClear { position: absolute; right: 8px; top: calc(50% + 2px); transform: translateY(-50%); width: 30px; height: 30px; border: none; border-radius: 50%; background: var(--paper-dim); color: #444; font-size: 14px; padding: 0; }
   .pdlabel { display: block; margin-top: 12px; font-size: calc(14px * var(--fs, 1)); font-weight: bold; color: #3f4555; }
   .pdlabel select { margin-top: 4px; font-weight: 600; height: 50px; }
-  .pdlabel select:disabled { color: #8a92a3; background: #f1f3f6; }
+  .pdlabel select:disabled { color: #8a92a3; background: var(--paper-dim); }
   /* ---- 入力欄を目立たせる ---- */
   .inputcard { --acc: #ff7a45; --acc2: #e0533d; --accg: rgba(255,110,60,.4); border: 2px solid var(--acc); border-radius: 18px; box-shadow: 0 0 0 4px rgba(255,255,255,.07), 0 10px 32px var(--accg); overflow: hidden; }
   .inputcard.ml { --acc: #34c38f; --acc2: #1d9e75; --accg: rgba(47,192,142,.4); }
@@ -350,7 +350,7 @@
   .pvnut { font-size: calc(13px * var(--fs, 1)); color: #444; line-height: 1.6; }
   .pvadd { display: block; width: 100%; min-height: 54px; margin-top: 12px; border: none; border-radius: 14px; background: linear-gradient(135deg, #34c38f, #1d9e75); color: #fff; font-size: calc(18px * var(--fs, 1)); font-weight: 800; box-shadow: 0 5px 16px rgba(29,158,117,.45); }
   .pvsub { display: flex; gap: 8px; margin-top: 8px; }
-  .pvsub button { flex: 1; padding: 10px 6px; border: 1px solid #cdd5e3; border-radius: 12px; background: #fff; color: #445; font-size: calc(14px * var(--fs, 1)); }
+  .pvsub button { flex: 1; padding: 10px 6px; border: 1px solid #cdd5e3; border-radius: 12px; background: var(--paper); color: #445; font-size: calc(14px * var(--fs, 1)); }
   /* ---- 最近の筋トレ(日付をタップして開く) ---- */
   .recent.acc { padding: 4px 12px; cursor: default; }
   .acchead { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 0; border: none; background: transparent; text-align: left; font-size: calc(16px * var(--fs, 1)); color: #222; }
@@ -358,12 +358,12 @@
   .acchead .accn { font-size: calc(13px * var(--fs, 1)); color: #5a6272; font-weight: 600; }
   .acchead .accarrow { font-size: calc(12px * var(--fs, 1)); color: #5a6272; transition: transform .2s; }
   .recent.open .accarrow { transform: rotate(180deg); }
-  .accbody { border-top: 1px solid #eee; padding: 8px 0 10px; }
+  .accbody { border-top: 1px solid var(--paper-line); padding: 8px 0 10px; }
   .accbody .rlist { margin: 0 0 10px; }
   .accbody button.openday { width: 100%; padding: 10px; border: 1px solid #cdd8ec; border-radius: 12px; background: #f4f8ff; color: #1b4f99; font-weight: 700; font-size: calc(14px * var(--fs, 1)); }
   .bowelcard { margin-top: 10px; border-radius: 16px; padding: 12px 14px; background: #fbf3e8; }
   .bowelbtns { display: flex; gap: 10px; margin-top: 8px; }
-  .bowelbtns button { flex: 1; height: 52px; border: 2px solid #e6d3b8; border-radius: 14px; background: #fff; color: #6b4f2a; font-size: calc(18px * var(--fs, 1)); font-weight: 800; }
+  .bowelbtns button { flex: 1; height: 52px; border: 2px solid #e6d3b8; border-radius: 14px; background: var(--paper); color: #6b4f2a; font-size: calc(18px * var(--fs, 1)); font-weight: 800; }
   .bowelbtns button.on.yes { background: #34c38f; border-color: #1d9e75; color: #fff; }
   .bowelbtns button.on.no { background: #8a7b66; border-color: #6b5f4d; color: #fff; }
   /* ---- この日の記録(ふだんは閉じていて、押すと開く) ---- */
@@ -375,7 +375,7 @@
   /* ---- 設定・バックアップ ---- */
   #setBtn { position: absolute; left: 2px; top: 50%; transform: translateY(-50%); min-width: 44px; height: 36px; border-radius: 18px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #fff; font-size: 18px; padding: 0 10px; }
   #setBtn.warn::after { content: ""; position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: #ff5a5a; border: 2px solid #0b1020; }
-  .bkinfo { background: #f3f5f8; border-radius: 12px; padding: 10px 12px; font-size: calc(14px * var(--fs, 1)); line-height: 1.7; color: #333; margin-top: 10px; }
+  .bkinfo { background: var(--paper-dim); border-radius: 12px; padding: 10px 12px; font-size: calc(14px * var(--fs, 1)); line-height: 1.7; color: #333; margin-top: 10px; }
   .bkinfo.warn { background: #fff3e0; color: #8a5a00; }
   .bkh { font-weight: 800; margin-top: 18px; font-size: calc(16px * var(--fs, 1)); color: #222; }
   .sheetbtn { display: block; width: 100%; margin-top: 10px; padding: 13px; border-radius: 12px; border: 1px solid #cdd8ec; background: #f4f8ff; color: #1b4f99; font-weight: 800; font-size: calc(16px * var(--fs, 1)); }
@@ -390,11 +390,11 @@
   .amtbox input { flex: 1; margin: 0; height: 54px; text-align: center; font-size: 26px; font-weight: 800; }
   .amtunit { min-width: 46px; font-weight: 800; font-size: calc(18px * var(--fs, 1)); color: #3f4555; }
   .amthint { font-size: calc(13px * var(--fs, 1)); color: #5a6272; margin-top: 4px; }
-  .mtype.skipped { background: #eceff4; border-style: dashed; color: #5f6676; }
+  .mtype.skipped { background: var(--paper-dim); border-style: dashed; color: #5f6676; }
   .mtype.skipped small { color: #5f6676; font-weight: 800; }
   .mtype.on.skipped { background: #6b7384; border-color: #6b7384; color: #fff; }
   .mtype.on.skipped small { color: #e6e9ef; }
-  .skipbox { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 12px; border-radius: 12px; background: #f3f5f8; font-size: calc(15px * var(--fs, 1)); font-weight: 700; color: #333; }
+  .skipbox { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 12px; border-radius: 12px; background: var(--paper-dim); font-size: calc(15px * var(--fs, 1)); font-weight: 700; color: #333; }
   .skipbox input { width: 24px; height: 24px; margin: 0; flex-shrink: 0; }
   .skipbox.on { background: #fff3e0; color: #8a5a00; }
   .skipbox.dis { opacity: .55; }
@@ -403,7 +403,7 @@
   .burnpill b { font-size: calc(17px * var(--fs, 1)); }
   .burnpill small { display: block; color: #7a6a5c; font-size: calc(12px * var(--fs, 1)); }
   .burn { margin-top: 4px; font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: #b0532f; }
-  .burnrow { display: flex; justify-content: space-between; gap: 8px; padding: 8px 2px; border-bottom: 1px solid #eee; font-size: calc(14px * var(--fs, 1)); color: #222; }
+  .burnrow { display: flex; justify-content: space-between; gap: 8px; padding: 8px 2px; border-bottom: 1px solid var(--paper-line); font-size: calc(14px * var(--fs, 1)); color: #222; }
   .burnrow b { color: #b0532f; white-space: nowrap; }
   /* ---- はじめての人への案内 ---- */
   .tipcard { position: relative; margin-top: 12px; padding: 12px 40px 12px 14px; border-radius: 14px; background: #fffbe6; border: 1px solid #f0d36a; color: #5a4500; font-size: calc(14px * var(--fs, 1)); line-height: 1.75; }
@@ -423,15 +423,15 @@
   .tchead { font-size: calc(14px * var(--fs, 1)); color: #444; margin-bottom: 6px; }
   .tchead b { color: #1d9e75; font-size: calc(16px * var(--fs, 1)); }
   .tcrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .tcitem { position: relative; padding: 10px 2px 8px; border: 2px dashed #cdd5e3; border-radius: 12px; background: #fff; color: #5a6272; font-size: calc(13px * var(--fs, 1)); font-weight: 700; }
+  .tcitem { position: relative; padding: 10px 2px 8px; border: 2px dashed #cdd5e3; border-radius: 12px; background: var(--paper); color: #5a6272; font-size: calc(13px * var(--fs, 1)); font-weight: 700; }
   .tcitem span { display: block; font-size: calc(22px * var(--fs, 1)); }
   .tcitem i { display: block; font-style: normal; font-size: calc(12px * var(--fs, 1)); margin-top: 2px; }
   .tcitem.done { border: 2px solid #34c38f; background: #eafaf2; color: #14705a; }
   .totalline { margin-top: 12px; font-size: calc(13px * var(--fs, 1)); color: #444; }
   .totalline b { font-size: calc(15px * var(--fs, 1)); color: #222; }
-  .thinbar { height: 8px; background: #eee; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .thinbar { height: 8px; background: var(--paper-line); border-radius: 6px; overflow: hidden; margin-top: 6px; }
   .thinbar > div { height: 100%; background: linear-gradient(90deg, #f5a623, #34c38f); }
-  .rvrow { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid #eee; font-size: calc(14px * var(--fs, 1)); color: #333; }
+  .rvrow { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--paper-line); font-size: calc(14px * var(--fs, 1)); color: #333; }
   .rvrow span { flex: 1; }
   .rvrow b { font-size: calc(17px * var(--fs, 1)); color: #222; }
   .rvrow small { color: #5a6272; font-size: calc(12px * var(--fs, 1)); min-width: 86px; text-align: right; }
@@ -453,7 +453,7 @@
   .tdbig small { font-size: calc(16px * var(--fs, 1)); font-weight: 700; color: #5a6272; margin-left: 4px; }
   .tdmsg { margin-top: 10px; font-size: calc(15px * var(--fs, 1)); color: #333; font-weight: 700; }
   .tddate { font-size: calc(13px * var(--fs, 1)); color: #5a6272; margin-bottom: 4px; }
-  .tdrow { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 14px; border-radius: 16px; border: 2px dashed #cdd5e3; background: #fff; text-align: left; color: #333; }
+  .tdrow { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 14px; border-radius: 16px; border: 2px dashed #cdd5e3; background: var(--paper); text-align: left; color: #333; }
   .tdrow.done { border: 2px solid #34c38f; background: #eafaf2; }
   .tdi { font-size: calc(30px * var(--fs, 1)); }
   .tdl { flex: 1; }
@@ -497,20 +497,20 @@
 
   /* 背景の上に直接のる文字は、明るい色にする */
   h1 { color: #fff; letter-spacing: .06em; text-shadow: 0 0 20px rgba(130,180,255,.6); }
-  h2 { color: rgba(255,255,255,.92); border-top-color: rgba(255,255,255,.18); }
+  h2 { color: rgba(242,238,226,.92); border-top-color: rgba(255,255,255,.18); }
   .nav strong { color: #fff; }
   .nav button { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.28); border-radius: 12px; }
-  .head { color: rgba(255,255,255,.9); }
+  .head { color: rgba(242,238,226,.9); }
   .q h3 { color: #fff; }
   .caution { color: rgba(255,255,255,.85); }
-  #detail > .mlabel { color: rgba(255,255,255,.96); }
+  #detail > .mlabel { color: rgba(242,238,226,.96); }
   #album > .photo-note { color: rgba(255,255,255,.88); }
 
   /* カード類は、くっきり見えるように白地にする */
-  .card { background: #fff; }
-  .day { background: rgba(255,255,255,.95); }
+  .card { background: var(--paper); }
+  .day { background: rgba(242,238,226,.95); }
   .day.empty { background: none; }
-  .chart-empty { background: rgba(255,255,255,.92); border-radius: 14px; }
+  .chart-empty { background: rgba(242,238,226,.92); border-radius: 14px; }
 
   /* 下のタブ・お知らせ */
   #tabbar { background: rgba(10,14,28,.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid rgba(255,255,255,.14); }
@@ -547,7 +547,7 @@
   @keyframes pulse { 50% { opacity: .35; } }
   .d { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
   .d.wk { background: #ff6b57; } .d.ml { background: #34d399; } .d.bd { background: #4da3ff; } .d.sl { background: #a78bfa; } .d.ph { background: #f472b6; }
-  .callegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 12px; font-size: calc(13px * var(--fs, 1)); color: rgba(255,255,255,.92); }
+  .callegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 12px; font-size: calc(13px * var(--fs, 1)); color: rgba(242,238,226,.92); }
   .callegend .d { margin-right: 4px; vertical-align: 1px; }
 
   /* ===== 文字を見やすく ===== */
@@ -563,7 +563,7 @@
   /* ===== レコかん ===== */
   .recseg { position: sticky; top: 0; z-index: 4; display: flex; gap: 6px; margin: -12px -12px 8px; padding: 10px 12px 8px; background: rgba(8,12,24,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   .recseg button { flex: 1; padding: 10px 2px; border-radius: 12px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.1); color: #fff; font-size: calc(14px * var(--fs, 1)); font-weight: 700; }
-  .recseg button.on { background: #fff; color: #1b4f99; border-color: #fff; }
+  .recseg button.on { background: var(--paper); color: #1b4f99; border-color: #fff; }
   #pageWorkout > h1, #pageMeal > h1, #pageBody > h1, #pageSleep > h1 { display: none; }
   .qrow { display: flex; gap: 10px; margin-top: 12px; }
   .qrow .plannerBtn { flex: 1; margin: 0; padding: 11px 6px; font-size: calc(14px * var(--fs, 1)); }
@@ -583,12 +583,12 @@
   .homenudge { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fff3e0; color: #7a4a00; font-size: calc(14px * var(--fs, 1)); line-height: 1.6; font-weight: 700; }
   .homenudge.ok { background: #eafaf2; color: #14705a; }
   .homenudge small { display: block; font-weight: 500; opacity: .9; margin-top: 2px; }
-  .homecue { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.92); color: #333; font-size: calc(13px * var(--fs, 1)); }
+  .homecue { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: rgba(242,238,226,.92); color: #333; font-size: calc(13px * var(--fs, 1)); }
   .bkbanner { display: block; width: 100%; margin-top: 8px; padding: 10px; border-radius: 12px; border: 1px solid #f2c4c0; background: #fdeeee; color: #b03a2e; font-weight: 700; font-size: calc(14px * var(--fs, 1)); }
   .nextbtn { display: block; width: 100%; margin-top: 12px; padding: 16px 10px; border: none; border-radius: 16px; background: linear-gradient(135deg, #3a70f5, #18bea0); color: #fff; font-weight: 800; font-size: calc(18px * var(--fs, 1)); box-shadow: 0 6px 20px rgba(40,120,220,.5); }
-  .allok { margin-top: 12px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.92); color: #14705a; font-weight: 800; text-align: center; font-size: calc(16px * var(--fs, 1)); }
+  .allok { margin-top: 12px; padding: 14px; border-radius: 16px; background: rgba(242,238,226,.92); color: #14705a; font-weight: 800; text-align: center; font-size: calc(16px * var(--fs, 1)); }
   .htiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .htile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 12px; border-radius: 18px; border: 2px dashed #cdd5e3; background: #fff; text-align: left; color: #333; min-height: 104px; }
+  .htile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 12px; border-radius: 18px; border: 2px dashed #cdd5e3; background: var(--paper); text-align: left; color: #333; min-height: 104px; }
   .htile .hi { font-size: calc(28px * var(--fs, 1)); }
   .htile b { font-size: calc(17px * var(--fs, 1)); }
   .htile small { font-size: calc(13px * var(--fs, 1)); color: #5a6272; line-height: 1.4; }
@@ -616,6 +616,18 @@
   .lvrow b { font-size: 30px; color: #7a4fd1; }
   .lvrow span { font-size: calc(13px * var(--fs, 1)); color: #5a6272; }
   .lvsub { font-size: calc(12px * var(--fs, 1)); color: #5a6272; margin-top: 6px; }
+
+  :root { --paper: #f2eee2; --paper-dim: #e8e3d4; --paper-line: #d8d2c0; }   /* 目にやさしい、うすいクリーム色 */
+  .homehead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 2px 0 2px; }
+  .hdate { font-size: calc(22px * var(--fs, 1)); font-weight: 800; color: #fff; letter-spacing: .02em; }
+  .brandS { font-size: calc(12px * var(--fs, 1)); color: rgba(255,255,255,.85); letter-spacing: .14em; white-space: nowrap; }
+  #tabbar #setTab { position: relative; }
+  #tabbar #setTab.warn::after { content: ""; position: absolute; top: 6px; right: 22%; width: 10px; height: 10px; border-radius: 50%; background: #ff5a5a; border: 2px solid #0b1020; }
+  .prow { display: flex; gap: 10px; margin-top: 10px; }
+  .prow label { flex: 1; margin: 0; }
+  .prow input { width: 100%; margin-top: 4px; }
+  .rvrange { font-size: calc(13px * var(--fs, 1)); color: #5a6272; margin: 2px 0 6px; }
+  .vol small { font-size: calc(12px * var(--fs, 1)); opacity: .85; }
 </style>
 </head>
 <body>
@@ -647,11 +659,7 @@
 
 <!-- ホーム -->
 <div id="pageHome" style="display:none;">
-  <div class="apphead">
-    <button id="setBtn" aria-label="設定とバックアップ">⚙️</button>
-    <div class="brand"><b>レコかん</b><small>習慣化レコードアプリ</small></div>
-    <button id="fsBtn" aria-label="文字の大きさを変える">Aa</button>
-  </div>
+  <div class="homehead"><div class="hdate" id="homeDate"></div><div class="brandS">レコかん</div></div>
   <div id="homeBody"></div>
   <div id="dashTop" style="display:none;"></div>
 </div>
@@ -659,6 +667,11 @@
 <!-- ふりかえり -->
 <div id="pageReviewTab" style="display:none;">
   <h1>📊 ふりかえり</h1>
+  <div class="card" id="periodBar">
+    <div class="mlabel">📆 ふりかえる期間</div>
+    <div class="chips parts" id="periodChips" style="margin-top:8px;"></div>
+    <div id="periodCustom" style="display:none;"><div class="prow"><label>開始日<input type="date" id="pFrom"></label><label>終了日<input type="date" id="pTo"></label></div></div>
+  </div>
   <div id="reviewTop"></div>
   <div id="dashWorkout"></div>
   <div id="goalCard"></div>
@@ -915,7 +928,7 @@
   <div id="dBody"></div>
   <div class="mlabel" style="margin-top:8px;">＋ この日の記録を入力する</div>
   <div class="chips parts" id="dGo"></div>
-  <div class="btns"><button id="dBack" style="background:#eef0f4;border:none;border-radius:12px;">カレンダーに戻る</button></div>
+  <div class="btns"><button id="dBack" style="background:var(--paper-dim);border:none;border-radius:12px;">カレンダーに戻る</button></div>
 </div>
 
 <!-- 写真アルバム画面 -->
@@ -953,6 +966,7 @@
   <button data-tab="record"><span>✏️</span>記録</button>
   <button data-tab="top"><span>📅</span>カレンダー</button>
   <button data-tab="review"><span>📊</span>ふりかえり</button>
+  <button data-tab="settings" id="setTab"><span>⚙️</span>設定</button>
 </nav>
 
 <div id="celebrate">
@@ -1241,7 +1255,24 @@ function tileStatus(tab, k, r) {
   if (tab === "body") return !isNaN(parseFloat(r.weight)) ? r.weight + "kg" : (r.fat || r.sizes || r.bowel === true || r.bowel === false) ? "記録あり" : "まだ";
   return r.sleep ? (r.sleep / 60).toFixed(1) + "時間" : "まだ";
 }
+const FUN_ITEMS = [   // [名前, 1つの重さ(kg・だいたい), 絵文字, 数え方]
+  ["2リットルのペットボトル", 2, "🧴", "本"], ["お米の袋(5kg)", 5, "🍚", "袋"], ["ボウリングの球", 6.5, "🎳", "個"], ["柴犬", 10, "🐕", "匹"],
+  ["小学1年生", 20, "🎒", "人"], ["ゴールデンレトリバー", 30, "🦮", "匹"], ["大人ひとり", 60, "🧍", "人"], ["グランドピアノ", 300, "🎹", "台"],
+  ["ホッキョクグマ", 450, "🐻", "頭"], ["競走馬", 500, "🐎", "頭"], ["軽自動車", 850, "🚗", "台"], ["サイ", 2000, "🦏", "頭"],
+  ["アフリカゾウ", 5000, "🐘", "頭"], ["ティラノサウルス", 8000, "🦖", "頭"], ["大型バス", 12000, "🚌", "台"], ["新幹線(1両)", 45000, "🚅", "両"],
+  ["シロナガスクジラ", 150000, "🐋", "頭"], ["ジャンボジェット機", 180000, "✈️", "機"], ["自由の女神像", 204000, "🗽", "体"], ["東京タワー", 4000000, "🗼", "本"]
+];
+function funCompare(kg) {   // 持ち上げた合計の重さを、おもしろい例えで(日によって、例えが変わります)
+  if (!(kg > 0)) return "まだ0kg。最初の1回が、はじめの一歩です 💪";
+  const cand = FUN_ITEMS.filter(it => kg / it[1] >= 1 && kg / it[1] <= 60);
+  const pool = cand.length ? cand : [FUN_ITEMS[0]];
+  const it = pool[(Math.floor(Date.now() / 86400000) + Math.floor(kg / 1000)) % pool.length];
+  const c = kg / it[1], cs = c >= 10 ? Math.round(c) : Math.round(c * 10) / 10;
+  return "≒ " + it[0] + " " + cs.toLocaleString() + it[3] + "分 " + it[2] + '<br><small>(1' + it[3] + "は、約" + it[1].toLocaleString() + "kg)</small>";
+}
+const jpDate = d => d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日(" + DOW_NAMES[d.getDay()] + ")";
 function renderHome() {
+  document.getElementById("homeDate").textContent = jpDate(new Date());
   const { n, todayDone } = calcStreak();
   const tk = dkey(new Date()), r = records[tk] || {};
   const chk = todayChecks(), doneN = chk.filter(c => c.done).length, total = totalDays();
@@ -1291,8 +1322,71 @@ function renderHome() {
   };
   checkChallenge();
 }
-function renderReviewTab() {   // ふりかえり: 1週間のくらべ・目標・グラフ・予定・一覧
-  document.getElementById("reviewTop").innerHTML = totalDays() > 0 ? weekReviewHtml() : '<div class="card chart-empty" style="padding:24px 10px;">まだ記録がありません。記録すると、ここに1週間のふりかえり(先週との比べ)や、グラフが出ます</div>';
+// ---- ふりかえる期間(7日・14日・30日・90日、または自分で決める) ----
+function loadReviewP() { try { const o = JSON.parse(localStorage.getItem("reviewPeriod")); if (o && (o.mode === "days" || o.mode === "custom")) return { mode: o.mode, days: Number(o.days) || 7, from: o.from || "", to: o.to || "" }; } catch (e) {} return { mode: "days", days: 7, from: "", to: "" }; }
+let reviewP = loadReviewP();
+function saveReviewP() { try { localStorage.setItem("reviewPeriod", JSON.stringify(reviewP)); } catch (e) {} }
+const addDaysKey = (k, n) => { const d = new Date(toTime(k)); d.setDate(d.getDate() + n); return dkey(d); };
+const slashDate = k => k.slice(0, 4) + "/" + k.slice(5, 7) + "/" + k.slice(8);
+function reviewRange() {   // 期間(開始日〜終了日と、日数)。未来の日は、今日までにする
+  const tk = dkey(new Date());
+  if (reviewP.mode === "custom") {
+    if (!reviewP.from || !reviewP.to || reviewP.from > reviewP.to) return null;
+    const to = reviewP.to > tk ? tk : reviewP.to;
+    if (reviewP.from > to) return null;
+    const n = Math.round((toTime(to) - toTime(reviewP.from)) / 86400000) + 1;
+    return n > 800 ? null : { from: reviewP.from, to, n };
+  }
+  const n = reviewP.days || 7;
+  return { from: addDaysKey(tk, -(n - 1)), to: tk, n };
+}
+function periodStats(from, to) {
+  const o = { rec: 0, wk: 0, meal: 0, kcalSum: 0, burn: 0, slSum: 0, slN: 0, weights: [] };
+  for (let k = from; k <= to; k = addDaysKey(k, 1)) {
+    const r = records[k]; if (!r) continue;
+    if (isDone(k)) o.rec++;
+    if (r.workouts && r.workouts.length) { o.wk++; o.burn += r.workouts.reduce((a, w) => a + wKcal(w), 0); }
+    if (r.meals && r.meals.length) { o.meal++; o.kcalSum += r.meals.reduce((a, x) => a + num(x.kcal), 0); }
+    if (r.sleep) { o.slSum += r.sleep; o.slN++; }
+    const w = parseFloat(r.weight); if (!isNaN(w)) o.weights.push(w);   // 古い日から
+  }
+  return o;
+}
+function periodReviewHtml() {
+  const rg = reviewRange();
+  if (!rg) return '<div class="card chart-empty" style="padding:22px 10px;">開始日と終了日を、正しく選んでください(開始日は終了日より前、期間は2年以内)</div>';
+  const cur = periodStats(rg.from, rg.to), prev = periodStats(addDaysKey(rg.from, -rg.n), addDaysKey(rg.from, -1));
+  const diff = (a, b, unit) => { const d = a - b; return "前の" + rg.n + "日 " + b + unit + (d > 0 ? " ▲" + d : d < 0 ? " ▼" + (-d) : " →"); };
+  let rows = '<div class="rvrow"><span>記録した日</span><b>' + cur.rec + "日</b><small>" + diff(cur.rec, prev.rec, "日") + "</small></div>" +
+    '<div class="rvrow"><span>運動した日</span><b>' + cur.wk + "日</b><small>" + diff(cur.wk, prev.wk, "日") + "</small></div>";
+  if (cur.burn) rows += '<div class="rvrow"><span>運動の消費(目安)</span><b>' + Math.round(cur.burn).toLocaleString() + "kcal</b><small>合計</small></div>";
+  if (cur.meal) rows += '<div class="rvrow"><span>食事を記録した日</span><b>' + cur.meal + "日</b><small>1日平均 " + Math.round(cur.kcalSum / cur.meal).toLocaleString() + "kcal</small></div>";
+  if (cur.slN) rows += '<div class="rvrow"><span>睡眠の平均</span><b>' + (cur.slSum / cur.slN / 60).toFixed(1) + "時間</b><small>" + (prev.slN ? "前の" + rg.n + "日 " + (prev.slSum / prev.slN / 60).toFixed(1) + "時間" : cur.slN + "日分") + "</small></div>";
+  if (cur.weights.length >= 2) { const dw = cur.weights[cur.weights.length - 1] - cur.weights[0]; rows += '<div class="rvrow"><span>体重の変化</span><b>' + (dw > 0 ? "+" : "") + dw.toFixed(1) + 'kg</b><small>' + cur.weights[0] + "→" + cur.weights[cur.weights.length - 1] + "kg</small></div>"; }
+  const msg = cur.rec === 0 ? "この期間の記録は、まだありません。" : cur.rec > prev.rec ? "前の期間より、記録が増えました。いい流れです!" : cur.rec === prev.rec ? "前の期間と同じペースで、続けられています。" : "少し減りましたが大丈夫です。今日1つ記録すれば、また続きます。";
+  return '<div class="card"><div class="mlabel">📊 ふりかえり</div><div class="rvrange">' + slashDate(rg.from) + " 〜 " + slashDate(rg.to) + "(" + rg.n + "日間)</div>" + rows + '<div class="rvmsg">' + msg + "</div></div>";
+}
+function renderPeriodBar() {
+  const opts = [["days", 7, "7日"], ["days", 14, "14日"], ["days", 30, "30日"], ["days", 90, "90日"], ["custom", 0, "自分で決める"]];
+  const chips = document.getElementById("periodChips");
+  chips.innerHTML = opts.map(o => '<button class="chip' + ((reviewP.mode === o[0] && (o[0] === "custom" || reviewP.days === o[1])) ? " on" : "") + '" data-m="' + o[0] + '" data-d="' + o[1] + '">' + o[2] + "</button>").join("");
+  chips.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    if (b.dataset.m === "custom") {
+      reviewP.mode = "custom";
+      if (!reviewP.from || !reviewP.to) { const tk = dkey(new Date()); reviewP.to = tk; reviewP.from = addDaysKey(tk, -29); }
+    } else { reviewP.mode = "days"; reviewP.days = Number(b.dataset.d); }
+    saveReviewP(); renderReviewTab();
+  });
+  const custom = reviewP.mode === "custom", tk = dkey(new Date());
+  document.getElementById("periodCustom").style.display = custom ? "block" : "none";
+  const f = document.getElementById("pFrom"), t = document.getElementById("pTo");
+  f.max = tk; t.max = tk; f.value = reviewP.from; t.value = reviewP.to;
+  f.onchange = () => { reviewP.from = f.value; saveReviewP(); document.getElementById("reviewTop").innerHTML = periodReviewHtml(); };
+  t.onchange = () => { reviewP.to = t.value; saveReviewP(); document.getElementById("reviewTop").innerHTML = periodReviewHtml(); };
+}
+function renderReviewTab() {   // ふりかえり: 期間ごとのくらべ・今週・目標・グラフ・予定・一覧
+  renderPeriodBar();
+  document.getElementById("reviewTop").innerHTML = periodReviewHtml();
   renderDashWorkout(); renderGoal(); renderChart("chartCard"); renderSleep();
 }
 function habitCardHtml() {   // 筋トレする曜日の予定(いつやるか決めると、続きやすい)
@@ -1349,7 +1443,7 @@ function renderDashWorkout() {
   const t = totals();
   html += '<div class="card"><div class="stat"><div><b>' + t.days + '日</b>筋トレした日</div>' +
     '<div><b>' + Math.round(t.volume).toLocaleString() + 'kg</b>合計で持ち上げた重さ</div></div>' +
-    '<div class="vol">≒ 象 ' + (t.volume / 5000).toFixed(1) + ' 頭分 🐘</div></div>';
+    '<div class="vol">' + funCompare(t.volume) + '</div></div>';
   html += habitCardHtml();
   document.getElementById("dashWorkout").innerHTML = html;
   wireHabit();
@@ -3279,7 +3373,7 @@ function needBackup() {   // 記録が3日分以上あって、2週間以上バ�
   const last = lastBackupDate();
   return !last || -daysUntil(last) > 14;
 }
-function updateBackupBadge() { document.getElementById("setBtn").classList.toggle("warn", needBackup()); }
+function updateBackupBadge() { document.getElementById("setTab").classList.toggle("warn", needBackup()); }
 function downloadBlob(blob, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = name;
@@ -3354,7 +3448,7 @@ async function applyImport(obj, mode) {   // mode: "merge"(足す) / "replace"(�
 }
 function openSettings() {
   const last = lastBackupDate();
-  const body = '<button class="sheetbtn main" id="showIntroBtn">❓ 使い方を見る(はじめの案内)</button><div class="bkinfo">いまのデータ: 記録 <b>' + Object.keys(records).length + "日分</b>" + ((SHOW_PHOTO || photoCount()) ? " ・ 写真 <b>" + photoCount() + "枚</b>" : "") + "<br>最後のバックアップ: <b>" + (last ? ymdLabel(last) : "まだありません") + "</b></div>" +
+  const body = '<button class="sheetbtn main" id="showIntroBtn">❓ 使い方を見る(はじめの案内)</button><div class="bkh">🔠 文字の大きさ</div><div class="seg" id="fsSeg"><button data-f="std">ふつう</button><button data-f="large">大きめ</button><button data-f="xl">特大</button></div><div class="bkh">💾 バックアップ</div><div class="bkinfo">いまのデータ: 記録 <b>' + Object.keys(records).length + "日分</b>" + ((SHOW_PHOTO || photoCount()) ? " ・ 写真 <b>" + photoCount() + "枚</b>" : "") + "<br>最後のバックアップ: <b>" + (last ? ymdLabel(last) : "まだありません") + "</b></div>" +
     (needBackup() ? '<div class="bkinfo warn">⚠️ しばらくバックアップしていません。記録が消えたときに戻せるよう、保存しておきましょう。</div>' : "") +
     '<div class="bkh">💾 バックアップを保存する</div>' +
     '<div class="photo-note" style="color:#5a6272;">記録は、このスマホのブラウザの中だけに入っています。機種変更や、ブラウザのデータ削除で消えることがあります。ときどきファイルに保存しておくと安心です。(写真解析のAPIキーは、安全のため入りません)</div>' +
@@ -3365,8 +3459,13 @@ function openSettings() {
     '<div class="photo-note" style="color:#5a6272;">保存したバックアップのファイルを選ぶと、記録を戻せます。</div>' +
     '<input type="file" id="bkFile" accept="application/json,.json" hidden>' +
     '<button class="sheetbtn" id="bkPick">📂 ファイルを選ぶ</button><div id="bkImport"></div>';
-  showSheet("⚙️ 設定・バックアップ", body, [{ label: "閉じる", fn: closeSheet }]);
+  showSheet("⚙️ 設定", body, [{ label: "閉じる", fn: closeSheet }]);
   const hb = document.getElementById("showIntroBtn"); if (hb) hb.onclick = showIntro;
+  const curFs = document.documentElement.getAttribute("data-fs") || "std";   // 文字の大きさ(設定の中)
+  document.querySelectorAll("#fsSeg button").forEach(b => {
+    b.classList.toggle("on", b.dataset.f === curFs);
+    b.onclick = () => { applyFontScale(b.dataset.f); try { localStorage.setItem("fontScale", b.dataset.f); } catch (e) {} document.querySelectorAll("#fsSeg button").forEach(x => x.classList.toggle("on", x === b)); setTimeout(syncTabH, 50); };
+  });
   document.getElementById("bkSave").onclick = () => exportBackup((document.getElementById("bkPhotos") || {}).checked === true, false).then(() => { closeSheet(); });
   const sh = document.getElementById("bkShare");
   if (sh) sh.onclick = () => exportBackup((document.getElementById("bkPhotos") || {}).checked === true, true).then(() => { closeSheet(); });
@@ -3403,7 +3502,7 @@ function showIntro() {   // 最初に1回出る案内(⚙️の「使い方を�
     '<div class="introstep"><div class="num">2</div><div><b>カレンダーで見る</b><span>📅カレンダーに、記録した日の色の点が付きます。日付をタップすると、その日の記録がまとめて見られます。</span></div></div>' +
     '<div class="introstep"><div class="num">3</div><div><b>続けるほど、楽しくなる</b><span>連続記録・レベル・今週のチャレンジが増えていきます。体重のグラフや目標は、📊ふりかえりで見られます。</span></div></div>' +
     '</div>' +
-    '<div class="intronote">💾 記録は、このスマホの中だけに保存されます。ときどき、ホーム左上の「⚙️」からバックアップを保存しておくと安心です。<br>🔠 文字が小さいときは、ホーム右上の「Aa」で大きくできます。</div>',
+    '<div class="intronote">💾 記録は、このスマホの中だけに保存されます。ときどき、右下の「設定」からバックアップを保存しておくと安心です。<br>🔠 文字が小さいときは、「設定」で大きくできます。</div>',
     [{ label: "はじめる", cls: "p", fn: closeSheet }]);
 }
 const TIPS = {   // 空の画面で出す説明(記録が1件できると、自動で消える)
@@ -3437,15 +3536,6 @@ function applyFontScale(v) {
   try { v = localStorage.getItem("fontScale") || "std"; } catch (e) {}
   applyFontScale(FS_ORDER.includes(v) ? v : "std");
 })();
-document.getElementById("setBtn").onclick = openSettings;
-document.getElementById("fsBtn").onclick = () => {   // 押すたびに、ふつう → 大きめ → 特大 に切り替える
-  const cur = document.documentElement.getAttribute("data-fs") || "std";
-  const next = FS_ORDER[(FS_ORDER.indexOf(cur) + 1) % FS_ORDER.length];
-  applyFontScale(next);
-  try { localStorage.setItem("fontScale", next); } catch (e) {}
-  toast("🔠 文字の大きさ: " + FS_LABEL[next]);
-  setTimeout(syncTabH, 50);
-};
 document.getElementById("todayBtn").onclick = () => { const t = new Date(); current = new Date(t.getFullYear(), t.getMonth(), 1); renderCalendar(); };
 (() => {   // 左右にスワイプして、月を変える
   const el = document.getElementById("calCard");
@@ -3460,7 +3550,7 @@ document.getElementById("exercise").onchange = onExerciseChange;
 document.getElementById("addWorkout").onclick = addWorkout;
 
 document.getElementById("plannerBack").onclick = closePlanner;
-document.querySelectorAll("#tabbar button").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+document.querySelectorAll("#tabbar button").forEach(b => b.onclick = () => b.dataset.tab === "settings" ? openSettings() : goTab(b.dataset.tab));   // 「設定」は、画面ではなく、設定のシートを開く
 // 筋トレページ・日付の詳細
 document.getElementById("wkPrev").onclick = () => { workoutDate = shiftDay(workoutDate, -1); renderWorkoutPage(); };
 document.getElementById("wkNext").onclick = () => { workoutDate = shiftDay(workoutDate, 1); renderWorkoutPage(); };

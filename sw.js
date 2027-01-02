@@ -1,4 +1,4 @@
-const CACHE = 'record-app-v5';
+const CACHE = 'record-app-v6';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './icon-v2-192.png', './icon-v2-512.png', './icon-v2-maskable-192.png', './icon-v2-maskable-512.png', './apple-touch-icon-v2.png'];
 
